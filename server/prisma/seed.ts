@@ -89,6 +89,28 @@ function toSeedUser(raw: SeedUser) {
 }
 
 async function main() {
+  if (process.env.NODE_ENV === "production") {
+    console.error(
+      "Refusing to seed with NODE_ENV=production. This script deletes users, sessions, projects, and tasks.",
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  if (!process.argv.includes("--yes")) {
+    console.error(
+      [
+        "This script wipes every user, session, invitation, project, and task,",
+        "then reloads the legacy JSON fixtures.",
+        "",
+        "Re-run with --yes only against a scratch database:",
+        "  npm run seed -- --yes",
+      ].join("\n"),
+    );
+    process.exitCode = 1;
+    return;
+  }
+
   // Resolves the path relative to the runtime location
   const dataDirectory = path.join(process.cwd(), "prisma", "seedData");
 

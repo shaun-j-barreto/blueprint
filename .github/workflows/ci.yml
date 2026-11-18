@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ["main", "auth-feature"]
+    branches: ["main", "auth-feature", "non-aws", "deployment"]
   pull_request:
 
 concurrency:
@@ -89,3 +89,52 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  compose:
+    name: Production Compose smoke test
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_USER: blueprint
+      POSTGRES_PASSWORD: ci-postgres-password
+      POSTGRES_DB: blueprint
+      BETTER_AUTH_SECRET: ci-only-secret-that-is-long-enough-for-better-auth
+      PUBLIC_APP_URL: http://localhost:3000
+      APP_DOMAIN: localhost
+      SMTP_HOST: ""
+      MAIL_FROM: "BluePrint <no-reply@blueprint.local>"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build production images
+        run: docker compose -f docker-compose.prod.yml build
+
+      - name: Start database, migrations, API, and client
+        # Caddy is intentionally omitted: it needs a real domain and certificates.
+        # Dependencies pull in `db` and the one-shot `migrate` service.
+        run: docker compose -f docker-compose.prod.yml up -d server client
+
+      - name: Wait for the API through the Next.js rewrite
+        run: |
+          for attempt in $(seq 1 60); do
+            if docker compose -f docker-compose.prod.yml exec -T client \
+              wget -qO- http://127.0.0.1:3000/backend/health; then
+              echo "API is healthy through Next.js"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API did not become healthy in time" >&2
+          exit 1
+
+      - name: Check the landing page renders
+        run: |
+          docker compose -f docker-compose.prod.yml exec -T client \
+            wget -qO- http://127.0.0.1:3000/ | grep -qi "BluePrint"
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.prod.yml logs --no-color
+
+      - name: Tear down
+        if: always()
+        run: docker compose -f docker-compose.prod.yml down -v

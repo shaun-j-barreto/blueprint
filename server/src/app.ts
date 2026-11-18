@@ -29,9 +29,15 @@ import { prisma } from "./prisma.js";
 
 const app = express();
 
-// Every request reaches Express through the Next.js rewrite, so the first
-// proxy hop is trusted when resolving the client IP for rate limiting.
-app.set("trust proxy", 1);
+// Every request reaches Express through the Next.js rewrite (and, in
+// production, through Caddy). The number of trusted proxy hops is configurable
+// so rate limiting resolves the real client IP: 1 locally (Next only), 2 behind
+// Caddy.
+const trustProxyHops = Number(process.env.TRUST_PROXY ?? 1);
+app.set(
+  "trust proxy",
+  Number.isFinite(trustProxyHops) && trustProxyHops > 0 ? trustProxyHops : 1,
+);
 
 app.use(helmet());
 app.use(helmet.crossOriginResourcePolicy({ policy: "cross-origin" }));
@@ -94,12 +100,7 @@ app.use((_req: Request, res: Response) => {
 // Multer and attachment validation failures must stay JSON so the client can
 // show the message in its form error banner.
 app.use(
-  (
-    error: unknown,
-    _req: Request,
-    res: Response,
-    next: NextFunction,
-  ): void => {
+  (error: unknown, _req: Request, res: Response, next: NextFunction): void => {
     if (error instanceof multer.MulterError) {
       if (error.code === "LIMIT_FILE_SIZE") {
         res.status(413).json({
@@ -132,12 +133,7 @@ app.use(
 );
 
 app.use(
-  (
-    error: unknown,
-    _req: Request,
-    res: Response,
-    next: NextFunction,
-  ): void => {
+  (error: unknown, _req: Request, res: Response, next: NextFunction): void => {
     if (res.headersSent) {
       next(error);
       return;
@@ -166,6 +162,5 @@ app.use(
     res.status(500).json({ message: "Internal server error" });
   },
 );
-
 
 export default app;

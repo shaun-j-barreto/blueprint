@@ -173,6 +173,10 @@ const main = async () => {
   // Better Auth ids are strings; the column is an Int.
   const id = Number(result.user.id);
 
+  // Bootstrap accounts skip the email round-trip, so no verification session is
+  // needed. Delete defensively in case auto sign-in is ever re-enabled.
+  await prisma.session.deleteMany({ where: { userId: id } });
+
   await prisma.user.update({
     where: { id },
     data: {
@@ -182,7 +186,7 @@ const main = async () => {
     },
   });
 
-  const signInUrl = `${process.env.BETTER_AUTH_URL ?? ""}/sign-in`;
+  const signInUrl = `${process.env.BETTER_AUTH_URL ?? ""}/login`;
 
   console.log("");
   console.log(`Owner created: ${username} <${email}> (id ${id})`);

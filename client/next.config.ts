@@ -11,6 +11,9 @@ const apiInternalUrl = (
 ).replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
+  // Emit a self-contained server bundle so the runtime image does not need
+  // dev dependencies or the full node_modules tree.
+  output: "standalone",
   async rewrites() {
     return [
       {

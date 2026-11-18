@@ -1,0 +1,11 @@
+# Caddy terminates TLS with Let's Encrypt and forwards everything to Next.js.
+# The browser never reaches Express directly; Next.js proxies /api/auth/* and
+# /backend/* over the private Compose network.
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+
+	# Caddy adds X-Forwarded-For; Next appends its own hop. The API is configured
+	# with TRUST_PROXY=2 so rate limiting sees the real client address.
+	reverse_proxy client:3000
+}
