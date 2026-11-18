@@ -31,13 +31,7 @@ import { Suspense, useState, type FormEvent } from "react";
 const roleLabel = (role: string): string =>
   role.charAt(0) + role.slice(1).toLowerCase();
 
-const ErrorPanel = ({
-  title,
-  message,
-}: {
-  title: string;
-  message: string;
-}) => (
+const ErrorPanel = ({ title, message }: { title: string; message: string }) => (
   <div className={authCardStyles}>
     <span className="border-brand-500/80 bg-brand-200 text-brand-700 flex h-10 w-10 items-center justify-center rounded-xl border">
       <ShieldAlert className="h-5 w-5 text-amber-600" aria-hidden="true" />
@@ -173,6 +167,38 @@ const InviteAccept = () => {
         setError(
           signUpError.message?.trim() ||
             "Could not create your account. Please try again.",
+        );
+        return;
+      }
+
+      // Requiring email verification means sign-up returns no session. An
+      // invitation already proves this address, so the server creates the
+      // account verified and we can sign in immediately.
+      const { error: signInError } = await authClient.signIn.email({
+        email: invitation.email,
+        password,
+        rememberMe: true,
+      });
+
+      if (signInError) {
+        if (signInError.code === "EMAIL_NOT_VERIFIED") {
+          setError(
+            "Your account is ready, but this email still needs confirmation. Open the verification page to resend the link.",
+          );
+          return;
+        }
+
+        if (signInError.code === "INVALID_EMAIL_OR_PASSWORD") {
+          // With verification enabled, a duplicate sign-up returns a generic
+          // success instead of USER_ALREADY_EXISTS. A failed sign-in is the
+          // only reliable signal that the address already has an account.
+          setExistingAccount(true);
+          return;
+        }
+
+        setError(
+          signInError.message?.trim() ||
+            "Account created, but we could not sign you in. Use the sign-in page to continue.",
         );
         return;
       }
@@ -327,7 +353,10 @@ const InviteAccept = () => {
           </div>
 
           <div>
-            <label htmlFor="invite-confirm-password" className={authLabelStyles}>
+            <label
+              htmlFor="invite-confirm-password"
+              className={authLabelStyles}
+            >
               Confirm password
             </label>
             <input

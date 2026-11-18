@@ -15,15 +15,32 @@ const RequireAuth = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const pathname = usePathname();
   const isSignedIn = Boolean(session?.user);
+  const isUnverified = Boolean(session?.user) && !session?.user?.emailVerified;
 
   useEffect(() => {
-    if (isPending || isSignedIn) return;
+    if (isPending) return;
 
-    const next = `${pathname}${window.location.search}`;
-    router.replace(`/login?next=${encodeURIComponent(next)}`);
-  }, [isPending, isSignedIn, pathname, router]);
+    if (!isSignedIn) {
+      const next = `${pathname}${window.location.search}`;
+      router.replace(`/login?next=${encodeURIComponent(next)}`);
+      return;
+    }
 
-  if (isPending || !isSignedIn) {
+    if (isUnverified) {
+      router.replace(
+        `/verify-email?email=${encodeURIComponent(session?.user?.email ?? "")}`,
+      );
+    }
+  }, [
+    isPending,
+    isSignedIn,
+    isUnverified,
+    session?.user?.email,
+    pathname,
+    router,
+  ]);
+
+  if (isPending || !isSignedIn || isUnverified) {
     return (
       <div className="bg-brand-100 text-brand-700 flex min-h-screen items-center justify-center gap-2 text-sm">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

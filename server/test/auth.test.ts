@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
+import { auth } from "../src/auth.js";
 import { prisma } from "../src/prisma.js";
 import {
   createUser,
@@ -159,6 +160,54 @@ describe("auth guards and onboarding", () => {
 
     expect(res.body.user.email).toBe(member.email);
     expect(res.headers["set-cookie"]?.length).toBeGreaterThan(0);
+  });
+
+  it("keeps new sign-ups unverified and blocks sign-in until confirmed", async () => {
+    const stamp = Date.now();
+    const email = `unverified.${stamp}@example.test`;
+
+    const response = await auth.api.signUpEmail({
+      body: {
+        name: `unverified_${stamp}`,
+        email,
+        password: TEST_PASSWORD,
+      },
+    });
+
+    expect(response.user.emailVerified).toBe(false);
+
+    const res = await request(app)
+      .post("/api/auth/sign-in/email")
+      .send({ email, password: TEST_PASSWORD })
+      .expect(403);
+
+    expect(res.body.code).toBe("EMAIL_NOT_VERIFIED");
+  });
+
+  it("creates invitation sign-ups as verified", async () => {
+    const owner = await createUser("OWNER");
+    const stamp = Date.now();
+    const email = `invited.${stamp}@example.test`;
+
+    await prisma.invitation.create({
+      data: {
+        email,
+        role: "MEMBER",
+        tokenHash: `test-invite-${stamp}`,
+        invitedById: owner.id,
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      },
+    });
+
+    const response = await auth.api.signUpEmail({
+      body: {
+        name: `invited_${stamp}`,
+        email,
+        password: TEST_PASSWORD,
+      },
+    });
+
+    expect(response.user.emailVerified).toBe(true);
   });
 
   it("revokes every session when an account is deactivated", async () => {

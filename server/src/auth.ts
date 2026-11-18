@@ -2,8 +2,9 @@ import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma.js";
-import { sendEmail } from "./lib/email.js";
+import { sendMail } from "./lib/mailer.js";
 import { resetPasswordEmail } from "./emails/resetPasswordEmail.js";
+import { verifyEmail } from "./emails/verifyEmail.js";
 
 const secret = process.env.BETTER_AUTH_SECRET;
 const baseURL = process.env.BETTER_AUTH_URL;
@@ -32,25 +33,57 @@ export const createAuth = (database: AuthDatabase) =>
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 10,
-      requireEmailVerification: false,
+      requireEmailVerification: true,
       sendResetPassword: async ({ user, url }) => {
         const message = resetPasswordEmail({
           name: user.name || user.email,
           url,
         });
 
-        await sendEmail({
+        const delivered = await sendMail({
           to: user.email,
           subject: message.subject,
           html: message.html,
           text: message.text,
         });
+
+        if (!delivered) {
+          console.warn(`Password reset email not delivered for ${user.email}`);
+        }
       },
       // The plan invalidates every session after a password reset.
       onPasswordReset: async ({ user }) => {
         await prisma.session.deleteMany({
           where: { userId: Number(user.id) },
         });
+      },
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      sendOnSignIn: false,
+      autoSignInAfterVerification: true,
+      expiresIn: 60 * 60,
+      sendVerificationEmail: async ({ user, url }) => {
+        // Invitation links already prove control of the address; those accounts
+        // are created verified (see the user create hook below), so there is
+        // nothing to confirm.
+        if (user.emailVerified) return;
+
+        const message = verifyEmail({
+          name: user.name || user.email,
+          url,
+        });
+
+        const delivered = await sendMail({
+          to: user.email,
+          subject: message.subject,
+          html: message.html,
+          text: message.text,
+        });
+
+        if (!delivered) {
+          console.warn(`Verification email not delivered for ${user.email}`);
+        }
       },
     },
     socialProviders:
@@ -76,8 +109,14 @@ export const createAuth = (database: AuthDatabase) =>
       database: { generateId: "serial" },
       // The API is reached through the Next.js rewrite, which sets
       // x-forwarded-for. Without a resolvable client IP every caller shares a
-      // single rate-limit bucket.
-      ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
+      // single rate-limit bucket. Caddy and Next sit on the private Compose
+      // network, so their Docker bridge addresses are trusted and stripped
+      // from the right side of the chain; the first public address is the
+      // real client.
+      ipAddress: {
+        ipAddressHeaders: ["x-forwarded-for"],
+        trustedProxies: ["172.16.0.0/12"],
+      },
     },
     databaseHooks: {
       user: {
@@ -113,7 +152,31 @@ export const createAuth = (database: AuthDatabase) =>
               });
             }
 
-            return { data: { ...user, name: username } };
+            // An active invitation proves the person controls this address, so
+            // invitation sign-ups skip the separate verification round-trip.
+            // Open sign-ups stay unverified until they click the emailed link.
+            const email =
+              typeof user.email === "string" ? user.email.toLowerCase() : "";
+            const invitation = email
+              ? await (database as typeof prisma).invitation.findFirst({
+                  where: {
+                    email,
+                    acceptedAt: null,
+                    revokedAt: null,
+                    expiresAt: { gt: new Date() },
+                  },
+                  select: { id: true },
+                })
+              : null;
+
+            return {
+              data: {
+                ...user,
+                name: username,
+                emailVerified:
+                  Boolean(invitation) || Boolean(user.emailVerified),
+              },
+            };
           },
         },
       },

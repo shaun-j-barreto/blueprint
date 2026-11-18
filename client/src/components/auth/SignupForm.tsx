@@ -1,7 +1,12 @@
 "use client";
 
 import { authClient, useSession } from "@/lib/auth-client";
-import { loginHref, safeAuthRedirect } from "@/lib/auth";
+import {
+  DEFAULT_AUTH_REDIRECT,
+  loginHref,
+  safeAuthRedirect,
+  verifiedCallback,
+} from "@/lib/auth";
 import {
   authCardStyles,
   authErrorStyles,
@@ -9,15 +14,7 @@ import {
   authLabelStyles,
   authPrimaryButtonStyles,
 } from "@/components/auth/styles";
-import {
-  Eye,
-  EyeOff,
-  Loader2,
-  Lock,
-  Mail,
-  User,
-  UserPlus,
-} from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail, User, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -85,7 +82,13 @@ const SignupForm = () => {
 
   const strength = useMemo(() => passwordScore(password), [password]);
   const strengthLabel =
-    strength <= 1 ? "Weak" : strength === 2 ? "Fair" : strength === 3 ? "Good" : "Strong";
+    strength <= 1
+      ? "Weak"
+      : strength === 2
+        ? "Fair"
+        : strength === 3
+          ? "Good"
+          : "Strong";
   const strengthTone =
     strength <= 1
       ? "bg-rose-500"
@@ -96,7 +99,7 @@ const SignupForm = () => {
           : "bg-emerald-500";
 
   useEffect(() => {
-    if (session?.user) router.replace(nextPath);
+    if (session?.user?.emailVerified) router.replace(nextPath);
   }, [session?.user, nextPath, router]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -125,6 +128,8 @@ const SignupForm = () => {
         name: trimmedUsername,
         email: trimmedEmail,
         password,
+        // Where the emailed verification link returns the visitor.
+        callbackURL: verifiedCallback(nextPath),
       });
 
       if (signUpError) {
@@ -136,10 +141,21 @@ const SignupForm = () => {
         return;
       }
 
-      router.replace(nextPath);
+      // With email verification required, sign-up intentionally creates no
+      // session. Send the visitor to the confirmation screen instead.
+      const confirmation = new URLSearchParams({
+        sent: "1",
+        email: trimmedEmail,
+      });
+      if (nextPath !== DEFAULT_AUTH_REDIRECT)
+        confirmation.set("next", nextPath);
+
+      router.replace(`/verify-email?${confirmation.toString()}`);
       router.refresh();
     } catch {
-      setError("Could not reach the server. Check your connection and try again.");
+      setError(
+        "Could not reach the server. Check your connection and try again.",
+      );
       setIsSubmitting(false);
     }
   };
@@ -148,18 +164,18 @@ const SignupForm = () => {
     <div className={authCardStyles}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-semibold tracking-[0.14em] text-brand-700 uppercase">
+          <p className="text-brand-700 text-[10px] font-semibold tracking-[0.14em] uppercase">
             Get started
           </p>
-          <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-brand-900">
+          <h1 className="text-brand-900 mt-1.5 text-2xl font-semibold tracking-tight">
             Create your account
           </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-brand-700">
+          <p className="text-brand-700 mt-1.5 text-xs leading-relaxed">
             Your workspace starts empty. Create your first project once you are
             in.
           </p>
         </div>
-        <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-500/70 bg-brand-200 text-indigo-600 sm:flex">
+        <span className="border-brand-500/70 bg-brand-200 hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-indigo-600 sm:flex">
           <UserPlus className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
@@ -171,7 +187,7 @@ const SignupForm = () => {
           </label>
           <div className="relative">
             <User
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-brand-700/70"
+              className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -197,7 +213,7 @@ const SignupForm = () => {
           </label>
           <div className="relative">
             <Mail
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-brand-700/70"
+              className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -221,7 +237,7 @@ const SignupForm = () => {
           </label>
           <div className="relative">
             <Lock
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-brand-700/70"
+              className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -242,7 +258,7 @@ const SignupForm = () => {
               onClick={() => setShowPassword((visible) => !visible)}
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
-              className="absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-brand-700 transition-colors hover:bg-brand-300 hover:text-brand-900 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+              className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -266,7 +282,7 @@ const SignupForm = () => {
               </div>
               <span
                 aria-live="polite"
-                className="text-[10px] font-medium text-brand-700"
+                className="text-brand-700 text-[10px] font-medium"
               >
                 {password.length < MIN_PASSWORD_LENGTH
                   ? `At least ${MIN_PASSWORD_LENGTH} characters`
@@ -282,7 +298,7 @@ const SignupForm = () => {
           </label>
           <div className="relative">
             <Lock
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-brand-700/70"
+              className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -326,11 +342,11 @@ const SignupForm = () => {
         </button>
       </form>
 
-      <p className="mt-5 text-center text-xs text-brand-700">
+      <p className="text-brand-700 mt-5 text-center text-xs">
         Already have an account?{" "}
         <Link
           href={loginHref(nextPath)}
-          className="font-semibold text-brand-900 underline-offset-2 hover:underline"
+          className="text-brand-900 font-semibold underline-offset-2 hover:underline"
         >
           Sign in
         </Link>

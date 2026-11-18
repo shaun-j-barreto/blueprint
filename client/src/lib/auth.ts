@@ -1,6 +1,6 @@
 export const DEFAULT_AUTH_REDIRECT = "/home";
 
-const AUTH_PAGES = ["/login", "/signup"];
+const AUTH_PAGES = ["/login", "/signup", "/verify-email"];
 
 /**
  * Only allow same-origin, absolute paths as post-auth destinations. Anything
@@ -35,3 +35,12 @@ const authPageHref = (path: "/login" | "/signup", next: string) =>
 
 export const loginHref = (next: string) => authPageHref("/login", next);
 export const signupHref = (next: string) => authPageHref("/signup", next);
+
+/**
+ * The absolute path the emailed verification link returns to. Keeping this in
+ * one place means sign-up and the resend form agree on where the visitor lands.
+ */
+export const verifiedCallback = (next: string): string =>
+  next === DEFAULT_AUTH_REDIRECT
+    ? "/verify-email?verified=1"
+    : `/verify-email?verified=1&next=${encodeURIComponent(next)}`;

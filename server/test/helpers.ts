@@ -37,8 +37,21 @@ export const signUpUser = async (
   const username = overrides.username ?? label.replaceAll(".", "_");
   const password = overrides.password ?? TEST_PASSWORD;
 
-  const { headers, response } = await auth.api.signUpEmail({
+  const { response } = await auth.api.signUpEmail({
     body: { name: username, email, password },
+    returnHeaders: true,
+  });
+
+  // Email verification is required, so sign-up intentionally creates no
+  // session. Tests confirm the account directly and then sign in, which is the
+  // same state a real visitor reaches after clicking the emailed link.
+  await prisma.user.update({
+    where: { id: Number(response.user.id) },
+    data: { emailVerified: true },
+  });
+
+  const { headers } = await auth.api.signInEmail({
+    body: { email, password },
     returnHeaders: true,
   });
 
