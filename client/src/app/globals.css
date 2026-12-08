@@ -19,31 +19,125 @@ body,
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* 2. Setup your semantic tokens */
+/*
+ * Design tokens — angular "brutalist luxury" system.
+ *
+ * Warm bone paper, near-black ink, one indigo accent. Every corner is square,
+ * so hairline borders and typographic rhythm carry the layout instead of
+ * radius and soft shadows. The palette is inverted (not tinted) in dark mode.
+ */
 @theme {
-  --color-brand-100: #ffffff;
-  --color-brand-200: #f8fafc;
-  --color-brand-300: #f4f7fa;
-  --color-brand-400: #f1f5f9;
-  --color-brand-500: #e2e8f0;
-  --color-brand-600: #cbd5e1;
-  --color-brand-700: #64748b;
-  --color-brand-800: #334155;
-  --color-brand-900: #070a13;
+  --color-brand-100: #f7f4ed;
+  --color-brand-200: #f0ece4;
+  --color-brand-300: #e8e3d8;
+  --color-brand-400: #ddd7ca;
+  --color-brand-500: #c9c2b3;
+  --color-brand-600: #8c8578;
+  --color-brand-700: #5c564c;
+  --color-brand-800: #2b2822;
+  --color-brand-900: #0f0e0b;
+
+  /* The whole product is square. Zeroing the tokens keeps future utilities
+     inert even before the global reset below is considered. */
+  --radius-xs: 0rem;
+  --radius-sm: 0rem;
+  --radius-md: 0rem;
+  --radius-lg: 0rem;
+  --radius-xl: 0rem;
+  --radius-2xl: 0rem;
+  --radius-3xl: 0rem;
+  --radius-4xl: 0rem;
+  --radius: 0rem;
+
+  /* Solid offset used by the few elevated elements (primary action, modal,
+     menu). It disappears against a dark page — borders carry elevation there. */
+  --bp-shadow-hard: #0f0e0b;
+  --bp-shadow-hard-sm: 3px 3px 0 0 var(--bp-shadow-hard);
+  --bp-shadow-hard-md: 5px 5px 0 0 var(--bp-shadow-hard);
 }
 
 /* 3. Handle the swap safely using CSS cascading rules */
 @layer theme {
   .dark {
-    --color-brand-900: #e2e8f0;
-    --color-brand-800: #94a3b8;
-    --color-brand-700: #475569;
-    --color-brand-600: #334155;
-    --color-brand-500: #1e293b;
-    --color-brand-400: #111827;
-    --color-brand-300: #0b0f19;
-    --color-brand-200: #070a10;
-    --color-brand-100: #030406;
+    --color-brand-900: #f3efe6;
+    --color-brand-800: #d6cfc2;
+    --color-brand-700: #a79f90;
+    --color-brand-600: #5a5447;
+    --color-brand-500: #3b372e;
+    --color-brand-400: #232019;
+    --color-brand-300: #1a1814;
+    --color-brand-200: #12110e;
+    --color-brand-100: #0c0b09;
+    --bp-shadow-hard: #000000;
+  }
+}
+
+/*
+ * Zero radius, everywhere. This is the single guarantee that covers Tailwind
+ * utilities, MUI, SVAR Gantt, Recharts, portals, native dialogs and future
+ * additions. Component styles should not rely on rounding back.
+ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-radius: 0 !important;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border-radius: 0 !important;
+  }
+
+  ::selection {
+    background: var(--color-brand-900);
+    color: var(--color-brand-100);
+  }
+}
+
+/* Shared component primitives. Utilities can still override these because the
+   utilities layer is emitted after the components layer. */
+@layer components {
+  .bp-btn {
+    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 border px-5 text-sm font-semibold tracking-[-0.01em] select-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-100 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .bp-btn-primary {
+    @apply border-brand-900 bg-brand-900 text-brand-100;
+    box-shadow: var(--bp-shadow-hard-sm);
+  }
+
+  .bp-btn-primary:hover:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 0 var(--bp-shadow-hard);
+  }
+
+  .bp-btn-primary:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+
+  .bp-btn-secondary {
+    @apply border-brand-900 bg-brand-100 text-brand-900 hover:bg-brand-900 hover:text-brand-100;
+  }
+
+  .bp-btn-ghost {
+    @apply border-transparent bg-transparent text-brand-800 hover:border-brand-500 hover:bg-brand-200 hover:text-brand-900;
+  }
+
+  .bp-input {
+    @apply h-11 w-full border border-brand-500 bg-brand-100 px-3 text-sm text-brand-900 transition-colors placeholder:text-brand-700/70 focus:border-brand-900 focus:ring-2 focus:ring-brand-900/15 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .bp-panel {
+    @apply border border-brand-500 bg-brand-100;
+  }
+
+  .bp-tag {
+    @apply inline-flex items-center gap-1 border border-brand-500 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-brand-700 uppercase;
+  }
+
+  .bp-eyebrow {
+    @apply font-mono text-[10px] font-semibold tracking-[0.18em] text-brand-700 uppercase;
   }
 }
 
@@ -220,15 +314,16 @@ body,
    screens instead of letting it invert them. */
 .brand-light {
   color-scheme: light;
-  --color-brand-100: #ffffff;
-  --color-brand-200: #f8fafc;
-  --color-brand-300: #f4f7fa;
-  --color-brand-400: #f1f5f9;
-  --color-brand-500: #e2e8f0;
-  --color-brand-600: #cbd5e1;
-  --color-brand-700: #64748b;
-  --color-brand-800: #334155;
-  --color-brand-900: #070a13;
+  --color-brand-100: #f7f4ed;
+  --color-brand-200: #f0ece4;
+  --color-brand-300: #e8e3d8;
+  --color-brand-400: #ddd7ca;
+  --color-brand-500: #c9c2b3;
+  --color-brand-600: #8c8578;
+  --color-brand-700: #5c564c;
+  --color-brand-800: #2b2822;
+  --color-brand-900: #0f0e0b;
+  --bp-shadow-hard: #0f0e0b;
 }
 
 /* -------------------------------------------------------------------------- */

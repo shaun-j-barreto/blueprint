@@ -3,12 +3,12 @@
  * Users tables keep their original look.
  */
 export const taskDataGridClassNames =
-  "task-data-grid overflow-hidden rounded-2xl border border-brand-500/80 bg-brand-100";
+  "task-data-grid overflow-hidden border border-brand-500 bg-brand-100";
 
 export const taskDataGridSxStyles = (isDarkMode: boolean) => {
   return {
     border: "none",
-    borderRadius: "1rem",
+    borderRadius: "0",
     backgroundColor: "var(--color-brand-100)",
     color: "var(--color-brand-900)",
     fontFamily: "inherit",
@@ -77,7 +77,7 @@ export const taskDataGridSxStyles = (isDarkMode: boolean) => {
     },
     "& .MuiDataGrid-scrollbar::-webkit-scrollbar-thumb": {
       backgroundColor: "var(--color-brand-500)",
-      borderRadius: "9999px",
+      borderRadius: "0",
     },
     // MUI's scrollbar-corner element renders its own native scrollbars.
     "& .MuiDataGrid-main > [aria-hidden='true']:last-child": {

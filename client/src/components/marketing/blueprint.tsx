@@ -12,23 +12,23 @@ export function BrandMark({
   return (
     <span className={`flex items-center gap-2.5 ${className}`}>
       <span
-        className={`relative flex h-8 w-8 items-center justify-center rounded-[10px] text-[13px] font-black tracking-tight ${
+        className={`relative flex h-8 w-8 items-center justify-center border text-[13px] font-black tracking-tight ${
           tone === "dark"
-            ? "bg-white text-[#070a13]"
-            : "bg-[#070a13] text-white"
+            ? "border-brand-100 bg-brand-100 text-brand-900"
+            : "border-brand-900 bg-brand-900 text-brand-100"
         }`}
       >
         B
         <span
           aria-hidden="true"
-          className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-indigo-500 ring-2 ${
-            tone === "dark" ? "ring-[#070a13]" : "ring-brand-100"
+          className={`absolute -top-1 -right-1 h-2 w-2 border bg-indigo-500 ${
+            tone === "dark" ? "border-brand-900" : "border-brand-100"
           }`}
         />
       </span>
       <span
         className={`text-[15px] font-semibold tracking-tight ${
-          tone === "dark" ? "text-white" : "text-brand-900"
+          tone === "dark" ? "text-brand-100" : "text-brand-900"
         }`}
       >
         BluePrint
@@ -49,15 +49,13 @@ export function Eyebrow({
   return (
     <span
       className={`inline-flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase ${
-        tone === "dark" ? "text-indigo-300" : "text-indigo-600"
+        tone === "dark" ? "text-indigo-300" : "text-indigo-700"
       } ${className}`}
     >
       <span
         aria-hidden="true"
-        className={`h-1.5 w-1.5 rounded-full ring-4 ${
-          tone === "dark"
-            ? "bg-cyan-300 ring-cyan-400/15"
-            : "bg-indigo-500 ring-indigo-500/10"
+        className={`h-1.5 w-1.5 ${
+          tone === "dark" ? "bg-indigo-300" : "bg-indigo-600"
         }`}
       />
       {children}
@@ -86,8 +84,8 @@ export function SectionHeading({
     >
       <Eyebrow tone={tone}>{eyebrow}</Eyebrow>
       <h2
-        className={`mt-4 text-[2rem] leading-[1.06] font-semibold tracking-[-0.03em] text-balance sm:text-4xl lg:text-5xl ${
-          tone === "dark" ? "text-white" : "text-brand-900"
+        className={`mt-4 text-[2rem] leading-[1.04] font-semibold tracking-[-0.035em] text-balance sm:text-4xl lg:text-5xl ${
+          tone === "dark" ? "text-brand-100" : "text-brand-900"
         }`}
       >
         {title}
@@ -96,7 +94,7 @@ export function SectionHeading({
         <p
           className={`mt-4 max-w-2xl text-sm leading-relaxed sm:text-base ${
             align === "center" ? "mx-auto" : ""
-          } ${tone === "dark" ? "text-slate-300" : "text-brand-700"}`}
+          } ${tone === "dark" ? "text-brand-500" : "text-brand-700"}`}
         >
           {description}
         </p>

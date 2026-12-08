@@ -23,17 +23,12 @@ const VIEWS = [
 
 export default function Footer({ isSignedIn }: { isSignedIn: boolean }) {
   return (
-    <footer className="border-brand-500/70 bg-brand-100 relative overflow-hidden border-t">
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent"
-      />
-
+    <footer className="relative overflow-hidden border-t border-brand-500 bg-brand-100">
       <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6">
         <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr] md:gap-12">
           <div>
             <BrandMark />
-            <p className="text-brand-700 mt-5 max-w-xs text-xs leading-relaxed">
+            <p className="mt-5 max-w-xs text-xs leading-relaxed text-brand-700">
               A shared workspace for small product teams. Plan projects, track
               tasks, and keep everyone facing the same blueprint.
             </p>
@@ -42,10 +37,10 @@ export default function Footer({ isSignedIn }: { isSignedIn: boolean }) {
               {VIEWS.map(({ icon: Icon, label }) => (
                 <li
                   key={label}
-                  className="border-brand-500/70 bg-brand-200/60 text-brand-700 flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold"
+                  className="flex items-center gap-1.5 border border-brand-500 px-2.5 py-1.5 text-[10px] font-semibold text-brand-700"
                 >
                   <Icon
-                    className="h-3 w-3 text-indigo-500"
+                    className="h-3 w-3 text-indigo-600"
                     aria-hidden="true"
                   />
                   {label}
@@ -55,15 +50,13 @@ export default function Footer({ isSignedIn }: { isSignedIn: boolean }) {
           </div>
 
           <nav aria-label="Product">
-            <p className="text-brand-700 font-mono text-[9px] font-semibold tracking-[0.18em] uppercase">
-              Product
-            </p>
+            <p className="bp-eyebrow">Product</p>
             <ul className="mt-4 space-y-2.5">
               {PRODUCT_LINKS.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    className="text-brand-700 hover:text-brand-900 text-xs font-medium transition-colors"
+                    className="text-xs font-medium text-brand-700 transition-colors hover:text-brand-900"
                   >
                     {link.label}
                   </a>
@@ -73,9 +66,7 @@ export default function Footer({ isSignedIn }: { isSignedIn: boolean }) {
           </nav>
 
           <nav aria-label="Account">
-            <p className="text-brand-700 font-mono text-[9px] font-semibold tracking-[0.18em] uppercase">
-              Account
-            </p>
+            <p className="bp-eyebrow">Account</p>
             <ul className="mt-4 space-y-2.5">
               {ACCOUNT_LINKS.filter(
                 (link) => isSignedIn || link.href !== "/home",
@@ -83,7 +74,7 @@ export default function Footer({ isSignedIn }: { isSignedIn: boolean }) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-brand-700 hover:text-brand-900 text-xs font-medium transition-colors"
+                    className="text-xs font-medium text-brand-700 transition-colors hover:text-brand-900"
                   >
                     {link.label}
                   </Link>
@@ -93,11 +84,11 @@ export default function Footer({ isSignedIn }: { isSignedIn: boolean }) {
           </nav>
         </div>
 
-        <div className="border-brand-500/70 mt-12 flex flex-col items-start justify-between gap-3 border-t pt-6 sm:flex-row sm:items-center">
-          <p className="text-brand-700 text-xs">
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-brand-500 pt-6 sm:flex-row sm:items-center">
+          <p className="text-xs text-brand-700">
             © {new Date().getFullYear()} BluePrint. Built for focused teams.
           </p>
-          <p className="text-brand-700/80 font-mono text-[9px] font-semibold tracking-[0.18em] uppercase">
+          <p className="font-mono text-[9px] font-semibold tracking-[0.18em] text-brand-700 uppercase">
             Plan the work / ship the blueprint
           </p>
         </div>

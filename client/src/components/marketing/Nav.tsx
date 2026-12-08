@@ -20,10 +20,10 @@ const LINKS = [
 ];
 
 const linkClass =
-  "group relative inline-flex h-9 items-center text-[13px] font-medium text-brand-700 transition-colors hover:text-brand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 rounded-md px-1";
+  "group relative inline-flex h-9 items-center px-1 text-[13px] font-medium text-brand-700 transition-colors hover:text-brand-900 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none";
 
 const primaryCta =
-  "shine inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 transition-all hover:-translate-y-0.5 hover:bg-indigo-500 hover:shadow-xl hover:shadow-indigo-600/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40";
+  "bp-btn bp-btn-primary h-9 px-3.5 text-xs";
 
 export default function Nav({
   isSignedIn,
@@ -78,13 +78,13 @@ export default function Nav({
     <header className="fixed inset-x-0 top-0 z-50">
       <m.div
         style={{ scaleX: progress }}
-        className="h-0.5 origin-left bg-gradient-to-r from-indigo-500 via-sky-400 to-cyan-300"
+        className="h-0.5 origin-left bg-indigo-600"
       />
 
       <div
         className={`transition-all duration-300 ${
           scrolled
-            ? "border-brand-500/70 bg-brand-100/95 border-b shadow-[0_12px_36px_-18px_rgba(7,10,19,0.28)] backdrop-blur-xl"
+            ? "border-b border-brand-500 bg-brand-100/95 backdrop-blur-xl"
             : "border-b border-transparent bg-transparent"
         }`}
       >
@@ -96,7 +96,7 @@ export default function Nav({
           <Link
             href="/"
             aria-label="BluePrint home"
-            className="rounded-lg focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+            className="focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
           >
             <BrandMark />
           </Link>
@@ -110,7 +110,7 @@ export default function Nav({
                 {link.label}
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-1.5 h-px origin-left scale-x-0 bg-indigo-500 transition-transform duration-300 group-hover:scale-x-100"
+                  className="absolute inset-x-0 bottom-1.5 h-px origin-left scale-x-0 bg-indigo-600 transition-transform duration-300 group-hover:scale-x-100"
                 />
               </a>
             ))}
@@ -120,7 +120,7 @@ export default function Nav({
             {isPending ? (
               <span
                 aria-hidden="true"
-                className="bg-brand-500/60 h-9 w-24 animate-pulse rounded-lg"
+                className="h-9 w-24 animate-pulse bg-brand-500/60"
               />
             ) : isSignedIn ? (
               <Link href="/home" className={primaryCta}>
@@ -131,7 +131,7 @@ export default function Nav({
               <>
                 <Link
                   href="/login"
-                  className="text-brand-800 hover:bg-brand-300 hover:text-brand-900 inline-flex h-9 items-center rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+                  className="inline-flex h-9 items-center px-3 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-300 hover:text-brand-900 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
                 >
                   Log in
                 </Link>
@@ -149,7 +149,7 @@ export default function Nav({
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="landing-mobile-menu"
-            className="border-brand-500/80 bg-brand-100 text-brand-800 hover:bg-brand-300 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none md:hidden"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center border border-brand-500 bg-brand-100 text-brand-800 transition-colors hover:bg-brand-300 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none md:hidden"
           >
             {open ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -168,7 +168,7 @@ export default function Nav({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="border-brand-500/70 bg-brand-100/95 absolute inset-x-0 top-full border-b shadow-2xl backdrop-blur-xl md:hidden"
+            className="absolute inset-x-0 top-full border-b border-brand-500 bg-brand-100/95 backdrop-blur-xl md:hidden"
           >
             <nav
               aria-label="Mobile landing"
@@ -182,24 +182,24 @@ export default function Nav({
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.04 * index, duration: 0.22 }}
-                  className="text-brand-800 hover:bg-brand-300 hover:text-brand-900 flex items-center justify-between rounded-xl px-3 py-3 text-sm font-medium transition-colors"
+                  className="flex items-center justify-between px-3 py-3 text-sm font-medium text-brand-800 transition-colors hover:bg-brand-300 hover:text-brand-900"
                 >
                   {link.label}
                   <ArrowRight
-                    className="text-brand-700 h-3.5 w-3.5"
+                    className="h-3.5 w-3.5 text-brand-700"
                     aria-hidden="true"
                   />
                 </m.a>
               ))}
 
-              <div className="border-brand-500/70 mt-2 grid grid-cols-2 gap-2 border-t pt-3">
+              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-brand-500 pt-3">
                 {isPending ? (
-                  <span className="bg-brand-500/60 col-span-2 h-10 animate-pulse rounded-xl" />
+                  <span className="col-span-2 h-10 animate-pulse bg-brand-500/60" />
                 ) : isSignedIn ? (
                   <Link
                     href="/home"
                     onClick={() => setOpen(false)}
-                    className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 text-xs font-semibold text-white"
+                    className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 bg-brand-900 text-xs font-semibold text-brand-100"
                   >
                     Open dashboard
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -209,14 +209,14 @@ export default function Nav({
                     <Link
                       href="/login"
                       onClick={() => setOpen(false)}
-                      className="border-brand-500 text-brand-800 inline-flex h-10 items-center justify-center rounded-xl border text-xs font-semibold"
+                      className="inline-flex h-10 items-center justify-center border border-brand-900 text-xs font-semibold text-brand-800"
                     >
                       Log in
                     </Link>
                     <Link
                       href="/signup"
                       onClick={() => setOpen(false)}
-                      className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 text-xs font-semibold text-white"
+                      className="inline-flex h-10 items-center justify-center gap-1.5 bg-brand-900 text-xs font-semibold text-brand-100"
                     >
                       Start free
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

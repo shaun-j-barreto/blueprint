@@ -23,7 +23,6 @@ const STEPS = [
     description:
       "Drop tasks, files, and decisions into a project. Nothing lives in a thread you have to scroll back through.",
     icon: Compass,
-    accent: "from-indigo-500 via-indigo-400 to-sky-400",
     label: "Quick capture",
   },
   {
@@ -32,7 +31,6 @@ const STEPS = [
     description:
       "Set owners, dates, and priorities. Switch between board, list, table, and timeline without duplicating anything.",
     icon: Route,
-    accent: "from-sky-500 via-sky-400 to-cyan-400",
     label: "One shared plan",
   },
   {
@@ -41,7 +39,6 @@ const STEPS = [
     description:
       "Move work to done, keep the team in sync, and leave a trail the next project can learn from.",
     icon: Rocket,
-    accent: "from-emerald-500 via-emerald-400 to-teal-400",
     label: "Shipped, with history",
   },
 ];
@@ -54,29 +51,32 @@ const PRINCIPLES = [
 
 const VIEW_ICONS = [Columns3, List, Table2, CalendarRange];
 
+const TAG_BASE =
+  "inline-flex items-center border px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.06em] uppercase";
+
 function CapturePreview() {
   return (
-    <div className="border-brand-500/70 bg-brand-200/70 rounded-xl border p-3">
-      <div className="border-brand-500/60 flex items-center gap-2 rounded-lg border bg-white px-2.5 py-2 shadow-sm">
+    <div className="border border-brand-500 bg-brand-200/60 p-3">
+      <div className="flex items-center gap-2 border border-brand-500 bg-brand-100 px-2.5 py-2">
         <Plus
-          className="h-3.5 w-3.5 shrink-0 text-indigo-500"
+          className="h-3.5 w-3.5 shrink-0 text-indigo-600"
           aria-hidden="true"
         />
-        <span className="text-brand-800 truncate text-[11px] font-medium">
+        <span className="truncate text-[11px] font-medium text-brand-900">
           Draft the launch brief
         </span>
-        <span className="border-brand-500/70 text-brand-700 ml-auto rounded border px-1 font-mono text-[8px]">
+        <span className="ml-auto border border-brand-500 px-1 font-mono text-[8px] text-brand-700">
           ⏎
         </span>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
-        <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[9px] font-semibold text-indigo-700">
+        <span className={`${TAG_BASE} border-indigo-600/40 text-indigo-700`}>
           Design
         </span>
-        <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[9px] font-semibold text-rose-700">
+        <span className={`${TAG_BASE} border-rose-600/40 text-rose-700`}>
           High
         </span>
-        <span className="border-brand-500/70 text-brand-700 rounded-full border bg-white px-2 py-0.5 text-[9px] font-semibold">
+        <span className={`${TAG_BASE} border-brand-500 text-brand-700`}>
           Maya
         </span>
       </div>
@@ -86,15 +86,15 @@ function CapturePreview() {
 
 function PlanPreview() {
   return (
-    <div className="border-brand-500/70 bg-brand-200/70 rounded-xl border p-3">
-      <div className="border-brand-500/60 flex items-center justify-between gap-2 rounded-lg border bg-white px-2 py-1.5 shadow-sm">
+    <div className="border border-brand-500 bg-brand-200/60 p-3">
+      <div className="flex items-center justify-between gap-2 border border-brand-500 bg-brand-100 px-2 py-1.5">
         <div className="flex items-center gap-1">
           {VIEW_ICONS.map((Icon, index) => (
             <span
               key={index}
-              className={`flex h-5 w-5 items-center justify-center rounded-md ${
+              className={`flex h-5 w-5 items-center justify-center ${
                 index === 3
-                  ? "bg-sky-50 text-sky-600 ring-1 ring-sky-200"
+                  ? "border border-sky-600/40 bg-sky-600/[0.08] text-sky-700"
                   : "text-brand-700"
               }`}
             >
@@ -102,23 +102,23 @@ function PlanPreview() {
             </span>
           ))}
         </div>
-        <span className="text-brand-700 font-mono text-[8px] tracking-[0.1em] uppercase">
+        <span className="font-mono text-[8px] tracking-[0.1em] text-brand-700 uppercase">
           Synced
         </span>
       </div>
       <div className="mt-2.5 space-y-1.5">
         {[
-          { label: "Design", start: 2, width: 32, tone: "bg-indigo-500" },
-          { label: "Build", start: 24, width: 44, tone: "bg-sky-500" },
+          { label: "Design", start: 2, width: 32, tone: "bg-indigo-600" },
+          { label: "Build", start: 24, width: 44, tone: "bg-sky-600" },
           { label: "Review", start: 56, width: 26, tone: "bg-amber-500" },
         ].map((bar) => (
           <div key={bar.label} className="flex items-center gap-2">
-            <span className="text-brand-700 w-9 text-right text-[8px] font-medium">
+            <span className="w-9 text-right text-[8px] font-medium text-brand-700">
               {bar.label}
             </span>
-            <div className="bg-brand-300 relative h-2 flex-1 rounded-full">
+            <div className="relative h-2 flex-1 bg-brand-400">
               <span
-                className={`absolute inset-y-0 rounded-full ${bar.tone}`}
+                className={`absolute inset-y-0 ${bar.tone}`}
                 style={{ left: `${bar.start}%`, width: `${bar.width}%` }}
               />
             </div>
@@ -131,28 +131,30 @@ function PlanPreview() {
 
 function ShipPreview() {
   return (
-    <div className="border-brand-500/70 bg-brand-200/70 rounded-xl border p-3">
-      <div className="border-brand-500/60 flex items-center gap-2.5 rounded-lg border bg-white p-2.5 shadow-sm">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+    <div className="border border-brand-500 bg-brand-200/60 p-3">
+      <div className="flex items-center gap-2.5 border border-brand-500 bg-brand-100 p-2.5">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center border border-emerald-600 bg-emerald-600/[0.08] text-emerald-700">
           <Check className="h-3 w-3" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-brand-900 truncate text-[10px] font-semibold">
+          <p className="truncate text-[10px] font-semibold text-brand-900">
             Role permissions
           </p>
-          <p className="text-brand-700 text-[8px]">Shipped to production</p>
+          <p className="text-[8px] text-brand-700">Shipped to production</p>
         </div>
-        <span className="ml-auto rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[8px] font-semibold text-emerald-700">
+        <span
+          className={`${TAG_BASE} ml-auto border-emerald-600/50 text-emerald-700`}
+        >
           Done
         </span>
       </div>
       <div className="mt-2.5">
-        <div className="text-brand-700 flex items-center justify-between text-[8px] font-semibold">
+        <div className="flex items-center justify-between text-[8px] font-semibold text-brand-700">
           <span>Launch readiness</span>
           <span>100%</span>
         </div>
-        <div className="bg-brand-300 mt-1 h-1.5 rounded-full">
-          <div className="h-full w-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" />
+        <div className="mt-1 h-1.5 bg-brand-400">
+          <div className="h-full w-full bg-emerald-600" />
         </div>
       </div>
     </div>
@@ -176,7 +178,7 @@ export default function Workflow() {
   return (
     <section
       id="workflow"
-      className="relative scroll-mt-24 overflow-hidden bg-[linear-gradient(180deg,#0b1120_0%,#0a0f1c_58%,#070a13_100%)]"
+      className="relative scroll-mt-24 overflow-hidden bg-brand-900"
     >
       <div
         aria-hidden="true"
@@ -184,11 +186,7 @@ export default function Workflow() {
       />
       <div
         aria-hidden="true"
-        className="absolute -top-24 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full bg-indigo-500/20 blur-[110px]"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute right-[-8%] bottom-[8%] h-[340px] w-[340px] rounded-full bg-cyan-400/10 blur-[100px]"
+        className="absolute top-0 right-0 hidden h-56 w-32 border-b border-l border-brand-600/40 bg-indigo-500/[0.08] lg:block"
       />
 
       <div className="relative mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 lg:py-32">
@@ -205,11 +203,11 @@ export default function Workflow() {
         <div ref={trackRef} className="relative mt-16 lg:mt-20">
           <div
             aria-hidden="true"
-            className="absolute top-[27px] right-[16.66%] left-[16.66%] hidden h-px bg-white/10 lg:block"
+            className="absolute top-[27px] right-[16.66%] left-[16.66%] hidden h-px bg-brand-600/50 lg:block"
           >
             <m.div
               style={{ scaleX }}
-              className="h-px origin-left bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400"
+              className="h-px origin-left bg-indigo-500"
             />
           </div>
 
@@ -221,35 +219,31 @@ export default function Workflow() {
                 <Reveal key={step.number} delay={index * 0.08}>
                   <div className="flex h-full flex-col">
                     <div className="mb-6 flex justify-center">
-                      <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-[#0b1120] font-mono text-xs font-semibold tracking-[0.08em] text-indigo-200 shadow-[0_0_0_6px_rgba(11,17,32,0.9)]">
+                      <span className="relative z-10 flex h-14 w-14 items-center justify-center border border-brand-600 bg-brand-900 font-mono text-xs font-semibold tracking-[0.08em] text-brand-100">
                         {step.number}
                       </span>
                     </div>
 
-                    <article className="group relative flex flex-1 flex-col overflow-hidden rounded-[26px] border border-white/70 bg-white p-6 shadow-[0_36px_70px_-32px_rgba(0,0,0,0.65)] transition-transform duration-300 hover:-translate-y-1">
-                      <div
-                        aria-hidden="true"
-                        className="blueprint-paper pointer-events-none absolute inset-0 opacity-70"
-                      />
+                    <article className="group relative flex flex-1 flex-col overflow-hidden border border-brand-100 bg-brand-100 p-6 transition-colors duration-200 hover:border-indigo-500">
                       <span
                         aria-hidden="true"
-                        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${step.accent}`}
+                        className="absolute inset-x-0 top-0 h-0.5 bg-indigo-500"
                       />
 
                       <div className="relative flex flex-1 flex-col">
-                        <span className="border-brand-500/70 bg-brand-200 flex h-11 w-11 items-center justify-center rounded-2xl border text-indigo-600 transition-colors group-hover:border-indigo-200 group-hover:bg-indigo-50">
+                        <span className="flex h-11 w-11 items-center justify-center border border-brand-500 bg-brand-200 text-indigo-600">
                           <step.icon className="h-5 w-5" aria-hidden="true" />
                         </span>
 
-                        <h3 className="text-brand-900 mt-5 text-lg font-semibold tracking-tight">
+                        <h3 className="mt-5 text-lg font-semibold tracking-tight text-brand-900">
                           {step.title}
                         </h3>
-                        <p className="text-brand-700 mt-2 text-sm leading-relaxed">
+                        <p className="mt-2 text-sm leading-relaxed text-brand-700">
                           {step.description}
                         </p>
 
                         <div className="mt-5 flex-1">
-                          <p className="text-brand-700 mb-2 font-mono text-[8px] font-semibold tracking-[0.16em] uppercase">
+                          <p className="mb-2 font-mono text-[8px] font-semibold tracking-[0.16em] text-brand-700 uppercase">
                             {step.label}
                           </p>
                           <Preview />
@@ -264,13 +258,13 @@ export default function Workflow() {
         </div>
 
         <Reveal delay={0.12}>
-          <ul className="mt-14 grid gap-3 border-t border-white/10 pt-8 sm:grid-cols-3">
+          <ul className="mt-14 grid gap-3 border-t border-brand-600/40 pt-8 sm:grid-cols-3">
             {PRINCIPLES.map((principle) => (
               <li
                 key={principle}
-                className="flex items-center justify-center gap-2 text-center text-xs font-medium text-slate-300"
+                className="flex items-center justify-center gap-2 text-center text-xs font-medium text-brand-500"
               >
-                <span className="flex h-5 w-5 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
+                <span className="flex h-5 w-5 items-center justify-center border border-emerald-400/30 bg-emerald-400/10 text-emerald-300">
                   <Check className="h-3 w-3" aria-hidden="true" />
                 </span>
                 {principle}
