@@ -63,14 +63,12 @@ const PHASE_ORDER: Record<ProjectPhase, number> = {
     Completed: 2,
 };
 
-const PANEL_CLASS =
-    "border-brand-500/80 bg-brand-100 overflow-hidden rounded-2xl border shadow-[0_1px_2px_rgba(15,23,42,0.04)]";
+const PANEL_CLASS = "border border-brand-500 bg-brand-100 overflow-hidden";
 
-const PRIMARY_BUTTON_CLASS =
-    "bg-brand-600 text-brand-900 hover:bg-brand-800 hover:text-brand-200 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold shadow-sm transition-colors";
+const PRIMARY_BUTTON_CLASS = "bp-btn bp-btn-primary h-9 gap-1.5 px-3.5 text-xs";
 
 const SECONDARY_BUTTON_CLASS =
-    "border-brand-500 text-brand-800 hover:bg-brand-300 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors";
+    "inline-flex h-9 cursor-pointer items-center gap-1.5 border border-brand-900 px-3.5 text-xs font-semibold text-brand-900 transition-colors hover:bg-brand-900 hover:text-brand-100";
 
 type BreakdownRow = {
     key: string;
@@ -123,10 +121,10 @@ const CountPill = ({
     tone?: "default" | "danger";
 }) => (
     <span
-        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+        className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] ${
             tone === "danger"
-                ? "border-red-200/80 bg-red-50 text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300"
-                : "border-brand-500/70 bg-brand-200 text-brand-700"
+                ? "border-red-600/50 text-red-700 dark:text-red-400"
+                : "border-brand-500 bg-brand-200 text-brand-700"
         }`}
     >
         {children}
@@ -145,9 +143,11 @@ const SectionHeader = ({
     <div className="border-brand-500/70 flex flex-wrap items-start justify-between gap-2 border-b px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-brand-900 text-sm font-semibold">{title}</h2>
+                <h2 className="text-brand-900 text-sm font-semibold">
+                    {title}
+                </h2>
                 {right}
-            </div>
+            </div>{" "}
             {subtitle && (
                 <p className="text-brand-700 mt-0.5 text-[11px]">{subtitle}</p>
             )}
@@ -171,10 +171,10 @@ const StatCard = ({
     <div className={`${PANEL_CLASS} p-4 sm:p-5`}>
         <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-                <p className="text-brand-700 text-[10px] font-semibold uppercase tracking-[0.08em]">
+                <p className="text-brand-700 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase">
                     {label}
                 </p>
-                <p className="text-brand-900 mt-2 text-3xl font-semibold tracking-tight">
+                <p className="text-brand-900 mt-2 text-3xl font-semibold tracking-tight tabular-nums">
                     {value}
                 </p>
                 <p
@@ -188,10 +188,10 @@ const StatCard = ({
                 </p>
             </div>
             <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center border ${
                     danger
-                        ? "border-red-200/80 bg-red-50 text-red-600 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400"
-                        : "border-brand-500/70 bg-brand-300 text-brand-800"
+                        ? "border-red-600/50 text-red-600 dark:text-red-400"
+                        : "border-brand-500 bg-brand-300 text-brand-800"
                 }`}
                 aria-hidden="true"
             >
@@ -206,22 +206,21 @@ const CompletionRing = ({ value }: { value: number }) => {
 
     return (
         <div
-            className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full"
-            style={{
-                background: `conic-gradient(#10b981 ${
-                    clamped * 3.6
-                }deg, var(--color-brand-500) 0deg)`,
-            }}
+            className="border-brand-500 bg-brand-200 relative flex h-16 w-16 shrink-0 flex-col justify-between border p-1.5"
             role="progressbar"
             aria-valuenow={clamped}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={`${clamped}% complete`}
         >
-            <div className="bg-brand-100 flex h-[52px] w-[52px] items-center justify-center rounded-full">
-                <CheckCircle2
-                    className="h-5 w-5 text-emerald-500"
-                    aria-hidden="true"
+            <CheckCircle2
+                className="h-5 w-5 text-emerald-600"
+                aria-hidden="true"
+            />
+            <div className="bg-brand-400 h-1.5 w-full">
+                <div
+                    className="h-full bg-emerald-600"
+                    style={{ width: `${clamped}%` }}
                 />
             </div>
         </div>
@@ -240,7 +239,7 @@ const CompletionCard = ({
     <div className={`${PANEL_CLASS} p-4 sm:p-5`}>
         <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-                <p className="text-brand-700 text-[10px] font-semibold uppercase tracking-[0.08em]">
+                <p className="text-brand-700 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase">
                     Completion
                 </p>
                 <p className="text-brand-900 mt-2 text-3xl font-semibold tracking-tight">
@@ -257,7 +256,7 @@ const CompletionCard = ({
 
 const EmptyPanel = ({ title, hint }: { title: string; hint: string }) => (
     <div className="flex min-h-[180px] flex-col items-center justify-center gap-2 px-6 py-8 text-center">
-        <span className="bg-brand-300 text-brand-700 flex h-9 w-9 items-center justify-center rounded-full">
+        <span className="bg-brand-300 text-brand-700 border-brand-500 flex h-9 w-9 items-center justify-center border">
             <Layers3 className="h-4 w-4" aria-hidden="true" />
         </span>
         <p className="text-brand-900 text-xs font-semibold">{title}</p>
@@ -309,10 +308,7 @@ const MyTaskRow = ({
                     <span className="text-brand-700 max-w-[160px] truncate text-[11px] font-medium">
                         {projectName}
                     </span>
-                    <span
-                        className="text-brand-700/40"
-                        aria-hidden="true"
-                    >
+                    <span className="text-brand-700/40" aria-hidden="true">
                         •
                     </span>
                     <StatusChip status={task.status} />
@@ -339,7 +335,7 @@ const ProjectPulseRow = ({ stat }: { stat: ProjectStat }) => (
         className="group border-brand-500/60 hover:bg-brand-200/70 flex items-center gap-3 border-b px-4 py-3 transition-colors last:border-b-0 sm:px-5"
     >
         <span
-            className="bg-brand-300 text-brand-800 border-brand-500/70 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-[10px] font-bold"
+            className="bg-brand-300 text-brand-800 border-brand-500/70 flex h-8 w-8 shrink-0 items-center justify-center border font-mono text-[10px] font-bold"
             aria-hidden="true"
         >
             {projectInitials(stat.project.name)}
@@ -365,7 +361,7 @@ const ProjectPulseRow = ({ stat }: { stat: ProjectStat }) => (
                 </span>
             </div>
             <div
-                className="bg-brand-500/60 mt-1.5 h-1.5 w-full overflow-hidden rounded-full"
+                className="bg-brand-500/60 mt-1.5 h-1.5 w-full overflow-hidden"
                 role="progressbar"
                 aria-valuenow={stat.progress}
                 aria-valuemin={0}
@@ -373,7 +369,7 @@ const ProjectPulseRow = ({ stat }: { stat: ProjectStat }) => (
                 aria-label={`${stat.project.name} task progress`}
             >
                 <div
-                    className="h-full rounded-full bg-emerald-500"
+                    className="h-full bg-emerald-600"
                     style={{ width: `${stat.progress}%` }}
                 />
             </div>
@@ -392,7 +388,7 @@ const StatusBreakdown = ({
 
     return (
         <div>
-            <div className="bg-brand-500/60 flex h-2.5 w-full overflow-hidden rounded-full">
+            <div className="bg-brand-500/60 flex h-2.5 w-full overflow-hidden">
                 {visible.map((row) => (
                     <span
                         key={row.key}
@@ -413,7 +409,7 @@ const StatusBreakdown = ({
                     >
                         <span className="text-brand-700 flex min-w-0 items-center gap-1.5 font-medium">
                             <span
-                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${row.colorClass}`}
+                                className={`h-1.5 w-1.5 shrink-0 ${row.colorClass}`}
                             />
                             <span className="truncate">{row.label}</span>
                         </span>
@@ -436,7 +432,7 @@ const PriorityBreakdown = ({
 }) => (
     <div className="border-brand-500/60 mt-4 border-t pt-4">
         <div className="flex items-center justify-between gap-2">
-            <h3 className="text-brand-700 text-[10px] font-semibold uppercase tracking-[0.08em]">
+            <h3 className="text-brand-700 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase">
                 By priority
             </h3>
             <span className="text-brand-700 text-[10px] font-medium">
@@ -455,13 +451,13 @@ const PriorityBreakdown = ({
                     >
                         <span className="text-brand-700 flex items-center gap-1.5 text-[11px] font-medium">
                             <span
-                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${row.colorClass}`}
+                                className={`h-1.5 w-1.5 shrink-0 ${row.colorClass}`}
                             />
                             {row.label}
                         </span>
-                        <span className="bg-brand-500/60 h-1.5 overflow-hidden rounded-full">
+                        <span className="bg-brand-500/60 h-1.5 overflow-hidden">
                             <span
-                                className={`block h-full rounded-full ${row.colorClass}`}
+                                className={`block h-full ${row.colorClass}`}
                                 style={{ width: `${width}%` }}
                             />
                         </span>
@@ -479,32 +475,32 @@ const DashboardSkeleton = () => (
     <div className="px-4 pb-8 xl:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3 pt-5 pb-4">
             <div className="animate-pulse space-y-2">
-                <div className="bg-brand-200 h-8 w-48 rounded-lg" />
-                <div className="bg-brand-200 h-3 w-64 rounded" />
+                <div className="bg-brand-200 h-8 w-48" />
+                <div className="bg-brand-200 h-3 w-64" />
             </div>
-            <div className="bg-brand-200 h-9 w-36 animate-pulse rounded-lg" />
+            <div className="bg-brand-200 h-9 w-36 animate-pulse" />
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
                 <div
                     key={index}
-                    className="bg-brand-200/70 h-[116px] animate-pulse rounded-2xl"
+                    className="bg-brand-200/70 h-[116px] animate-pulse"
                 />
             ))}
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
-            <div className="bg-brand-200/70 h-[360px] animate-pulse rounded-2xl xl:col-span-2" />
-            <div className="bg-brand-200/70 h-[360px] animate-pulse rounded-2xl" />
+            <div className="bg-brand-200/70 h-[360px] animate-pulse xl:col-span-2" />
+            <div className="bg-brand-200/70 h-[360px] animate-pulse" />
         </div>
     </div>
 );
 
 const DashboardError = ({ onRetry }: { onRetry: () => void }) => (
     <div className="px-4 pb-8 xl:px-6">
-        <div className="border-brand-500/80 bg-brand-100 mt-5 flex min-h-[360px] flex-col items-center justify-center gap-3 rounded-2xl border px-6 text-center">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400">
+        <div className="border-brand-500 bg-brand-100 mt-5 flex min-h-[360px] flex-col items-center justify-center gap-3 border px-6 text-center">
+            <span className="flex h-10 w-10 items-center justify-center border border-red-600/40 text-red-600 dark:text-red-400">
                 <AlertTriangle className="h-5 w-5" />
             </span>
             <div>
@@ -518,7 +514,7 @@ const DashboardError = ({ onRetry }: { onRetry: () => void }) => (
             <button
                 type="button"
                 onClick={onRetry}
-                className="border-brand-500 text-brand-800 hover:bg-brand-300 mt-1 cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
+                className="border-brand-500 text-brand-800 hover:bg-brand-300 mt-1 cursor-pointer border px-3 py-1.5 text-xs font-semibold transition-colors"
             >
                 Try again
             </button>
@@ -568,8 +564,8 @@ const HomePage = () => {
         const underReviewCount = allTasks.filter(
             (task) => task.status === Status.UnderReview,
         ).length;
-        const overdueTasks = allTasks.filter((task) =>
-            taskDateInfo(task).overdue,
+        const overdueTasks = allTasks.filter(
+            (task) => taskDateInfo(task).overdue,
         );
         const overdueCount = overdueTasks.length;
         const overdueProjectCount = new Set(
@@ -672,8 +668,7 @@ const HomePage = () => {
             .slice(0, 6);
 
         const datedOpenTasks = allTasks.filter(
-            (task) =>
-                task.status !== Status.Completed && Boolean(task.dueDate),
+            (task) => task.status !== Status.Completed && Boolean(task.dueDate),
         );
         const overdueDated = datedOpenTasks
             .filter((task) => taskDateInfo(task).overdue)
@@ -706,16 +701,12 @@ const HomePage = () => {
             });
         }
 
-        const priorityRows: BreakdownRow[] = PRIORITY_ORDER.map(
-            (priority) => ({
-                key: priority,
-                label: priorityMeta[priority].label,
-                count: allTasks.filter(
-                    (task) => task.priority === priority,
-                ).length,
-                colorClass: priorityMeta[priority].dot,
-            }),
-        );
+        const priorityRows: BreakdownRow[] = PRIORITY_ORDER.map((priority) => ({
+            key: priority,
+            label: priorityMeta[priority].label,
+            count: allTasks.filter((task) => task.priority === priority).length,
+            colorClass: priorityMeta[priority].dot,
+        }));
 
         return {
             allTasks,
@@ -758,7 +749,7 @@ const HomePage = () => {
         <div className="px-4 pb-8 xl:px-6">
             <div className="flex flex-wrap items-end justify-between gap-3 pt-5 pb-4">
                 <div className="min-w-0">
-                    <p className="text-brand-700 text-[10px] font-semibold uppercase tracking-[0.08em]">
+                    <p className="text-brand-700 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
                         Overview
                     </p>
                     <h1 className="text-brand-900 mt-1 text-2xl font-semibold tracking-tight">
@@ -926,19 +917,19 @@ const HomePage = () => {
                             <table className="w-full min-w-[540px] border-collapse text-left">
                                 <thead>
                                     <tr className="border-brand-500/70 bg-brand-200/60 border-b">
-                                        <th className="text-brand-700 px-4 py-2.5 pl-5 text-[10px] font-semibold uppercase tracking-[0.06em]">
+                                        <th className="text-brand-700 px-4 py-2.5 pl-5 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase">
                                             Task
                                         </th>
-                                        <th className="text-brand-700 hidden px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.06em] sm:table-cell">
+                                        <th className="text-brand-700 hidden px-3 py-2.5 text-[10px] font-semibold tracking-[0.06em] uppercase sm:table-cell">
                                             Assignee
                                         </th>
-                                        <th className="text-brand-700 px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.06em]">
+                                        <th className="text-brand-700 px-3 py-2.5 text-[10px] font-semibold tracking-[0.06em] uppercase">
                                             Status
                                         </th>
-                                        <th className="text-brand-700 hidden px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.06em] md:table-cell">
+                                        <th className="text-brand-700 hidden px-3 py-2.5 text-[10px] font-semibold tracking-[0.06em] uppercase md:table-cell">
                                             Priority
                                         </th>
-                                        <th className="text-brand-700 px-4 py-2.5 pr-5 text-right text-[10px] font-semibold uppercase tracking-[0.06em]">
+                                        <th className="text-brand-700 px-4 py-2.5 pr-5 text-right text-[10px] font-semibold tracking-[0.06em] uppercase">
                                             Due
                                         </th>
                                     </tr>
@@ -966,7 +957,8 @@ const HomePage = () => {
                                                         <p className="text-brand-700 mt-0.5 truncate text-[10px] font-medium">
                                                             {dashboard.projectNameById.get(
                                                                 task.projectId,
-                                                            ) ?? "Unknown project"}{" "}
+                                                            ) ??
+                                                                "Unknown project"}{" "}
                                                             · #{task.id}
                                                         </p>
                                                     </Link>
@@ -1036,9 +1028,7 @@ const HomePage = () => {
                         title="Workload"
                         subtitle="Distribution across status and priority."
                         right={
-                            <CountPill>
-                                {dashboard.totalTasks} tasks
-                            </CountPill>
+                            <CountPill>{dashboard.totalTasks} tasks</CountPill>
                         }
                     />
                     <div className="p-4 sm:p-5">

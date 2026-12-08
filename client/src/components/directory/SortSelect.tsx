@@ -25,7 +25,7 @@ export function SortSelect<T extends string>({
         value={value}
         onChange={(event) => onChange(event.target.value as T)}
         aria-label={label}
-        className="border-brand-500 bg-brand-100 text-brand-800 hover:bg-brand-300 cursor-pointer appearance-none rounded-lg border py-1.5 pr-7 pl-2.5 text-[11px] font-semibold transition-colors outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20"
+        className="border-brand-500 bg-brand-100 text-brand-800 hover:bg-brand-300 cursor-pointer appearance-none border py-1.5 pr-7 pl-2.5 text-[11px] font-semibold transition-colors outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

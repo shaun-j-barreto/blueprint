@@ -55,10 +55,10 @@ const CountBadge = ({
   muted?: boolean;
 }) => (
   <span
-    className={`inline-flex min-w-[20px] items-center justify-center rounded-full border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+    className={`inline-flex min-w-[20px] items-center justify-center px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
       muted
-        ? "text-brand-700/60 border-transparent bg-transparent"
-        : "border-brand-500/70 bg-brand-300 text-brand-700"
+        ? "text-brand-700/60"
+        : "border-brand-500 bg-brand-300 text-brand-700 border"
     }`}
   >
     {children}
@@ -91,20 +91,20 @@ const SidebarLink = ({
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       title={label}
-      className="block w-full rounded-lg focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+      className="block w-full focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
     >
       <span
-        className={`group relative flex w-full items-center gap-2.5 rounded-lg border transition-colors ${
+        className={`group relative flex w-full items-center gap-2.5 border transition-colors ${
           compact ? "h-8 px-2 text-[12px]" : "h-9 px-2.5 text-[13px]"
         } ${
           isActive
-            ? "border-brand-500/80 bg-brand-100 text-brand-900 shadow-sm"
+            ? "border-brand-500 bg-brand-100 text-brand-900"
             : "text-brand-800 hover:bg-brand-300 hover:text-brand-900 border-transparent"
         }`}
       >
         {isActive && (
           <span
-            className="absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-r-full bg-indigo-500"
+            className="absolute top-1/2 left-0 h-4 w-[3px] -translate-y-1/2 bg-indigo-500"
             aria-hidden="true"
           />
         )}
@@ -191,7 +191,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
   );
 
   const showProjectFilter = projects.length > 6;
-  const sidebarClassName = `fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-brand-500/80 bg-brand-200 shadow-xl transition-[transform,visibility] duration-200 ease-out ${
+  const sidebarClassName = `fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-brand-500 bg-brand-200 transition-[transform,visibility] duration-200 ease-out ${
     isMobileOpen ? "visible translate-x-0" : "invisible -translate-x-full"
   } min-[1024px]:visible min-[1024px]:translate-x-0 ${
     isSidebarCollapsed ? "min-[1024px]:hidden" : "min-[1024px]:flex"
@@ -200,17 +200,17 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
   return (
     <aside id="app-sidebar" className={sidebarClassName}>
       {/* Brand */}
-      <div className="border-brand-500/80 flex h-14 shrink-0 items-center justify-between border-b px-3">
+      <div className="border-brand-500 flex h-14 shrink-0 items-center justify-between border-b px-3">
         <Link
           href="/home"
           onClick={onMobileClose}
-          className="flex items-center gap-2 rounded-lg px-1 py-1 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+          className="flex items-center gap-2 px-1 py-1 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
         >
-          <span className="border-brand-500/80 bg-brand-100 text-brand-900 flex h-7 w-7 items-center justify-center rounded-lg border text-[11px] font-bold">
+          <span className="border-brand-900 bg-brand-900 text-brand-100 flex h-7 w-7 items-center justify-center border text-[11px] font-bold">
             B
           </span>
           <span className="text-brand-900 text-sm font-semibold tracking-tight">
-            SJBLIST
+            BluePrint
           </span>
         </Link>
 
@@ -219,7 +219,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
             type="button"
             onClick={onMobileClose}
             aria-label="Close navigation"
-            className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[1024px]:hidden"
+            className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 flex h-7 w-7 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[1024px]:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -227,7 +227,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
             type="button"
             onClick={() => dispatch(setIsSidebarCollapsed(true))}
             aria-label="Collapse sidebar"
-            className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 hidden h-7 w-7 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[1024px]:flex"
+            className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 hidden h-7 w-7 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[1024px]:flex"
           >
             <PanelLeftClose className="h-4 w-4" />
           </button>
@@ -237,7 +237,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
       {/* Scrollable navigation */}
       <div className="flex min-h-0 flex-1 flex-col px-2 pb-3">
         <nav aria-label="Main navigation" className="mt-3 shrink-0">
-          <p className="text-brand-700 px-2 pb-1.5 text-[10px] font-semibold tracking-[0.08em] uppercase">
+          <p className="text-brand-700 px-2 pb-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
             Main
           </p>
           <div className="space-y-0.5">
@@ -267,9 +267,9 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
             onClick={() => setShowProjects((prev) => !prev)}
             aria-expanded={showProjects}
             aria-controls="sidebar-projects"
-            className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+            className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 flex h-8 w-full cursor-pointer items-center justify-between gap-2 px-2 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
           >
-            <span className="text-[10px] font-semibold tracking-[0.08em] uppercase">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
               Projects
             </span>
             <span className="flex items-center gap-1.5">
@@ -298,14 +298,14 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
                     placeholder="Filter projects"
                     aria-label="Filter projects"
                     autoComplete="off"
-                    className="border-brand-500/80 bg-brand-100 text-brand-900 placeholder:text-brand-700/70 h-8 w-full rounded-lg border pr-7 pl-7 text-[12px] transition-colors focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                    className="border-brand-500 bg-brand-100 text-brand-900 placeholder:text-brand-700/70 focus:border-brand-900 focus:ring-brand-900/15 h-8 w-full border pr-7 pl-7 text-[12px] transition-colors focus:ring-2 focus:outline-none"
                   />
                   {projectFilter && (
                     <button
                       type="button"
                       onClick={() => setProjectFilter("")}
                       aria-label="Clear project filter"
-                      className="text-brand-700 hover:text-brand-900 absolute top-1/2 right-1.5 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+                      className="text-brand-700 hover:text-brand-900 absolute top-1/2 right-1.5 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -323,7 +323,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
                       href={`/projects/${project.id}`}
                       icon={
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${projectPhaseMeta[phase].dot}`}
+                          className={`h-1.5 w-1.5 ${projectPhaseMeta[phase].dot}`}
                         />
                       }
                       label={project.name}
@@ -349,9 +349,9 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
             onClick={() => setShowPriority((prev) => !prev)}
             aria-expanded={showPriority}
             aria-controls="sidebar-priorities"
-            className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+            className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 flex h-8 w-full cursor-pointer items-center justify-between gap-2 px-2 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
           >
-            <span className="text-[10px] font-semibold tracking-[0.08em] uppercase">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
               Priority
             </span>
             <span className="flex items-center gap-1.5">
@@ -377,11 +377,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
                   <SidebarLink
                     key={priority}
                     href={href}
-                    icon={
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${meta.dot}`}
-                      />
-                    }
+                    icon={<span className={`h-1.5 w-1.5 ${meta.dot}`} />}
                     label={meta.label}
                     badge={<CountBadge muted={count === 0}>{count}</CountBadge>}
                     compact
@@ -395,13 +391,13 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
       </div>
 
       {/* Workspace footer */}
-      <div className="border-brand-500/80 shrink-0 border-t p-3">
+      <div className="border-brand-500 shrink-0 border-t p-3">
         <Link
           href="/user"
           onClick={onMobileClose}
-          className="border-brand-500/80 bg-brand-100 hover:bg-brand-200 flex items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+          className="border-brand-500 bg-brand-100 hover:bg-brand-200 flex items-center gap-2.5 border px-2.5 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-[10px] font-bold text-white">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center bg-indigo-600 text-[10px] font-bold text-white">
             {initialsFor(currentUser?.name ?? "")}
           </span>
           <span className="min-w-0 flex-1">
@@ -410,7 +406,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
                 {currentUser?.name ?? "Your account"}
               </span>
               {role && (
-                <span className="border-brand-500/70 bg-brand-200 text-brand-700 shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide">
+                <span className="border-brand-500 bg-brand-200 text-brand-700 shrink-0 border px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.06em] uppercase">
                   {ROLE_LABELS[role]}
                 </span>
               )}

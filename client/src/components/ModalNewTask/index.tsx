@@ -406,18 +406,14 @@ const ModalNewTask = ({ isOpen, onClose, id = null }: Props) => {
         </div>
 
         {error && (
-          <p className="rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-600">
+          <p className="border border-red-600/40 px-3 py-2 text-sm text-red-700">
             {error}
           </p>
         )}
 
         <button
           type="submit"
-          className={`focus:ring-brand-800 w-full rounded-md py-2.5 text-sm font-medium transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none ${
-            !isFormValid || isLoading
-              ? "bg-brand-700/20 text-brand-900/40 cursor-not-allowed"
-              : "bg-brand-700 text-brand-100 hover:bg-brand-800"
-          }`}
+          className="bp-btn bp-btn-primary w-full py-2.5"
           disabled={!isFormValid || isLoading}
         >
           {isLoading ? "Creating..." : "Create Task"}

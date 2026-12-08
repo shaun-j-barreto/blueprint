@@ -30,18 +30,19 @@ const INVITABLE_ROLES = ["ADMIN", "MEMBER", "VIEWER"] as const;
 const PROJECT_ROLES: ProjectRole[] = ["MANAGER", "CONTRIBUTOR", "VIEWER"];
 
 const FIELD_CLASS =
-  "border-brand-500 bg-brand-100 text-brand-900 placeholder:text-brand-700/70 h-9 w-full rounded-lg border px-2.5 text-xs transition-colors focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
+  "border-brand-500 bg-brand-100 text-brand-900 placeholder:text-brand-700/70 h-9 w-full border px-2.5 text-xs transition-colors focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
 
-const LABEL_CLASS = "text-brand-800 mb-1 block text-[11px] font-semibold";
+const LABEL_CLASS =
+  "text-brand-700 mb-1 block font-mono text-[10px] font-semibold tracking-[0.1em] uppercase";
 
 const roleBadgeClass = (role: string): string => {
   switch (role) {
     case "OWNER":
-      return "border-indigo-200 bg-indigo-50 text-indigo-700";
+      return "border-indigo-600/40 text-indigo-700 dark:border-indigo-400/40 dark:text-indigo-300";
     case "ADMIN":
-      return "border-emerald-200 bg-emerald-50 text-emerald-700";
+      return "border-emerald-600/40 text-emerald-700 dark:border-emerald-400/40 dark:text-emerald-300";
     case "VIEWER":
-      return "border-slate-200 bg-slate-50 text-slate-600";
+      return "border-slate-600/40 text-slate-600 dark:border-slate-400/40 dark:text-slate-400";
     default:
       return "border-brand-500/70 bg-brand-200 text-brand-700";
   }
@@ -50,13 +51,13 @@ const roleBadgeClass = (role: string): string => {
 const statusBadgeClass = (status: Invitation["status"]): string => {
   switch (status) {
     case "accepted":
-      return "border-emerald-200 bg-emerald-50 text-emerald-700";
+      return "border-emerald-600/40 text-emerald-700 dark:border-emerald-400/40 dark:text-emerald-300";
     case "revoked":
-      return "border-rose-200 bg-rose-50 text-rose-700";
+      return "border-rose-600/40 text-rose-700 dark:border-rose-400/40 dark:text-rose-300";
     case "expired":
-      return "border-amber-200 bg-amber-50 text-amber-700";
+      return "border-amber-600/40 text-amber-700 dark:border-amber-400/40 dark:text-amber-300";
     default:
-      return "border-indigo-200 bg-indigo-50 text-indigo-700";
+      return "border-indigo-600/40 text-indigo-700 dark:border-indigo-400/40 dark:text-indigo-300";
   }
 };
 
@@ -95,7 +96,7 @@ const CopyLinkButton = ({ url }: { url: string }) => {
     <button
       type="button"
       onClick={() => void copy()}
-      className="border-brand-500 text-brand-800 hover:bg-brand-300 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-[11px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+      className="border-brand-500 text-brand-800 hover:bg-brand-300 inline-flex h-8 cursor-pointer items-center gap-1.5 border px-2 text-[11px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
     >
       {copied ? (
         <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
@@ -122,21 +123,21 @@ const InvitationRow = ({
   const isExpired = invitation.status === "expired";
 
   return (
-    <li className="flex flex-col gap-3 p-3 transition-colors hover:bg-brand-200/40 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+    <li className="hover:bg-brand-200/40 flex flex-col gap-3 p-3 transition-colors sm:flex-row sm:items-start sm:justify-between sm:gap-4">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-1.5">
           <p className="text-brand-900 truncate text-sm font-semibold">
             {invitation.maskedEmail}
           </p>
           <span
-            className={`rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${roleBadgeClass(
+            className={`border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase ${roleBadgeClass(
               invitation.role,
             )}`}
           >
             {ROLE_LABELS[invitation.role]}
           </span>
           <span
-            className={`rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${statusBadgeClass(
+            className={`border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase ${statusBadgeClass(
               invitation.status,
             )}`}
           >
@@ -155,7 +156,7 @@ const InvitationRow = ({
             {invitation.projects.map((project) => (
               <span
                 key={project.projectId}
-                className="border-brand-500/70 bg-brand-200/70 text-brand-800 inline-flex max-w-full items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium"
+                className="border-brand-500/70 bg-brand-200/70 text-brand-800 inline-flex max-w-full items-center gap-1 border px-1.5 py-0.5 text-[10px] font-medium"
               >
                 <span className="max-w-[160px] truncate">{project.name}</span>
                 <span className="text-brand-700">
@@ -188,7 +189,7 @@ const InvitationRow = ({
           type="button"
           onClick={() => onResend(invitation)}
           disabled={isBusy || invitation.status === "accepted"}
-          className="border-brand-500 text-brand-800 hover:bg-brand-300 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-[11px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+          className="border-brand-500 text-brand-800 hover:bg-brand-300 inline-flex h-8 cursor-pointer items-center gap-1.5 border px-2 text-[11px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${isBusy ? "animate-spin" : ""}`}
@@ -202,7 +203,7 @@ const InvitationRow = ({
           disabled={isBusy}
           title="Revoke invitation"
           aria-label={`Revoke invitation for ${invitation.maskedEmail}`}
-          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-600 transition-colors hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-8 w-8 cursor-pointer items-center justify-center border border-red-600/40 text-red-600 transition-colors hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-400/40 dark:text-red-400"
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -212,8 +213,12 @@ const InvitationRow = ({
 };
 
 const InvitationsPanel = () => {
-  const { data: invitations = [], isLoading, isError, refetch } =
-    useGetInvitationsQuery();
+  const {
+    data: invitations = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useGetInvitationsQuery();
   const { data: projects = [] } = useGetProjectsQuery();
   const [createInvitation, { isLoading: isCreating }] =
     useCreateInvitationMutation();
@@ -336,10 +341,10 @@ const InvitationsPanel = () => {
     <div className="space-y-5">
       <form
         onSubmit={handleInvite}
-        className="border-brand-500/80 bg-brand-100 rounded-2xl border p-4 sm:p-5"
+        className="border-brand-500/80 bg-brand-100 border p-4 sm:p-5"
       >
         <div className="flex items-start gap-2.5">
-          <span className="border-brand-500/70 bg-brand-200 text-indigo-600 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border">
+          <span className="border-brand-500/70 bg-brand-200 flex h-8 w-8 shrink-0 items-center justify-center border text-indigo-600 dark:text-indigo-400">
             <MailPlus className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
@@ -407,7 +412,7 @@ const InvitationsPanel = () => {
               later.
             </p>
           ) : (
-            <div className="border-brand-500/70 bg-brand-200/50 max-h-56 overflow-y-auto rounded-xl border p-2">
+            <div className="border-brand-500/70 bg-brand-200/50 max-h-56 overflow-y-auto border p-2">
               <ul className="space-y-1.5">
                 {sortedProjects.map((project) => {
                   const selected = selectedProjects[project.id] ?? "";
@@ -415,10 +420,10 @@ const InvitationsPanel = () => {
                   return (
                     <li
                       key={project.id}
-                      className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2 py-1.5 transition-colors ${
+                      className={`flex flex-wrap items-center justify-between gap-2 border px-2 py-1.5 transition-colors ${
                         selected !== ""
-                          ? "border-indigo-200 bg-brand-100"
-                          : "border-transparent bg-brand-100/60"
+                          ? "bg-brand-100 border-indigo-600/50"
+                          : "bg-brand-100/60 border-transparent"
                       }`}
                     >
                       <label className="text-brand-800 flex min-w-0 cursor-pointer items-center gap-2 text-[11px] font-medium">
@@ -458,12 +463,11 @@ const InvitationsPanel = () => {
                             onChange={(event) =>
                               setSelectedProjects((current) => ({
                                 ...current,
-                                [project.id]: event.target
-                                  .value as ProjectRole,
+                                [project.id]: event.target.value as ProjectRole,
                               }))
                             }
                             disabled={isCreating}
-                            className="border-brand-500 bg-brand-100 text-brand-900 h-7 rounded-md border px-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="border-brand-500 bg-brand-100 text-brand-900 h-7 border px-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             {PROJECT_ROLES.map((projectRole) => (
                               <option key={projectRole} value={projectRole}>
@@ -482,12 +486,12 @@ const InvitationsPanel = () => {
         </fieldset>
 
         {lastInvite?.inviteUrl && (
-          <div className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3">
-            <p className="text-[11px] font-semibold text-indigo-800">
+          <div className="mt-3 border border-indigo-600/50 p-3">
+            <p className="text-[11px] font-semibold text-indigo-800 dark:text-indigo-200">
               Invitation link for {lastInvite.maskedEmail}
             </p>
             <p
-              className="mt-1 text-[10px] break-all text-indigo-700"
+              className="mt-1 text-[10px] break-all text-indigo-700 dark:text-indigo-300"
               title={lastInvite.inviteUrl}
             >
               {lastInvite.inviteUrl}
@@ -501,7 +505,7 @@ const InvitationsPanel = () => {
         <button
           type="submit"
           disabled={isCreating || email.trim().length === 0}
-          className="mt-4 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+          className="bg-brand-900 text-brand-100 hover:bg-brand-800 mt-4 inline-flex h-9 cursor-pointer items-center gap-1.5 px-3.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isCreating ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -519,7 +523,7 @@ const InvitationsPanel = () => {
             <h2 className="text-brand-900 text-sm font-semibold">
               Pending invitations
             </h2>
-            <span className="bg-brand-200 text-brand-800 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[9px] font-semibold tabular-nums">
+            <span className="bg-brand-200 text-brand-800 inline-flex min-w-5 items-center justify-center px-1.5 py-0.5 text-[9px] font-semibold tabular-nums">
               {invitations.length}
             </span>
           </div>
@@ -529,12 +533,12 @@ const InvitationsPanel = () => {
         </div>
 
         {isLoading ? (
-          <div className="border-brand-500/80 bg-brand-100 text-brand-700 mt-3 flex items-center gap-2 rounded-2xl border p-6 text-xs">
+          <div className="border-brand-500/80 bg-brand-100 text-brand-700 mt-3 flex items-center gap-2 border p-6 text-xs">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             Loading invitations…
           </div>
         ) : isError ? (
-          <div className="border-brand-500/80 bg-brand-100 mt-3 rounded-2xl border p-6">
+          <div className="border-brand-500/80 bg-brand-100 mt-3 border p-6">
             <p className="text-brand-800 text-sm font-semibold">
               Could not load invitations
             </p>
@@ -547,7 +551,7 @@ const InvitationsPanel = () => {
             </button>
           </div>
         ) : invitations.length === 0 ? (
-          <div className="border-brand-500/80 bg-brand-100 mt-3 rounded-2xl border p-6 text-center">
+          <div className="border-brand-500/80 bg-brand-100 mt-3 border p-6 text-center">
             <p className="text-brand-800 text-sm font-semibold">
               No pending invitations
             </p>
@@ -556,7 +560,7 @@ const InvitationsPanel = () => {
             </p>
           </div>
         ) : (
-          <div className="border-brand-500/80 bg-brand-100 mt-3 overflow-hidden rounded-2xl border">
+          <div className="border-brand-500/80 bg-brand-100 mt-3 overflow-hidden border">
             <ul className="divide-brand-500/60 divide-y">
               {invitations.map((invitation) => (
                 <InvitationRow

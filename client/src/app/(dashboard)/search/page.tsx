@@ -11,7 +11,7 @@ import React, { Suspense, useEffect, useMemo, useState } from "react";
 
 const SearchFallback = () => (
   <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-    <div className="bg-brand-200 mb-12 h-14 w-full animate-pulse rounded-lg" />
+    <div className="bg-brand-200 mb-12 h-14 w-full animate-pulse" />
     <div className="flex justify-center py-10">
       <Loader2 className="text-brand-700 h-6 w-6 animate-spin" />
     </div>
@@ -62,7 +62,7 @@ const SearchContent = ({ initialQuery }: { initialQuery: string }) => {
           placeholder="Search anything..."
           aria-label="Search tasks, projects and people"
           autoComplete="off"
-          className="text-brand-900 placeholder-brand-700 border-brand-600 focus:border-brand-800 w-full border-b bg-transparent py-4 pr-4 pl-10 text-2xl font-light transition-all focus:ring-0 focus:outline-none"
+          className="text-brand-900 placeholder:text-brand-700 border-brand-600 focus:border-brand-900 w-full border-b bg-transparent py-4 pr-4 pl-10 text-2xl font-medium tracking-tight transition-colors focus:outline-none"
           onChange={handleSearch}
         />
       </div>
@@ -75,7 +75,7 @@ const SearchContent = ({ initialQuery }: { initialQuery: string }) => {
         )}
 
         {isError && (
-          <div className="mx-auto flex max-w-md items-center gap-3 rounded border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
+          <div className="mx-auto flex max-w-md items-center gap-3 border border-red-600/40 p-4 text-sm text-red-700 dark:border-red-400/40 dark:text-red-300">
             <XCircle className="h-5 w-5 flex-shrink-0" />
             <span>
               Failed to fetch search results. Check your network connection.
@@ -98,7 +98,7 @@ const SearchContent = ({ initialQuery }: { initialQuery: string }) => {
           <div className="flex flex-col space-y-12">
             {searchResults.tasks && searchResults.tasks.length > 0 && (
               <section>
-                <h1 className="text-brand-900 mb-6 text-base font-bold tracking-widest uppercase">
+                <h1 className="text-brand-700 mb-4 font-mono text-[11px] font-semibold tracking-[0.16em] uppercase">
                   Tasks
                 </h1>
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -111,7 +111,7 @@ const SearchContent = ({ initialQuery }: { initialQuery: string }) => {
 
             {searchResults.projects && searchResults.projects.length > 0 && (
               <section>
-                <h1 className="text-brand-900 mb-6 text-base font-bold tracking-widest uppercase">
+                <h1 className="text-brand-700 mb-4 font-mono text-[11px] font-semibold tracking-[0.16em] uppercase">
                   Projects
                 </h1>
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -124,7 +124,7 @@ const SearchContent = ({ initialQuery }: { initialQuery: string }) => {
 
             {searchResults.users && searchResults.users.length > 0 && (
               <section>
-                <h1 className="text-brand-900 mb-6 text-base font-bold tracking-widest uppercase">
+                <h1 className="text-brand-700 mb-4 font-mono text-[11px] font-semibold tracking-[0.16em] uppercase">
                   People
                 </h1>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">

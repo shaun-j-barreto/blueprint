@@ -10,15 +10,15 @@ const TONE_CLASSES: Record<StatTone, { value: string; icon: string }> = {
   },
   success: {
     value: "text-emerald-600 dark:text-emerald-400",
-    icon: "border-emerald-200/80 bg-emerald-50 text-emerald-600 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400",
+    icon: "border-emerald-600/40 text-emerald-600 dark:border-emerald-400/40 dark:text-emerald-400",
   },
   warning: {
     value: "text-amber-600 dark:text-amber-400",
-    icon: "border-amber-200/80 bg-amber-50 text-amber-600 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400",
+    icon: "border-amber-600/40 text-amber-600 dark:border-amber-400/40 dark:text-amber-400",
   },
   danger: {
     value: "text-red-600 dark:text-red-400",
-    icon: "border-red-200/80 bg-red-50 text-red-600 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400",
+    icon: "border-red-600/40 text-red-600 dark:border-red-400/40 dark:text-red-400",
   },
 };
 
@@ -43,7 +43,7 @@ export const StatTile = ({
     <div className={`${PANEL_CLASS} p-4 sm:p-5`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-brand-700 text-[10px] font-semibold tracking-[0.08em] uppercase">
+          <p className="text-brand-700 font-mono text-[10px] font-semibold tracking-[0.12em] uppercase">
             {label}
           </p>
           <p
@@ -55,7 +55,7 @@ export const StatTile = ({
         </div>
 
         <span
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${toneClasses.icon}`}
+          className={`flex h-9 w-9 shrink-0 items-center justify-center border ${toneClasses.icon}`}
           aria-hidden="true"
         >
           {icon}

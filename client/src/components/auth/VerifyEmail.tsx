@@ -120,7 +120,7 @@ const VerifyEmail = () => {
   if (isVerified) {
     return (
       <div className={authCardStyles}>
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+        <span className="flex h-11 w-11 items-center justify-center border border-emerald-600/50 bg-emerald-600/[0.08] text-emerald-700">
           <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
         </span>
         <h1 className="text-brand-900 mt-4 text-2xl font-semibold tracking-tight">
@@ -131,10 +131,7 @@ const VerifyEmail = () => {
           workspace to get started.
         </p>
 
-        <Link
-          href={nextPath}
-          className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition-all hover:bg-indigo-500 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-2 focus-visible:outline-none"
-        >
+        <Link href={nextPath} className="bp-btn bp-btn-primary mt-6 w-full">
           Continue to BluePrint
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
@@ -144,7 +141,7 @@ const VerifyEmail = () => {
 
   return (
     <div className={authCardStyles}>
-      <span className="border-brand-500/80 bg-brand-200 text-brand-700 flex h-11 w-11 items-center justify-center rounded-xl border">
+      <span className="border-brand-500 bg-brand-200 text-brand-700 flex h-11 w-11 items-center justify-center border">
         {errorCode ? (
           <ShieldAlert className="h-5 w-5 text-amber-600" aria-hidden="true" />
         ) : (
@@ -169,7 +166,7 @@ const VerifyEmail = () => {
       )}
 
       {!errorCode && (
-        <div className="border-brand-500/70 bg-brand-200/60 mt-4 rounded-xl border p-3.5">
+        <div className="border-brand-500 bg-brand-200/60 mt-4 border p-3.5">
           <p className="text-brand-800 flex items-center gap-1.5 text-xs font-semibold">
             <MailCheck
               className="h-3.5 w-3.5 text-indigo-500"
@@ -230,7 +227,7 @@ const VerifyEmail = () => {
         {notice && (
           <p
             role="status"
-            className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-700"
+            className="border border-emerald-600/40 bg-emerald-600/[0.06] px-3 py-2.5 text-xs font-medium text-emerald-700"
           >
             {notice}
           </p>
@@ -239,7 +236,7 @@ const VerifyEmail = () => {
         <button
           type="submit"
           disabled={isSending}
-          className="border-brand-500 bg-brand-100 text-brand-900 hover:bg-brand-300 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+          className="bp-btn bp-btn-secondary w-full"
         >
           {isSending ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

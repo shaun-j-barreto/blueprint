@@ -1,41 +1,37 @@
-'use client';
+"use client";
 
-import { Gantt, Willow, WillowDark } from '@svar-ui/react-gantt';
-import type {
-    IColumnConfig,
-    IScaleConfig,
-    ITask,
-} from '@svar-ui/react-gantt';
-import '@svar-ui/react-gantt/all.css';
-import { CalendarRange, Plus } from 'lucide-react';
+import { Gantt, Willow, WillowDark } from "@svar-ui/react-gantt";
+import type { IColumnConfig, IScaleConfig, ITask } from "@svar-ui/react-gantt";
+import "@svar-ui/react-gantt/all.css";
+import { CalendarRange, Plus } from "lucide-react";
 
-export type TimelineViewMode = 'day' | 'week' | 'month';
+export type TimelineViewMode = "day" | "week" | "month";
 
 export const TIMELINE_SCALES: Record<TimelineViewMode, IScaleConfig[]> = {
     day: [
-        { unit: 'month', step: 1, format: '%F %Y' },
-        { unit: 'day', step: 1, format: '%j %M' },
+        { unit: "month", step: 1, format: "%F %Y" },
+        { unit: "day", step: 1, format: "%j %M" },
     ],
     week: [
-        { unit: 'month', step: 1, format: '%F %Y' },
-        { unit: 'week', step: 1, format: 'Week %W' },
+        { unit: "month", step: 1, format: "%F %Y" },
+        { unit: "week", step: 1, format: "Week %W" },
     ],
     month: [
-        { unit: 'year', step: 1, format: '%Y' },
-        { unit: 'month', step: 1, format: '%F' },
+        { unit: "year", step: 1, format: "%Y" },
+        { unit: "month", step: 1, format: "%F" },
     ],
 };
 
 const RANGE_OPTIONS: { value: TimelineViewMode; label: string }[] = [
-    { value: 'day', label: 'Day' },
-    { value: 'week', label: 'Week' },
-    { value: 'month', label: 'Month' },
+    { value: "day", label: "Day" },
+    { value: "week", label: "Week" },
+    { value: "month", label: "Month" },
 ];
 
 export const TimelineRangeControl = ({
     value,
     onChange,
-    label = 'Timeline range',
+    label = "Timeline range",
 }: {
     value: TimelineViewMode;
     onChange: (mode: TimelineViewMode) => void;
@@ -44,7 +40,7 @@ export const TimelineRangeControl = ({
     <div
         role="group"
         aria-label={label}
-        className="border-brand-500/80 bg-brand-200/80 inline-flex items-center gap-0.5 rounded-xl border p-0.5"
+        className="border-brand-500/80 bg-brand-200/80 inline-flex items-center gap-0.5 border p-0.5"
     >
         {RANGE_OPTIONS.map((option) => {
             const isActive = option.value === value;
@@ -55,10 +51,10 @@ export const TimelineRangeControl = ({
                     type="button"
                     onClick={() => onChange(option.value)}
                     aria-pressed={isActive}
-                    className={`cursor-pointer rounded-[10px] px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                    className={`cursor-pointer border px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase transition-colors ${
                         isActive
-                            ? 'bg-brand-100 text-brand-900 ring-brand-500/70 shadow-sm ring-1'
-                            : 'text-brand-700 hover:text-brand-900 hover:bg-brand-300/70'
+                            ? "border-brand-500 bg-brand-100 text-brand-900"
+                            : "text-brand-700 hover:bg-brand-300/70 hover:text-brand-900 border-transparent"
                     }`}
                 >
                     {option.label}
@@ -94,8 +90,8 @@ const TimelineChart = ({
     start,
     end,
     height = 460,
-    emptyMessage = 'No tasks scheduled yet.',
-    emptyHint = 'Add a task to start building this timeline.',
+    emptyMessage = "No tasks scheduled yet.",
+    emptyHint = "Add a task to start building this timeline.",
     onAddTask,
 }: TimelineChartProps) => {
     const ThemeWrapper = isDarkMode ? WillowDark : Willow;
@@ -104,7 +100,7 @@ const TimelineChart = ({
         <div className="task-timeline w-full" style={{ height }}>
             {tasks.length === 0 ? (
                 <div className="border-brand-500/60 flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-                    <span className="bg-brand-300 text-brand-700 flex h-11 w-11 items-center justify-center rounded-full">
+                    <span className="bg-brand-300 text-brand-700 flex h-11 w-11 items-center justify-center">
                         <CalendarRange className="h-5 w-5" />
                     </span>
                     <div>
@@ -119,7 +115,7 @@ const TimelineChart = ({
                         <button
                             type="button"
                             onClick={onAddTask}
-                            className="border-brand-500 text-brand-800 hover:bg-brand-300 mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
+                            className="border-brand-500 text-brand-800 hover:bg-brand-300 mt-1 inline-flex cursor-pointer items-center gap-1.5 border px-3 py-1.5 text-xs font-semibold transition-colors"
                         >
                             <Plus className="h-3.5 w-3.5" />
                             Add task

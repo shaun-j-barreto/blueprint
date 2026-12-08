@@ -67,14 +67,14 @@ const EditTaskForm = ({ onClose, task }: FormProps) => {
 
     const [title, setTitle] = useState(task.title ?? "");
     const [description, setDescription] = useState(task.description ?? "");
-    const [status, setStatus] = useState<Status>(
-        task.status ?? Status.ToDo,
-    );
+    const [status, setStatus] = useState<Status>(task.status ?? Status.ToDo);
     const [priority, setPriority] = useState<Priority>(
         task.priority ?? Priority.Backlog,
     );
     const [tags, setTags] = useState(task.tags ?? "");
-    const [startDate, setStartDate] = useState(toDateInputValue(task.startDate));
+    const [startDate, setStartDate] = useState(
+        toDateInputValue(task.startDate),
+    );
     const [dueDate, setDueDate] = useState(toDateInputValue(task.dueDate));
     const [authorUserId, setAuthorUserId] = useState(
         task.authorUserId ? String(task.authorUserId) : "",
@@ -89,7 +89,9 @@ const EditTaskForm = ({ onClose, task }: FormProps) => {
         () => task.attachments ?? [],
     );
     const [files, setFiles] = useState<File[]>([]);
-    const [removedAttachmentIds, setRemovedAttachmentIds] = useState<number[]>([]);
+    const [removedAttachmentIds, setRemovedAttachmentIds] = useState<number[]>(
+        [],
+    );
     const [isSavingChanges, setIsSavingChanges] = useState(false);
     const [error, setError] = useState("");
 
@@ -114,7 +116,8 @@ const EditTaskForm = ({ onClose, task }: FormProps) => {
             return [
                 {
                     id: task.authorUserId,
-                    username: task.author?.username ?? `User #${task.authorUserId}`,
+                    username:
+                        task.author?.username ?? `User #${task.authorUserId}`,
                 },
                 ...sortedUsers,
             ];
@@ -131,7 +134,8 @@ const EditTaskForm = ({ onClose, task }: FormProps) => {
                 {
                     id: task.assignedUserId,
                     username:
-                        task.assignee?.username ?? `User #${task.assignedUserId}`,
+                        task.assignee?.username ??
+                        `User #${task.assignedUserId}`,
                 },
                 ...sortedUsers,
             ];
@@ -268,141 +272,197 @@ const EditTaskForm = ({ onClose, task }: FormProps) => {
     return (
         <form
             className="mt-4 space-y-6"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    handleSubmit();
-                }}
-            >
+            onSubmit={(e) => {
+                e.preventDefault();
+                handleSubmit();
+            }}
+        >
+            <div>
+                <label htmlFor="edit-task-title" className={labelStyles}>
+                    Title
+                </label>
+                <input
+                    id="edit-task-title"
+                    type="text"
+                    className={inputStyles}
+                    placeholder="Title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                />
+            </div>
+            <div>
+                <label htmlFor="edit-task-description" className={labelStyles}>
+                    Description
+                </label>
+                <textarea
+                    id="edit-task-description"
+                    className={inputStyles}
+                    placeholder="Description (optional)"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                />
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-2">
                 <div>
-                    <label htmlFor="edit-task-title" className={labelStyles}>
-                        Title
-                    </label>
-                    <input
-                        id="edit-task-title"
-                        type="text"
-                        className={inputStyles}
-                        placeholder="Title"
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                    />
-                </div>
-                <div>
-                    <label htmlFor="edit-task-description" className={labelStyles}>
-                        Description
-                    </label>
-                    <textarea
-                        id="edit-task-description"
-                        className={inputStyles}
-                        placeholder="Description (optional)"
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                    />
-                </div>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-2">
-                    <div>
-                        <label htmlFor="edit-task-status" className={labelStyles}>
-                            Status
-                        </label>
-                        <select
-                            id="edit-task-status"
-                            className={selectStyles}
-                            value={status}
-                            onChange={(e) => setStatus(e.target.value as Status)}
-                        >
-                            {statusOptions.map((option) => (
-                                <option
-                                    key={option}
-                                    value={option}
-                                    className="text-brand-900 bg-brand-200"
-                                >
-                                    {option}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div>
-                        <label htmlFor="edit-task-priority" className={labelStyles}>
-                            Priority
-                        </label>
-                        <select
-                            id="edit-task-priority"
-                            className={selectStyles}
-                            value={priority}
-                            onChange={(e) => setPriority(e.target.value as Priority)}
-                        >
-                            {priorityOptions.map((option) => (
-                                <option
-                                    key={option}
-                                    value={option}
-                                    className="text-brand-900 bg-brand-200"
-                                >
-                                    {option}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label htmlFor="edit-task-tags" className={labelStyles}>
-                        Tags
-                    </label>
-                    <input
-                        id="edit-task-tags"
-                        type="text"
-                        className={inputStyles}
-                        placeholder="Comma separated (optional)"
-                        value={tags}
-                        onChange={(e) => setTags(e.target.value)}
-                    />
-                </div>
-
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-2">
-                    <div>
-                        <label htmlFor="edit-task-start-date" className={labelStyles}>
-                            Start Date
-                        </label>
-                        <input
-                            id="edit-task-start-date"
-                            type="date"
-                            className={dateInputStyles}
-                            value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
-                        />
-                    </div>
-                    <div>
-                        <label htmlFor="edit-task-due-date" className={labelStyles}>
-                            Due Date
-                        </label>
-                        <input
-                            id="edit-task-due-date"
-                            type="date"
-                            className={dateInputStyles}
-                            value={dueDate}
-                            onChange={(e) => setDueDate(e.target.value)}
-                        />
-                    </div>
-                </div>
-                <div>
-                    <label htmlFor="edit-task-author-id" className={labelStyles}>
-                        Author
+                    <label htmlFor="edit-task-status" className={labelStyles}>
+                        Status
                     </label>
                     <select
-                        id="edit-task-author-id"
+                        id="edit-task-status"
                         className={selectStyles}
-                        value={authorUserId}
-                        onChange={(e) => setAuthorUserId(e.target.value)}
-                        disabled={
-                            isMembersLoading || !permissions.canManageWorkspace
+                        value={status}
+                        onChange={(e) => setStatus(e.target.value as Status)}
+                    >
+                        {statusOptions.map((option) => (
+                            <option
+                                key={option}
+                                value={option}
+                                className="text-brand-900 bg-brand-200"
+                            >
+                                {option}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <label htmlFor="edit-task-priority" className={labelStyles}>
+                        Priority
+                    </label>
+                    <select
+                        id="edit-task-priority"
+                        className={selectStyles}
+                        value={priority}
+                        onChange={(e) =>
+                            setPriority(e.target.value as Priority)
                         }
                     >
-                        <option value="" disabled className="text-brand-900 bg-brand-200">
+                        {priorityOptions.map((option) => (
+                            <option
+                                key={option}
+                                value={option}
+                                className="text-brand-900 bg-brand-200"
+                            >
+                                {option}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label htmlFor="edit-task-tags" className={labelStyles}>
+                    Tags
+                </label>
+                <input
+                    id="edit-task-tags"
+                    type="text"
+                    className={inputStyles}
+                    placeholder="Comma separated (optional)"
+                    value={tags}
+                    onChange={(e) => setTags(e.target.value)}
+                />
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-2">
+                <div>
+                    <label
+                        htmlFor="edit-task-start-date"
+                        className={labelStyles}
+                    >
+                        Start Date
+                    </label>
+                    <input
+                        id="edit-task-start-date"
+                        type="date"
+                        className={dateInputStyles}
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                    />
+                </div>
+                <div>
+                    <label htmlFor="edit-task-due-date" className={labelStyles}>
+                        Due Date
+                    </label>
+                    <input
+                        id="edit-task-due-date"
+                        type="date"
+                        className={dateInputStyles}
+                        value={dueDate}
+                        onChange={(e) => setDueDate(e.target.value)}
+                    />
+                </div>
+            </div>
+            <div>
+                <label htmlFor="edit-task-author-id" className={labelStyles}>
+                    Author
+                </label>
+                <select
+                    id="edit-task-author-id"
+                    className={selectStyles}
+                    value={authorUserId}
+                    onChange={(e) => setAuthorUserId(e.target.value)}
+                    disabled={
+                        isMembersLoading || !permissions.canManageWorkspace
+                    }
+                >
+                    <option
+                        value=""
+                        disabled
+                        className="text-brand-900 bg-brand-200"
+                    >
+                        {isMembersLoading
+                            ? "Loading project members…"
+                            : isMembersError
+                              ? "Failed to load members"
+                              : "Select author…"}
+                    </option>
+                    {authorOptions.map((user) => (
+                        <option
+                            key={user.id}
+                            value={String(user.id)}
+                            className="text-brand-900 bg-brand-200"
+                        >
+                            {user.username} (#{user.id})
+                        </option>
+                    ))}
+                </select>
+                {!permissions.canManageWorkspace && (
+                    <p className="text-brand-700 mt-1 text-[11px]">
+                        Only owners and admins can change the author.
+                    </p>
+                )}
+                {isMembersError && (
+                    <p className="mt-1 text-xs text-red-600">
+                        Could not load project members. Please refresh and try
+                        again.
+                    </p>
+                )}
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-2">
+                <div>
+                    <label
+                        htmlFor="edit-task-assigned-id"
+                        className={labelStyles}
+                    >
+                        Assignee
+                    </label>
+                    <select
+                        id="edit-task-assigned-id"
+                        className={selectStyles}
+                        value={assignedUserId}
+                        onChange={(e) => setAssignedUserId(e.target.value)}
+                        disabled={isMembersLoading}
+                    >
+                        <option
+                            value=""
+                            className="text-brand-900 bg-brand-200"
+                        >
                             {isMembersLoading
                                 ? "Loading project members…"
                                 : isMembersError
-                                    ? "Failed to load members"
-                                    : "Select author…"}
+                                  ? "Failed to load members"
+                                  : "Unassigned"}
                         </option>
-                        {authorOptions.map((user) => (
+                        {assigneeOptions.map((user) => (
                             <option
                                 key={user.id}
                                 value={String(user.id)}
@@ -412,126 +472,83 @@ const EditTaskForm = ({ onClose, task }: FormProps) => {
                             </option>
                         ))}
                     </select>
-                    {!permissions.canManageWorkspace && (
-                        <p className="text-brand-700 mt-1 text-[11px]">
-                            Only owners and admins can change the author.
-                        </p>
-                    )}
-                    {isMembersError && (
-                        <p className="mt-1 text-xs text-red-600">
-                            Could not load project members. Please refresh and try again.
-                        </p>
-                    )}
+                    {!isMembersLoading &&
+                        !isMembersError &&
+                        sortedUsers.length === 0 && (
+                            <p className="text-brand-700 mt-1 text-[11px]">
+                                No one is on this project yet. Add project
+                                members from Settings to assign work.
+                            </p>
+                        )}
                 </div>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-2">
-                    <div>
-                        <label htmlFor="edit-task-assigned-id" className={labelStyles}>
-                            Assignee
-                        </label>
-                        <select
-                            id="edit-task-assigned-id"
-                            className={selectStyles}
-                            value={assignedUserId}
-                            onChange={(e) => setAssignedUserId(e.target.value)}
-                            disabled={isMembersLoading}
-                        >
-                            <option value="" className="text-brand-900 bg-brand-200">
-                                {isMembersLoading
-                                    ? "Loading project members…"
-                                    : isMembersError
-                                        ? "Failed to load members"
-                                        : "Unassigned"}
-                            </option>
-                            {assigneeOptions.map((user) => (
-                                <option
-                                    key={user.id}
-                                    value={String(user.id)}
-                                    className="text-brand-900 bg-brand-200"
-                                >
-                                    {user.username} (#{user.id})
-                                </option>
-                            ))}
-                        </select>
-                        {!isMembersLoading &&
-                            !isMembersError &&
-                            sortedUsers.length === 0 && (
-                                <p className="text-brand-700 mt-1 text-[11px]">
-                                    No one is on this project yet. Add project
-                                    members from Settings to assign work.
-                                </p>
-                            )}
-                    </div>
-                    <div>
-                        <label htmlFor="edit-task-points" className={labelStyles}>
-                            Points
-                        </label>
-                        <input
-                            id="edit-task-points"
-                            type="number"
-                            min="0"
-                            className={inputStyles}
-                            placeholder="Optional"
-                            value={points}
-                            onChange={(e) => setPoints(e.target.value)}
+                <div>
+                    <label htmlFor="edit-task-points" className={labelStyles}>
+                        Points
+                    </label>
+                    <input
+                        id="edit-task-points"
+                        type="number"
+                        min="0"
+                        className={inputStyles}
+                        placeholder="Optional"
+                        value={points}
+                        onChange={(e) => setPoints(e.target.value)}
+                    />
+                </div>
+            </div>
+            <div>
+                <span className={labelStyles}>Project</span>
+                <div
+                    className={`${inputStyles} bg-brand-300/60 cursor-not-allowed select-none`}
+                    aria-readonly="true"
+                >
+                    {projectLabel}
+                </div>
+            </div>
+
+            <div>
+                <span className={labelStyles}>Attachments</span>
+                {attachments.length > 0 ? (
+                    <div className="mb-2">
+                        <AttachmentList
+                            attachments={attachments}
+                            variant="compact"
+                            onRemove={handleRemoveAttachment}
+                            removeDisabled={isBusy}
                         />
                     </div>
-                </div>
-                <div>
-                    <span className={labelStyles}>Project</span>
-                    <div
-                        className={`${inputStyles} cursor-not-allowed select-none bg-brand-300/60`}
-                        aria-readonly="true"
-                    >
-                        {projectLabel}
-                    </div>
-                </div>
-
-                <div>
-                    <span className={labelStyles}>Attachments</span>
-                    {attachments.length > 0 ? (
-                        <div className="mb-2">
-                            <AttachmentList
-                                attachments={attachments}
-                                variant="compact"
-                                onRemove={handleRemoveAttachment}
-                                removeDisabled={isBusy}
-                            />
-                        </div>
-                    ) : (
-                        <p className="text-brand-900/50 mb-2 text-xs">
-                            No attachments yet.
-                        </p>
-                    )}
-                    <AttachmentPicker
-                        files={files}
-                        onFilesChange={setFiles}
-                        maxAdditionalFiles={attachmentSlots}
-                        disabled={isBusy}
-                        filesLabel="New files — uploaded when you save"
-                    />
-                    <p className="text-brand-900/50 mt-1 text-xs">
-                        {attachments.length + files.length} of{" "}
-                        {MAX_ATTACHMENT_FILES} attachments
-                    </p>
-                </div>
-
-                {error && (
-                    <p className="rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-600">
-                        {error}
+                ) : (
+                    <p className="text-brand-900/50 mb-2 text-xs">
+                        No attachments yet.
                     </p>
                 )}
+                <AttachmentPicker
+                    files={files}
+                    onFilesChange={setFiles}
+                    maxAdditionalFiles={attachmentSlots}
+                    disabled={isBusy}
+                    filesLabel="New files — uploaded when you save"
+                />
+                <p className="text-brand-900/50 mt-1 text-xs">
+                    {attachments.length + files.length} of{" "}
+                    {MAX_ATTACHMENT_FILES} attachments
+                </p>
+            </div>
 
-                <button
-                    type="submit"
-                    className={`focus:ring-brand-800 w-full rounded-md py-2.5 text-sm font-medium transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none ${!isFormValid || isBusy
-                            ? "bg-brand-700/20 text-brand-900/40 cursor-not-allowed"
-                            : "bg-brand-700 text-brand-100 hover:bg-brand-800"
-                        }`}
-                    disabled={!isFormValid || isBusy}
-                >
-                    {isBusy ? "Saving..." : "Save Changes"}
-                </button>
-            </form>
+            {error && (
+                <p className="border border-red-600/40 px-3 py-2 text-sm text-red-700">
+                    {error}
+                </p>
+            )}
+
+            <button
+                type="submit"
+                className="bp-btn bp-btn-primary w-full py-2.5"
+                disabled={!isFormValid || isBusy}
+            >
+                {isBusy ? "Saving..." : "Save Changes"}
+            </button>
+        </form>
     );
 };
 

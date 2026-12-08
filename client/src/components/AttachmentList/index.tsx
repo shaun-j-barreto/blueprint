@@ -44,7 +44,7 @@ const RemoveButton = ({
     onClick={() => onRemove(attachment)}
     disabled={disabled}
     aria-label={`Remove ${attachmentName(attachment)}`}
-    className="text-brand-800 hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+    className="text-brand-800 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center transition-colors hover:bg-red-100 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-red-500/10 dark:hover:text-red-400"
   >
     <X className="h-3.5 w-3.5" />
   </button>
@@ -75,7 +75,7 @@ const AttachmentList = ({
         target="_blank"
         rel="noreferrer"
         title={name}
-        className={`border-brand-500 bg-brand-300 hover:border-brand-600 relative block shrink-0 overflow-hidden rounded-xl border transition-colors ${tileSize}`}
+        className={`border-brand-500 bg-brand-300 hover:border-brand-900 relative block shrink-0 overflow-hidden border transition-colors ${tileSize}`}
       >
         {firstImage ? (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -99,7 +99,7 @@ const AttachmentList = ({
         )}
 
         {extraCount > 0 && (
-          <span className="absolute top-1 right-1 rounded-full bg-slate-900/80 px-1.5 py-0.5 text-[9px] leading-none font-semibold text-white shadow-sm">
+          <span className="bg-brand-900/80 text-brand-100 absolute top-1 right-1 px-1.5 py-0.5 text-[9px] leading-none font-semibold">
             +{extraCount}
           </span>
         )}
@@ -112,14 +112,14 @@ const AttachmentList = ({
       {attachments.map((attachment) => (
         <li
           key={attachment.id}
-          className="border-brand-500 bg-brand-100 flex items-center gap-2 rounded border px-3 py-2"
+          className="border-brand-500 bg-brand-100 flex items-center gap-2 border px-3 py-2"
         >
           {isImageAttachment(attachment) ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={attachmentUrl(attachment)}
               alt=""
-              className="border-brand-500 h-8 w-8 shrink-0 rounded border object-cover"
+              className="border-brand-500 h-8 w-8 shrink-0 border object-cover"
               loading="lazy"
             />
           ) : (

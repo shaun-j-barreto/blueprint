@@ -1,7 +1,4 @@
-import {
-    useGetTasksQuery,
-    useUpdateTaskStatusMutation,
-} from "@/state/api";
+import { useGetTasksQuery, useUpdateTaskStatusMutation } from "@/state/api";
 import {
     DndProvider,
     useDrag,
@@ -101,21 +98,21 @@ const TaskColumn = ({
             ref={(instance) => {
                 drop(instance);
             }}
-            className={`rounded-2xl border p-2.5 transition-colors duration-150 ${
+            className={`border p-2.5 transition-colors duration-150 ${
                 isOver
-                    ? "border-brand-600 bg-brand-300/70 ring-brand-600/15 ring-2"
+                    ? "border-brand-900 bg-brand-300/70"
                     : "border-brand-500/60 bg-brand-200/60"
             }`}
         >
             <div className="mb-2 flex items-center justify-between gap-2 px-1 pt-0.5">
                 <div className="flex min-w-0 items-center gap-2">
                     <span
-                        className={`h-2 w-2 shrink-0 rounded-full ${meta?.dot ?? "bg-brand-600"}`}
+                        className={`h-2 w-2 shrink-0 ${meta?.dot ?? "bg-brand-600"}`}
                     />
                     <h3 className="text-brand-900 truncate text-sm font-semibold">
                         {status}
                     </h3>
-                    <span className="bg-brand-400 text-brand-700 dark:bg-white/5 dark:text-brand-800 shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-semibold">
+                    <span className="text-brand-700 border-brand-500 shrink-0 border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums">
                         {columnTasks.length}
                     </span>
                 </div>
@@ -125,7 +122,7 @@ const TaskColumn = ({
                         onClick={() => setIsModalNewTaskOpen(true)}
                         title={`Add task to ${status}`}
                         aria-label={`Add task to ${status}`}
-                        className="text-brand-700 hover:bg-brand-400 hover:text-brand-900 dark:text-brand-800 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors"
+                        className="text-brand-700 hover:bg-brand-400 hover:text-brand-900 dark:text-brand-800 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center transition-colors"
                     >
                         <Plus size={16} />
                     </button>
@@ -142,7 +139,7 @@ const TaskColumn = ({
                 ))}
 
                 {columnTasks.length === 0 && (
-                    <div className="border-brand-500 text-brand-700 dark:text-brand-800 rounded-xl border border-dashed px-3 py-7 text-center text-xs">
+                    <div className="border-brand-500 text-brand-700 dark:text-brand-800 border border-dashed px-3 py-7 text-center text-xs">
                         Drop tasks here
                     </div>
                 )}

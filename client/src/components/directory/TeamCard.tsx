@@ -12,7 +12,7 @@ const LeaderMini = ({
   label: string;
   user?: TeamEntry["productOwner"];
 }) => (
-  <div className="border-brand-500/60 bg-brand-200/50 flex min-w-0 items-center gap-2 rounded-xl border p-2">
+  <div className="border-brand-500/60 bg-brand-200/50 flex min-w-0 items-center gap-2 border p-2">
     <UserAvatar user={user} size="sm" title={user?.username} />
     <div className="min-w-0">
       <p className={`${MUTED_LABEL_CLASS} truncate text-[9px]`}>{label}</p>
@@ -61,13 +61,13 @@ export const TeamCard = ({ entry, onSelect }: TeamCardProps) => {
         type="button"
         onClick={() => onSelect(entry)}
         aria-label={`View ${team.teamName} details`}
-        className={`absolute inset-0 z-0 cursor-pointer rounded-2xl ${FOCUS_RING_CLASS}`}
+        className={`absolute inset-0 z-0 cursor-pointer ${FOCUS_RING_CLASS}`}
       />
 
       <div className="pointer-events-none relative z-10 flex h-full flex-col p-4">
         <div className="flex items-start gap-3">
           <span
-            className="bg-brand-300 text-brand-800 border-brand-500/70 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border text-xs font-bold"
+            className="bg-brand-300 text-brand-800 border-brand-500/70 flex h-11 w-11 shrink-0 items-center justify-center border text-xs font-bold"
             aria-hidden="true"
           >
             {initialsFor(team.teamName)}
@@ -83,9 +83,11 @@ export const TeamCard = ({ entry, onSelect }: TeamCardProps) => {
                   {team.teamName}
                 </h3>
                 <p className="text-brand-700 mt-0.5 text-[11px] font-medium">
-                  {stats.memberCount}{" "}
-                  {stats.memberCount === 1 ? "member" : "members"} ·{" "}
-                  {stats.projectCount}{" "}
+                  {stats.memberCount}
+                  {""}
+                  {stats.memberCount === 1 ? "member" : "members"} ·{""}
+                  {stats.projectCount}
+                  {""}
                   {stats.projectCount === 1 ? "project" : "projects"}
                 </p>
               </div>
@@ -113,13 +115,13 @@ export const TeamCard = ({ entry, onSelect }: TeamCardProps) => {
           ))}
 
           {hiddenProjects > 0 && (
-            <span className="border-brand-500 text-brand-700 inline-flex items-center rounded-full border border-dashed px-2 py-0.5 text-[10px] font-semibold">
+            <span className="border-brand-500 text-brand-700 inline-flex items-center border border-dashed px-2 py-0.5 text-[10px] font-semibold">
               +{hiddenProjects} more
             </span>
           )}
 
           {projects.length === 0 && (
-            <span className="border-brand-500 text-brand-700 inline-flex items-center rounded-full border border-dashed px-2 py-0.5 text-[10px] font-medium">
+            <span className="border-brand-500 text-brand-700 inline-flex items-center border border-dashed px-2 py-0.5 text-[10px] font-medium">
               No linked projects
             </span>
           )}
@@ -138,7 +140,7 @@ export const TeamCard = ({ entry, onSelect }: TeamCardProps) => {
 
           <div className="mt-2">
             <div
-              className="bg-brand-500/60 h-1.5 w-full overflow-hidden rounded-full"
+              className="bg-brand-500/60 h-1.5 w-full overflow-hidden"
               role="progressbar"
               aria-valuenow={stats.completionRate}
               aria-valuemin={0}
@@ -146,7 +148,7 @@ export const TeamCard = ({ entry, onSelect }: TeamCardProps) => {
               aria-label={`${team.teamName} task completion`}
             >
               <div
-                className="h-full rounded-full bg-emerald-500"
+                className="h-full bg-emerald-500"
                 style={{ width: `${stats.completionRate}%` }}
               />
             </div>

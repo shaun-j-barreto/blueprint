@@ -44,7 +44,7 @@ export const PersonCard = ({ person, onSelect }: PersonCardProps) => {
       className={`${CARD_CLASS} ${FOCUS_RING_CLASS} group flex cursor-pointer flex-col p-4 text-left`}
     >
       <div className="flex items-start gap-3">
-        <UserAvatar user={user} size="xl" title={name} className="shadow-sm" />
+        <UserAvatar user={user} size="xl" title={name} className="" />
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
@@ -70,7 +70,7 @@ export const PersonCard = ({ person, onSelect }: PersonCardProps) => {
         </div>
       </div>
 
-      <div className="border-brand-500/60 bg-brand-200/60 mt-4 grid grid-cols-3 gap-2 rounded-xl border p-2.5">
+      <div className="border-brand-500/60 bg-brand-200/60 mt-4 grid grid-cols-3 gap-2 border p-2.5">
         <CardStat label="Open" value={stats.open} danger={stats.overdue > 0} />
         <CardStat label="Done" value={stats.completed} />
         <CardStat label="Authored" value={stats.authored} />
@@ -90,7 +90,7 @@ export const PersonCard = ({ person, onSelect }: PersonCardProps) => {
         </div>
 
         <div
-          className="bg-brand-500/60 mt-1.5 h-1.5 w-full overflow-hidden rounded-full"
+          className="bg-brand-500/60 mt-1.5 h-1.5 w-full overflow-hidden"
           role="progressbar"
           aria-valuenow={stats.completionRate}
           aria-valuemin={0}
@@ -98,7 +98,7 @@ export const PersonCard = ({ person, onSelect }: PersonCardProps) => {
           aria-label={`${name} task completion`}
         >
           <div
-            className="h-full rounded-full bg-emerald-500 transition-[width]"
+            className="h-full bg-emerald-500 transition-[width]"
             style={{ width: `${stats.completionRate}%` }}
           />
         </div>

@@ -79,7 +79,9 @@ const Timeline = () => {
             const parsedStart = project.startDate
                 ? new Date(project.startDate)
                 : null;
-            const parsedEnd = project.endDate ? new Date(project.endDate) : null;
+            const parsedEnd = project.endDate
+                ? new Date(project.endDate)
+                : null;
 
             const start =
                 parsedStart && !isNaN(parsedStart.getTime())
@@ -116,7 +118,7 @@ const Timeline = () => {
     if (isLoading)
         return (
             <div className="max-w-full p-8">
-                <div className="border-brand-500/80 bg-brand-100 flex h-[560px] flex-col items-center justify-center gap-3 rounded-2xl border">
+                <div className="border-brand-500/80 bg-brand-100 flex h-[560px] flex-col items-center justify-center gap-3 border">
                     <Loader2 className="text-brand-700 h-5 w-5 animate-spin" />
                     <p className="text-brand-700 text-xs font-medium">
                         Loading projects…
@@ -128,8 +130,8 @@ const Timeline = () => {
     if (isError || !projects)
         return (
             <div className="max-w-full p-8">
-                <div className="border-brand-500/80 bg-brand-100 flex h-[560px] flex-col items-center justify-center gap-3 rounded-2xl border px-6 text-center">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400">
+                <div className="border-brand-500/80 bg-brand-100 flex h-[560px] flex-col items-center justify-center gap-3 border px-6 text-center">
+                    <span className="flex h-10 w-10 items-center justify-center border border-red-600/40 text-red-600 dark:border-red-400/40 dark:text-red-400">
                         <AlertTriangle className="h-5 w-5" />
                     </span>
                     <div>
@@ -145,14 +147,14 @@ const Timeline = () => {
         );
 
     return (
-        <div className="max-w-full px-4 pb-8 pt-5 xl:px-6">
+        <div className="max-w-full px-4 pt-5 pb-8 xl:px-6">
             <div className="flex flex-wrap items-end justify-between gap-3 pb-4">
                 <div className="min-w-0">
                     <div className="flex items-baseline gap-2">
                         <h1 className="text-brand-900 text-lg font-semibold">
                             Projects Timeline
                         </h1>
-                        <span className="border-brand-500/70 bg-brand-200 text-brand-700 rounded-full border px-2 py-0.5 text-[11px] font-semibold">
+                        <span className="border-brand-500/70 bg-brand-200 text-brand-700 border px-2 py-0.5 text-[11px] font-semibold">
                             {projects.length}{" "}
                             {projects.length === 1 ? "project" : "projects"}
                         </span>
@@ -169,7 +171,7 @@ const Timeline = () => {
                 />
             </div>
 
-            <div className="border-brand-500/80 bg-brand-100 overflow-hidden rounded-2xl border shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <div className="border-brand-500 bg-brand-100 overflow-hidden border">
                 <TimelineChart
                     tasks={ganttTasks}
                     columns={COLUMNS}
@@ -186,9 +188,7 @@ const Timeline = () => {
                             key={phase}
                             className="text-brand-700 inline-flex items-center gap-1.5 text-[11px] font-medium"
                         >
-                            <span
-                                className={`h-1.5 w-1.5 rounded-full ${meta.dot}`}
-                            />
+                            <span className={`h-1.5 w-1.5 ${meta.dot}`} />
                             {meta.label}
                         </span>
                     ))}

@@ -68,7 +68,10 @@ const ProjectHeader = ({ activeTab, setActiveTab, projectId }: Props) => {
 
     return (
         <div className="px-4 xl:px-6">
-            <ModalNewProject isOpen={isModalNewProjectOpen} onClose={() => setIsModalNewProjectOpen(false)} />
+            <ModalNewProject
+                isOpen={isModalNewProjectOpen}
+                onClose={() => setIsModalNewProjectOpen(false)}
+            />
             <div className="pt-6 pb-6 lg:pt-8 lg:pb-4">
                 <Header
                     name="Product Blueprint"
@@ -79,17 +82,20 @@ const ProjectHeader = ({ activeTab, setActiveTab, projectId }: Props) => {
                                     type="button"
                                     onClick={handleDeleteProject}
                                     disabled={isDeletingProject}
-                                    className="flex cursor-pointer items-center rounded-md border border-red-300 bg-red-50 px-2 py-2 text-red-600 transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="flex cursor-pointer items-center border border-red-600/40 px-2 py-2 text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-400/40 dark:text-red-400 dark:hover:bg-red-500/10"
                                 >
                                     <Trash2 className="mr-2 h-5 w-5" /> Delete
                                 </button>
                             )}
                             {permissions.canCreateProject && (
                                 <button
-                                    className="bg-brand-600 text-brand-900 hover:bg-brand-800 hover:text-brand-200 flex cursor-pointer items-center rounded-md px-2 py-2"
-                                    onClick={() => setIsModalNewProjectOpen(true)}
+                                    className="bp-btn bp-btn-primary h-9 px-3 text-xs"
+                                    onClick={() =>
+                                        setIsModalNewProjectOpen(true)
+                                    }
                                 >
-                                    <PlusSquare className="mr-2 h-5 w-5" /> New Boards
+                                    <PlusSquare className="mr-2 h-5 w-5" /> New
+                                    Boards
                                 </button>
                             )}
                         </div>
@@ -120,7 +126,7 @@ const ProjectHeader = ({ activeTab, setActiveTab, projectId }: Props) => {
                         <input
                             type="text"
                             placeholder="Search Task"
-                            className="border-brand-600 rounded-md border py-1 pr-4 pl-10 focus:outline-none"
+                            className="border-brand-600 border py-1 pr-4 pl-10 focus:outline-none"
                         />
                         <Grid3X3 className="text-brand-600 absolute top-2 left-3 h-4 w-4" />
                     </div>
@@ -142,8 +148,9 @@ const TabButton = ({ name, icon, setActiveTab, activeTab }: TabButtonProps) => {
 
     return (
         <button
-            className={`text-brand-800 relative flex cursor-pointer items-center gap-2 px-1 py-2 after:absolute after:-bottom-[9px] after:left-0 after:h-[1px] after:w-full hover:text-indigo-500 sm:px-2 lg:px-4 ${isActive ? "text-indigo-500 after:bg-indigo-500" : ""
-                }`}
+            className={`text-brand-800 relative flex cursor-pointer items-center gap-2 px-1 py-2 after:absolute after:-bottom-[9px] after:left-0 after:h-[1px] after:w-full hover:text-indigo-500 sm:px-2 lg:px-4 ${
+                isActive ? "text-indigo-500 after:bg-indigo-500" : ""
+            }`}
             onClick={() => setActiveTab(name)}
         >
             {icon}

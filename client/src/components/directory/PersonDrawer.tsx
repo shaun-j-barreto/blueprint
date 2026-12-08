@@ -40,7 +40,7 @@ const DrawerStat = ({
   tone?: "default" | "danger" | "success";
   icon: ReactNode;
 }) => (
-  <div className="border-brand-500/60 bg-brand-200/50 rounded-xl border p-3">
+  <div className="border-brand-500/60 bg-brand-200/50 border p-3">
     <div className="flex items-start justify-between gap-2">
       <div className="min-w-0">
         <p className={`${MUTED_LABEL_CLASS} truncate`}>{label}</p>
@@ -79,7 +79,7 @@ const AssignedTaskRow = ({
   return (
     <Link
       href={`/projects/${task.projectId}`}
-      className="border-brand-500/60 bg-brand-200/40 hover:border-brand-600 hover:bg-brand-200 group flex items-center gap-2 rounded-xl border p-3 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+      className="border-brand-500/60 bg-brand-200/40 hover:border-brand-600 hover:bg-brand-200 group flex items-center gap-2 border p-3 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
     >
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-start justify-between gap-2">
@@ -191,7 +191,7 @@ export const PersonDrawer = ({
       }
     >
       <div className="flex items-center gap-3">
-        <UserAvatar user={user} size="2xl" title={name} className="shadow-sm" />
+        <UserAvatar user={user} size="2xl" title={name} className="" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <RoleBadge role={entry.role} />
@@ -243,7 +243,7 @@ export const PersonDrawer = ({
             </span>
           </div>
           <div
-            className="bg-brand-500/60 mt-1.5 h-1.5 w-full overflow-hidden rounded-full"
+            className="bg-brand-500/60 mt-1.5 h-1.5 w-full overflow-hidden"
             role="progressbar"
             aria-valuenow={stats.completionRate}
             aria-valuemin={0}
@@ -251,7 +251,7 @@ export const PersonDrawer = ({
             aria-label={`${name} assigned task completion`}
           >
             <div
-              className="h-full rounded-full bg-emerald-500"
+              className="h-full bg-emerald-500"
               style={{ width: `${stats.completionRate}%` }}
             />
           </div>

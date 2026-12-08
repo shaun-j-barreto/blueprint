@@ -8,10 +8,7 @@ import {
 import ModalEditTask from "@/components/ModalEditTask";
 import { useProjectPermissions } from "@/lib/permissions";
 import { priorityRank, statusRank, taskDateInfo } from "@/lib/taskStyles";
-import {
-    taskDataGridClassNames,
-    taskDataGridSxStyles,
-} from "@/lib/utils";
+import { taskDataGridClassNames, taskDataGridSxStyles } from "@/lib/utils";
 import { Task, useDeleteTaskMutation, useGetTasksQuery } from "@/state/api";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import React, { useMemo, useState } from "react";
@@ -44,7 +41,11 @@ const TaskRowActions = ({ task }: { task: Task }) => {
     const canDelete = canContribute || task.authorUserId === user?.id;
 
     const handleDelete = async () => {
-        if (!window.confirm(`Delete task "${task.title}"? This cannot be undone.`))
+        if (
+            !window.confirm(
+                `Delete task "${task.title}"? This cannot be undone.`,
+            )
+        )
             return;
 
         try {
@@ -64,7 +65,7 @@ const TaskRowActions = ({ task }: { task: Task }) => {
                     onClick={() => setIsEditOpen(true)}
                     title="Edit task"
                     aria-label={`Edit task ${task.title}`}
-                    className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg transition-colors"
+                    className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-7 w-7 cursor-pointer items-center justify-center transition-colors"
                 >
                     <Pencil className="h-3.5 w-3.5" />
                 </button>
@@ -76,7 +77,7 @@ const TaskRowActions = ({ task }: { task: Task }) => {
                     disabled={isLoading}
                     title="Delete task"
                     aria-label={`Delete task ${task.title}`}
-                    className="text-brand-800 hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400 flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                    className="text-brand-800 flex h-7 w-7 cursor-pointer items-center justify-center transition-colors hover:bg-red-100 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                 >
                     <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -282,11 +283,7 @@ const columns: GridColDef<Task>[] = [
         renderCell: (params) => {
             const tags = params.row.tags?.trim();
 
-            return tags ? (
-                <TagChips tags={tags} max={2} />
-            ) : (
-                EMPTY_VALUE
-            );
+            return tags ? <TagChips tags={tags} max={2} /> : EMPTY_VALUE;
         },
     },
     {
@@ -326,7 +323,7 @@ const TableView = ({ id, setIsModalNewTaskOpen }: Props) => {
     if (isLoading)
         return (
             <div className="px-4 pb-8 xl:px-6">
-                <div className="border-brand-500/80 bg-brand-100 flex h-[540px] flex-col items-center justify-center gap-3 rounded-2xl border">
+                <div className="border-brand-500/80 bg-brand-100 flex h-[540px] flex-col items-center justify-center gap-3 border">
                     <Loader2 className="text-brand-700 h-5 w-5 animate-spin" />
                     <p className="text-brand-700 text-xs font-medium">
                         Loading tasks…
@@ -338,8 +335,8 @@ const TableView = ({ id, setIsModalNewTaskOpen }: Props) => {
     if (error || !tasks)
         return (
             <div className="px-4 pb-8 xl:px-6">
-                <div className="border-brand-500/80 bg-brand-100 flex h-[540px] flex-col items-center justify-center gap-3 rounded-2xl border px-6 text-center">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400">
+                <div className="border-brand-500/80 bg-brand-100 flex h-[540px] flex-col items-center justify-center gap-3 border px-6 text-center">
+                    <span className="flex h-10 w-10 items-center justify-center border border-red-600/40 text-red-600 dark:border-red-400/40 dark:text-red-400">
                         <AlertTriangle className="h-5 w-5" />
                     </span>
                     <div>
@@ -354,7 +351,7 @@ const TableView = ({ id, setIsModalNewTaskOpen }: Props) => {
                     <button
                         type="button"
                         onClick={() => refetch()}
-                        className="border-brand-500 text-brand-800 hover:bg-brand-300 mt-1 cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
+                        className="border-brand-500 text-brand-800 hover:bg-brand-300 mt-1 cursor-pointer border px-3 py-1.5 text-xs font-semibold transition-colors"
                     >
                         Try again
                     </button>
@@ -366,7 +363,7 @@ const TableView = ({ id, setIsModalNewTaskOpen }: Props) => {
         <button
             type="button"
             onClick={() => setIsModalNewTaskOpen(true)}
-            className="bg-brand-600 text-brand-900 hover:bg-brand-800 hover:text-brand-200 flex cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-xs font-bold shadow-sm transition-colors"
+            className="bp-btn bp-btn-primary h-9 px-4 text-xs"
         >
             Add New Task
         </button>
@@ -380,7 +377,7 @@ const TableView = ({ id, setIsModalNewTaskOpen }: Props) => {
                         <h2 className="text-brand-900 text-lg font-semibold">
                             Table
                         </h2>
-                        <span className="border-brand-500/70 bg-brand-200 text-brand-700 rounded-full border px-2 py-0.5 text-[11px] font-semibold">
+                        <span className="border-brand-500/70 bg-brand-200 text-brand-700 border px-2 py-0.5 text-[11px] font-semibold">
                             {tasks.length}{" "}
                             {tasks.length === 1 ? "task" : "tasks"}
                         </span>
@@ -414,7 +411,7 @@ const TableView = ({ id, setIsModalNewTaskOpen }: Props) => {
                     slots={{
                         noRowsOverlay: () => (
                             <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center">
-                                <span className="bg-brand-300 text-brand-700 flex h-11 w-11 items-center justify-center rounded-full">
+                                <span className="bg-brand-300 text-brand-700 flex h-11 w-11 items-center justify-center">
                                     <Plus className="h-5 w-5" />
                                 </span>
                                 <div>

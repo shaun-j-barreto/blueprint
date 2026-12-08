@@ -68,9 +68,9 @@ const ModalNewProject = ({ isOpen, onClose }: Props) => {
     }
   };
 
-  // Removed shadow-md and refined border focus for a flatter, plain look
+  // Removed and refined border focus for a flatter, plain look
   const inputStyles =
-    "w-full rounded border border-brand-600/40 p-2.5 text-sm text-brand-900 outline-none focus:border-brand-600 transition-colors placeholder:text-brand-900/40";
+    "w-full border border-brand-600/40 p-2.5 text-sm text-brand-900 outline-none focus:border-brand-600 transition-colors placeholder:text-brand-900/40";
   const dateInputStyles = `${inputStyles} [color-scheme:light] dark:[color-scheme:dark]`;
 
   return (
@@ -102,7 +102,7 @@ const ModalNewProject = ({ isOpen, onClose }: Props) => {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="text-brand-900/60 mb-1 block text-xs font-medium">
+            <label className="text-brand-700 mb-1 block font-mono text-[10px] font-semibold tracking-[0.1em] uppercase">
               Start Date
             </label>
             <input
@@ -113,7 +113,7 @@ const ModalNewProject = ({ isOpen, onClose }: Props) => {
             />
           </div>
           <div>
-            <label className="text-brand-900/60 mb-1 block text-xs font-medium">
+            <label className="text-brand-700 mb-1 block font-mono text-[10px] font-semibold tracking-[0.1em] uppercase">
               End Date
             </label>
             <input
@@ -126,18 +126,14 @@ const ModalNewProject = ({ isOpen, onClose }: Props) => {
         </div>
 
         {error && (
-          <p className="rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-600">
+          <p className="border border-red-600/40 px-3 py-2 text-sm text-red-700">
             {error}
           </p>
         )}
 
         <button
           type="submit"
-          className={`focus:ring-brand-800 w-full rounded-md py-2.5 text-sm font-medium transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none ${
-            !isFormValid || isLoading
-              ? "bg-brand-700/20 text-brand-900/40 cursor-not-allowed"
-              : "bg-brand-700 text-brand-100 hover:bg-brand-800"
-          }`}
+          className="bp-btn bp-btn-primary w-full py-2.5"
           disabled={!isFormValid || isLoading}
         >
           {isLoading ? "Creating..." : "Create Project"}

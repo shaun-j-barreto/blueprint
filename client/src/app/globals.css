@@ -98,7 +98,7 @@ body,
    utilities layer is emitted after the components layer. */
 @layer components {
   .bp-btn {
-    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 border px-5 text-sm font-semibold tracking-[-0.01em] select-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-100 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+    @apply focus-visible:ring-brand-900 focus-visible:ring-offset-brand-100 inline-flex h-11 cursor-pointer items-center justify-center gap-2 border px-5 text-sm font-semibold tracking-[-0.01em] transition-all duration-150 select-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .bp-btn-primary {
@@ -121,23 +121,23 @@ body,
   }
 
   .bp-btn-ghost {
-    @apply border-transparent bg-transparent text-brand-800 hover:border-brand-500 hover:bg-brand-200 hover:text-brand-900;
+    @apply text-brand-800 hover:border-brand-500 hover:bg-brand-200 hover:text-brand-900 border-transparent bg-transparent;
   }
 
   .bp-input {
-    @apply h-11 w-full border border-brand-500 bg-brand-100 px-3 text-sm text-brand-900 transition-colors placeholder:text-brand-700/70 focus:border-brand-900 focus:ring-2 focus:ring-brand-900/15 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+    @apply border-brand-500 bg-brand-100 text-brand-900 placeholder:text-brand-700/70 focus:border-brand-900 focus:ring-brand-900/15 h-11 w-full border px-3 text-sm transition-colors focus:ring-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .bp-panel {
-    @apply border border-brand-500 bg-brand-100;
+    @apply border-brand-500 bg-brand-100 border;
   }
 
   .bp-tag {
-    @apply inline-flex items-center gap-1 border border-brand-500 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-brand-700 uppercase;
+    @apply border-brand-500 text-brand-700 inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase;
   }
 
   .bp-eyebrow {
-    @apply font-mono text-[10px] font-semibold tracking-[0.18em] text-brand-700 uppercase;
+    @apply text-brand-700 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase;
   }
 }
 
@@ -184,35 +184,35 @@ body,
 }
 
 .task-timeline .wx-theme.wx-willow-theme {
-  --wx-color-primary: #0284c7;
-  --wx-color-primary-selected: #e0f2fe;
+  --wx-color-primary: #4f46e5;
+  --wx-color-primary-selected: #e0e7ff;
   --wx-color-primary-font: #ffffff;
-  --wx-gantt-task-color: #0284c7;
-  --wx-gantt-task-fill-color: #0369a1;
-  --wx-gantt-task-border-color: #075985;
+  --wx-gantt-task-color: #4f46e5;
+  --wx-gantt-task-fill-color: #4338ca;
+  --wx-gantt-task-border-color: #312e81;
   --wx-gantt-task-font-color: #ffffff;
-  --wx-gantt-summary-color: #0d9488;
-  --wx-gantt-summary-fill-color: #0f766e;
-  --wx-gantt-summary-border-color: #115e59;
-  --wx-gantt-summary-font-color: #ffffff;
-  --wx-gantt-milestone-color: #7c3aed;
+  --wx-gantt-summary-color: #0f0e0b;
+  --wx-gantt-summary-fill-color: #2b2822;
+  --wx-gantt-summary-border-color: #0f0e0b;
+  --wx-gantt-summary-font-color: #f7f4ed;
+  --wx-gantt-milestone-color: #6366f1;
   --wx-gantt-link-color: var(--color-brand-600);
   --wx-gantt-link-color-hovered: var(--color-brand-700);
 }
 
 .task-timeline .wx-theme.wx-willow-dark-theme {
-  --wx-color-primary: #38bdf8;
-  --wx-color-primary-selected: rgba(56, 189, 248, 0.16);
-  --wx-color-primary-font: #04121f;
-  --wx-gantt-task-color: #0ea5e9;
-  --wx-gantt-task-fill-color: #0369a1;
-  --wx-gantt-task-border-color: #0284c7;
-  --wx-gantt-task-font-color: #f8fafc;
-  --wx-gantt-summary-color: #14b8a6;
-  --wx-gantt-summary-fill-color: #0f766e;
-  --wx-gantt-summary-border-color: #0d9488;
-  --wx-gantt-summary-font-color: #f8fafc;
-  --wx-gantt-milestone-color: #a78bfa;
+  --wx-color-primary: #818cf8;
+  --wx-color-primary-selected: rgba(129, 140, 248, 0.18);
+  --wx-color-primary-font: #0c0b09;
+  --wx-gantt-task-color: #818cf8;
+  --wx-gantt-task-fill-color: #6366f1;
+  --wx-gantt-task-border-color: #4f46e5;
+  --wx-gantt-task-font-color: #0c0b09;
+  --wx-gantt-summary-color: #d6cfc2;
+  --wx-gantt-summary-fill-color: #a79f90;
+  --wx-gantt-summary-border-color: #d6cfc2;
+  --wx-gantt-summary-font-color: #0c0b09;
+  --wx-gantt-milestone-color: #a5b4fc;
   --wx-gantt-link-color: var(--color-brand-600);
   --wx-gantt-link-color-hovered: var(--color-brand-500);
   --wx-tooltip-background: var(--color-brand-200);
@@ -256,7 +256,6 @@ body,
 
 .sidebar-scroll::-webkit-scrollbar-thumb {
   background: var(--color-brand-600);
-  border-radius: 9999px;
 }
 
 .sidebar-scroll::-webkit-scrollbar-thumb:hover {
@@ -288,7 +287,6 @@ body,
 .task-timeline .wx-area::-webkit-scrollbar-thumb,
 .task-timeline .wx-chart::-webkit-scrollbar-thumb {
   background: var(--color-brand-500);
-  border-radius: 9999px;
 }
 
 /*

@@ -66,19 +66,19 @@ const SettingsPage = () => {
     return (
       <div className="mx-auto max-w-5xl px-4 pb-10">
         <div className="pt-5">
-          <div className="h-3 w-20 animate-pulse rounded bg-brand-500/60" />
-          <div className="mt-3 h-7 w-40 animate-pulse rounded-lg bg-brand-500/60" />
-          <div className="mt-2 h-3 w-72 max-w-full animate-pulse rounded bg-brand-500/50" />
+          <div className="bg-brand-500/60 h-3 w-20 animate-pulse" />
+          <div className="bg-brand-500/60 mt-3 h-7 w-40 animate-pulse" />
+          <div className="bg-brand-500/50 mt-2 h-3 w-72 max-w-full animate-pulse" />
         </div>
         <div className="mt-6 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           {[0, 1, 2, 3].map((item) => (
             <div
               key={item}
-              className="h-24 animate-pulse rounded-xl border border-brand-500/70 bg-brand-100"
+              className="border-brand-500/70 bg-brand-100 h-24 animate-pulse border"
             />
           ))}
         </div>
-        <div className="mt-6 h-64 animate-pulse rounded-2xl border border-brand-500/70 bg-brand-100" />
+        <div className="border-brand-500/70 bg-brand-100 mt-6 h-64 animate-pulse border" />
         <div className="text-brand-700 mt-4 flex items-center gap-2 text-xs">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           Loading workspace settings…
@@ -90,8 +90,8 @@ const SettingsPage = () => {
   if (!isAdmin) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <div className="border-brand-500/80 bg-brand-100 rounded-2xl border p-6">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600">
+        <div className="border-brand-500/80 bg-brand-100 border p-6">
+          <span className="flex h-10 w-10 items-center justify-center border border-amber-600/40 text-amber-600 dark:border-amber-400/40 dark:text-amber-400">
             <ShieldAlert className="h-5 w-5" aria-hidden="true" />
           </span>
           <h1 className="text-brand-900 mt-4 text-xl font-semibold tracking-tight">
@@ -156,7 +156,7 @@ const SettingsPage = () => {
     <div className="mx-auto max-w-5xl px-4 pb-10">
       <div className="flex flex-col gap-4 pt-5 pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-brand-700 text-[10px] font-semibold tracking-[0.08em] uppercase">
+          <p className="text-brand-700 font-mono text-[10px] font-semibold tracking-[0.12em] uppercase">
             Workspace
           </p>
           <h1 className="text-brand-900 mt-1 flex items-center gap-2 text-2xl font-semibold tracking-tight">
@@ -171,7 +171,7 @@ const SettingsPage = () => {
         <button
           type="button"
           onClick={openInviteForm}
-          className="inline-flex h-9 w-fit cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="bg-brand-900 text-brand-100 hover:bg-brand-800 inline-flex h-9 w-fit cursor-pointer items-center gap-1.5 px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           <Send className="h-3.5 w-3.5" aria-hidden="true" />
           Invite people
@@ -190,7 +190,7 @@ const SettingsPage = () => {
           setTab(next);
           document.getElementById(`settings-tab-${next}`)?.focus();
         }}
-        className="border-brand-500/80 bg-brand-200/60 mt-5 inline-flex rounded-xl border p-1"
+        className="border-brand-500/80 bg-brand-200/60 mt-5 inline-flex border p-1"
       >
         {TABS.map(({ id, label, icon: Icon }) => {
           const isActive = tab === id;
@@ -205,16 +205,16 @@ const SettingsPage = () => {
               aria-selected={isActive}
               aria-controls={`settings-panel-${id}`}
               onClick={() => setTab(id)}
-              className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none ${
+              className={`inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none ${
                 isActive
-                  ? "bg-brand-100 text-brand-900 shadow-sm"
+                  ? "bg-brand-100 text-brand-900"
                   : "text-brand-700 hover:text-brand-900"
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               {label}
               <span
-                className={`ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[9px] font-semibold tabular-nums ${
+                className={`ml-0.5 inline-flex min-w-5 items-center justify-center px-1.5 py-0.5 text-[9px] font-semibold tabular-nums ${
                   isActive
                     ? "bg-brand-200 text-brand-800"
                     : "bg-brand-300/70 text-brand-700"

@@ -191,7 +191,7 @@ export const Drawer = ({
   return createPortal(
     <div ref={rootRef} className="fixed inset-0" style={{ zIndex: layer }}>
       <div
-        className="absolute inset-0 bg-slate-950/40 backdrop-blur-[1px] motion-safe:animate-[directory-fade-in_150ms_ease-out]"
+        className="bg-brand-900/50 absolute inset-0 motion-safe:animate-[directory-fade-in_150ms_ease-out]"
         aria-hidden="true"
         onPointerDown={(event) => {
           if (event.target === event.currentTarget) {
@@ -206,7 +206,7 @@ export const Drawer = ({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`border-brand-500 bg-brand-100 absolute inset-y-0 right-0 flex w-full max-w-full flex-col border-l shadow-2xl outline-none motion-safe:animate-[directory-slide-in_200ms_ease-out] ${widthClassName}`}
+        className={`border-brand-500 bg-brand-100 absolute inset-y-0 right-0 flex w-full max-w-full flex-col border-l outline-none motion-safe:animate-[directory-slide-in_200ms_ease-out] ${widthClassName}`}
       >
         <div className="border-brand-500/70 flex items-start gap-3 border-b px-4 py-4 sm:px-5">
           <div className="min-w-0 flex-1">
@@ -226,7 +226,7 @@ export const Drawer = ({
             type="button"
             onClick={() => onCloseRef.current()}
             aria-label="Close details"
-            className="border-brand-500 text-brand-700 hover:bg-brand-300 hover:text-brand-900 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+            className="border-brand-500 text-brand-700 hover:bg-brand-300 hover:text-brand-900 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

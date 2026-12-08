@@ -164,7 +164,7 @@ const SignupForm = () => {
     <div className={authCardStyles}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-brand-700 text-[10px] font-semibold tracking-[0.14em] uppercase">
+          <p className="text-brand-700 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">
             Get started
           </p>
           <h1 className="text-brand-900 mt-1.5 text-2xl font-semibold tracking-tight">
@@ -175,7 +175,7 @@ const SignupForm = () => {
             in.
           </p>
         </div>
-        <span className="border-brand-500/70 bg-brand-200 hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-indigo-600 sm:flex">
+        <span className="border-brand-500 bg-brand-200 hidden h-10 w-10 shrink-0 items-center justify-center border text-indigo-600 sm:flex">
           <UserPlus className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
@@ -258,7 +258,7 @@ const SignupForm = () => {
               onClick={() => setShowPassword((visible) => !visible)}
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
-              className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+              className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -274,7 +274,7 @@ const SignupForm = () => {
                 {[0, 1, 2, 3].map((segment) => (
                   <span
                     key={segment}
-                    className={`h-1 flex-1 rounded-full transition-colors ${
+                    className={`h-1 flex-1 transition-colors ${
                       segment < strength ? strengthTone : "bg-brand-500/70"
                     }`}
                   />

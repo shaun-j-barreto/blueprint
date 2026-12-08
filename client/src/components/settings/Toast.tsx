@@ -50,10 +50,10 @@ export default function Toast({
     <div
       role={isError ? "alert" : "status"}
       aria-live={isError ? "assertive" : "polite"}
-      className={`animate-toast-in fixed right-4 bottom-4 z-[60] flex w-[calc(100%-2rem)] max-w-sm items-start gap-2.5 rounded-xl border px-3.5 py-3 shadow-xl ${
+      className={`animate-toast-in fixed right-4 bottom-4 z-[60] flex w-[calc(100%-2rem)] max-w-sm items-start gap-2.5 border px-3.5 py-3 ${
         isError
-          ? "border-red-200 bg-red-50 text-red-700"
-          : "border-emerald-200 bg-emerald-50 text-emerald-700"
+          ? "border-red-600/40 text-red-700 dark:border-red-400/40 dark:text-red-300"
+          : "border-emerald-600/40 text-emerald-700 dark:border-emerald-400/40 dark:text-emerald-300"
       }`}
     >
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -64,7 +64,7 @@ export default function Toast({
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss notification"
-        className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded text-current opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current/30 focus-visible:outline-none"
+        className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center text-current opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current/30 focus-visible:outline-none"
       >
         <X className="h-3 w-3" aria-hidden="true" />
       </button>

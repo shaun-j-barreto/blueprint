@@ -22,7 +22,7 @@ export const EmptyState = ({
       compact ? "py-8" : "py-12"
     }`}
   >
-    <span className="bg-brand-300 text-brand-700 flex h-9 w-9 items-center justify-center rounded-full">
+    <span className="bg-brand-300 text-brand-700 flex h-9 w-9 items-center justify-center">
       {icon ?? <Layers3 className="h-4 w-4" aria-hidden="true" />}
     </span>
     <p className="text-brand-900 text-xs font-semibold">{title}</p>

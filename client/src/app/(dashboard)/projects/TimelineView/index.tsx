@@ -81,7 +81,9 @@ const TimelineView = ({ id, setIsModalNewTaskOpen }: Props) => {
         const now = new Date();
 
         return tasks.map((task) => {
-            const parsedStart = task.startDate ? new Date(task.startDate) : null;
+            const parsedStart = task.startDate
+                ? new Date(task.startDate)
+                : null;
             const parsedDue = task.dueDate ? new Date(task.dueDate) : null;
 
             const start =
@@ -121,7 +123,11 @@ const TimelineView = ({ id, setIsModalNewTaskOpen }: Props) => {
             const now = new Date();
 
             return {
-                timelineStart: new Date(now.getFullYear(), now.getMonth() - 1, 1),
+                timelineStart: new Date(
+                    now.getFullYear(),
+                    now.getMonth() - 1,
+                    1,
+                ),
                 timelineEnd: new Date(now.getFullYear(), now.getMonth() + 2, 0),
             };
         }
@@ -155,7 +161,7 @@ const TimelineView = ({ id, setIsModalNewTaskOpen }: Props) => {
     if (isLoading)
         return (
             <div className="px-4 pb-8 xl:px-6">
-                <div className="border-brand-500/80 bg-brand-100 flex h-[460px] flex-col items-center justify-center gap-3 rounded-2xl border">
+                <div className="border-brand-500/80 bg-brand-100 flex h-[460px] flex-col items-center justify-center gap-3 border">
                     <Loader2 className="text-brand-700 h-5 w-5 animate-spin" />
                     <p className="text-brand-700 text-xs font-medium">
                         Loading timeline…
@@ -167,8 +173,8 @@ const TimelineView = ({ id, setIsModalNewTaskOpen }: Props) => {
     if (error)
         return (
             <div className="px-4 pb-8 xl:px-6">
-                <div className="border-brand-500/80 bg-brand-100 flex h-[460px] flex-col items-center justify-center gap-3 rounded-2xl border px-6 text-center">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400">
+                <div className="border-brand-500/80 bg-brand-100 flex h-[460px] flex-col items-center justify-center gap-3 border px-6 text-center">
+                    <span className="flex h-10 w-10 items-center justify-center border border-red-600/40 text-red-600 dark:border-red-400/40 dark:text-red-400">
                         <AlertTriangle className="h-5 w-5" />
                     </span>
                     <div>
@@ -194,7 +200,7 @@ const TimelineView = ({ id, setIsModalNewTaskOpen }: Props) => {
                         <h2 className="text-brand-900 text-lg font-semibold">
                             Project Timeline
                         </h2>
-                        <span className="border-brand-500/70 bg-brand-200 text-brand-700 rounded-full border px-2 py-0.5 text-[11px] font-semibold">
+                        <span className="border-brand-500/70 bg-brand-200 text-brand-700 border px-2 py-0.5 text-[11px] font-semibold">
                             {taskCount} {taskCount === 1 ? "task" : "tasks"}
                         </span>
                     </div>
@@ -213,7 +219,7 @@ const TimelineView = ({ id, setIsModalNewTaskOpen }: Props) => {
                         <button
                             type="button"
                             onClick={() => setIsModalNewTaskOpen(true)}
-                            className="bg-brand-600 text-brand-900 hover:bg-brand-800 hover:text-brand-200 flex cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-xs font-bold shadow-sm transition-colors"
+                            className="bp-btn bp-btn-primary h-9 px-4 text-xs"
                         >
                             Add New Task
                         </button>
@@ -221,7 +227,7 @@ const TimelineView = ({ id, setIsModalNewTaskOpen }: Props) => {
                 </div>
             </div>
 
-            <div className="border-brand-500/80 bg-brand-100 overflow-hidden rounded-2xl border shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <div className="border-brand-500 bg-brand-100 overflow-hidden border">
                 <TimelineChart
                     tasks={ganttTasks}
                     columns={GANTT_COLUMNS}
@@ -246,9 +252,7 @@ const TimelineView = ({ id, setIsModalNewTaskOpen }: Props) => {
                                 key={status}
                                 className="text-brand-700 inline-flex items-center gap-1.5 text-[11px] font-medium"
                             >
-                                <span
-                                    className={`h-1.5 w-1.5 rounded-full ${meta.dot}`}
-                                />
+                                <span className={`h-1.5 w-1.5 ${meta.dot}`} />
                                 {meta.label}
                             </span>
                         ))}

@@ -11,10 +11,7 @@ const cardGrid = {
 export const StatSkeletons = () => (
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
     {Array.from({ length: 4 }).map((_, index) => (
-      <div
-        key={index}
-        className="bg-brand-200/70 h-[116px] animate-pulse rounded-2xl"
-      />
+      <div key={index} className="bg-brand-200/70 h-[116px] animate-pulse" />
     ))}
   </div>
 );
@@ -24,7 +21,7 @@ export const CardSkeletons = ({ variant, count = 6 }: CardSkeletonsProps) => (
     {Array.from({ length: count }).map((_, index) => (
       <div
         key={index}
-        className={`bg-brand-200/70 animate-pulse rounded-2xl ${
+        className={`bg-brand-200/70 animate-pulse ${
           variant === "person" ? "h-[212px]" : "h-[260px]"
         }`}
       />

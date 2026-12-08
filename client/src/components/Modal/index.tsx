@@ -13,13 +13,15 @@ type Props = {
 const Modal = ({ children, isOpen, onClose, name }: Props) => {
     if (!isOpen) return null;
     return ReactDOM.createPortal(
-        <div className="inset-0 bg-brand-700/50 fixed z-50 flex h-full w-full items-center justify-center overflow-y-auto p-4">
-            <div className="bg-brand-200 max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-lg p-4 shadow-lg">
+        <div className="bg-brand-900/60 fixed inset-0 z-50 flex h-full w-full items-center justify-center overflow-y-auto p-4">
+            <div className="border-brand-900 bg-brand-200 max-h-[85vh] w-full max-w-2xl overflow-y-auto border p-4 shadow-[6px_6px_0_0_var(--bp-shadow-hard)]">
                 <Header
                     name={name}
                     buttonComponent={
                         <button
-                            className="bg-brand-500 text-brand-900 hover:bg-brand-600 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full"
+                            type="button"
+                            aria-label="Close dialog"
+                            className="border-brand-500 bg-brand-300 text-brand-900 hover:bg-brand-900 hover:text-brand-100 flex h-7 w-7 cursor-pointer items-center justify-center border transition-colors"
                             onClick={onClose}
                         >
                             <X size={18} />

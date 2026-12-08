@@ -78,7 +78,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
     <div className="bg-brand-100 text-brand-800 flex min-h-screen w-full">
       <div
         id="sidebar-backdrop"
-        className={`fixed inset-0 z-30 bg-slate-950/40 backdrop-blur-[1px] transition-opacity duration-200 min-[1024px]:hidden ${
+        className={`bg-brand-900/50 fixed inset-0 z-30 transition-opacity duration-200 min-[1024px]:hidden ${
           isMobileSidebarOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={closeMobileSidebar}

@@ -33,7 +33,7 @@ const roleLabel = (role: string): string =>
 
 const ErrorPanel = ({ title, message }: { title: string; message: string }) => (
   <div className={authCardStyles}>
-    <span className="border-brand-500/80 bg-brand-200 text-brand-700 flex h-10 w-10 items-center justify-center rounded-xl border">
+    <span className="border-brand-500 bg-brand-200 text-brand-700 flex h-10 w-10 items-center justify-center border">
       <ShieldAlert className="h-5 w-5 text-amber-600" aria-hidden="true" />
     </span>
     <h1 className="text-brand-900 mt-4 text-xl font-semibold tracking-tight">
@@ -55,7 +55,7 @@ const InvitationSummary = ({
 }: {
   invitation: InvitationPreview;
 }) => (
-  <div className="border-brand-500/70 bg-brand-200/60 mt-5 rounded-xl border p-3.5">
+  <div className="border-brand-500 bg-brand-200/60 mt-5 border p-3.5">
     <p className="text-brand-800 text-xs font-semibold">
       Join {invitation.workspaceName} as a {roleLabel(invitation.role)}
     </p>
@@ -71,7 +71,7 @@ const InvitationSummary = ({
         {invitation.projects.map((project) => (
           <li
             key={project.projectId}
-            className="text-brand-800 flex items-center justify-between gap-2 rounded-lg bg-white/70 px-2.5 py-1.5 text-[11px] font-medium"
+            className="border-brand-500 bg-brand-100 text-brand-800 flex items-center justify-between gap-2 border px-2.5 py-1.5 text-[11px] font-medium"
           >
             <span className="truncate">{project.name}</span>
             <span className="text-brand-700 shrink-0 text-[10px]">
@@ -260,7 +260,7 @@ const InviteAccept = () => {
 
   return (
     <div className={authCardStyles}>
-      <span className="border-brand-500/80 bg-brand-200 text-brand-700 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold">
+      <span className="border-brand-500 bg-brand-200 text-brand-700 inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase">
         <MailCheck className="h-3 w-3 text-indigo-500" aria-hidden="true" />
         You have been invited
       </span>
@@ -301,7 +301,7 @@ const InviteAccept = () => {
               <button
                 type="button"
                 onClick={() => void handleSwitchAccount()}
-                className="border-brand-500 text-brand-800 hover:bg-brand-300 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border text-sm font-semibold transition-colors"
+                className="border-brand-500 text-brand-800 hover:bg-brand-300 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 border text-sm font-semibold transition-colors"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 Sign out and switch account

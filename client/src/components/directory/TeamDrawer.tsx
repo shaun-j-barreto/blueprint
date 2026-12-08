@@ -35,7 +35,7 @@ const SummaryStat = ({
   hint: string;
   tone?: "default" | "danger" | "success";
 }) => (
-  <div className="border-brand-500/60 bg-brand-200/50 rounded-xl border p-3">
+  <div className="border-brand-500/60 bg-brand-200/50 border p-3">
     <p className={`${MUTED_LABEL_CLASS} truncate`}>{label}</p>
     <p
       className={`mt-1 text-xl font-semibold tabular-nums ${
@@ -65,7 +65,7 @@ const PersonButton = ({
 }) => {
   if (!user) {
     return (
-      <div className="border-brand-500 text-brand-700 flex items-center gap-2 rounded-xl border border-dashed p-2.5">
+      <div className="border-brand-500 text-brand-700 flex items-center gap-2 border border-dashed p-2.5">
         <UserAvatar size="md" />
         <div className="min-w-0">
           <p className={`${MUTED_LABEL_CLASS} truncate text-[9px]`}>{label}</p>
@@ -81,7 +81,7 @@ const PersonButton = ({
     <button
       type="button"
       onClick={() => onSelect(user)}
-      className="border-brand-500/60 bg-brand-200/50 hover:border-brand-600 hover:bg-brand-200 flex cursor-pointer items-center gap-2 rounded-xl border p-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+      className="border-brand-500/60 bg-brand-200/50 hover:border-brand-600 hover:bg-brand-200 flex cursor-pointer items-center gap-2 border p-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
     >
       <UserAvatar user={user} size="md" title={user.username} />
       <div className="min-w-0 flex-1">
@@ -154,7 +154,7 @@ export const TeamDrawer = ({
     >
       <div className="flex items-center gap-3">
         <span
-          className="bg-brand-300 text-brand-800 border-brand-500/70 flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border text-sm font-bold"
+          className="bg-brand-300 text-brand-800 border-brand-500/70 flex h-14 w-14 shrink-0 items-center justify-center border text-sm font-bold"
           aria-hidden="true"
         >
           {initialsFor(team.teamName)}
@@ -168,7 +168,7 @@ export const TeamDrawer = ({
           </p>
 
           <div
-            className="bg-brand-500/60 mt-2 h-1.5 w-full overflow-hidden rounded-full"
+            className="bg-brand-500/60 mt-2 h-1.5 w-full overflow-hidden"
             role="progressbar"
             aria-valuenow={stats.completionRate}
             aria-valuemin={0}
@@ -176,7 +176,7 @@ export const TeamDrawer = ({
             aria-label={`${team.teamName} task completion`}
           >
             <div
-              className="h-full rounded-full bg-emerald-500"
+              className="h-full bg-emerald-500"
               style={{ width: `${stats.completionRate}%` }}
             />
           </div>
@@ -251,7 +251,7 @@ export const TeamDrawer = ({
                   key={member.id ?? `${member.username}-${index}`}
                   type="button"
                   onClick={() => onSelectPerson(member)}
-                  className="border-brand-500/60 hover:border-brand-600 hover:bg-brand-200 flex w-full cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+                  className="border-brand-500/60 hover:border-brand-600 hover:bg-brand-200 flex w-full cursor-pointer items-center gap-2.5 border p-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
                 >
                   <UserAvatar user={member} size="md" title={member.username} />
                   <div className="min-w-0 flex-1">
@@ -259,7 +259,7 @@ export const TeamDrawer = ({
                       {displayName(member.username)}
                     </p>
                     <p className="text-brand-700 truncate text-[10px] font-medium">
-                      @{member.username} · {open} open{" "}
+                      @{member.username} · {open} open{""}
                       {open === 1 ? "task" : "tasks"}
                     </p>
                   </div>
@@ -333,14 +333,12 @@ export const TeamDrawer = ({
                   className="grid grid-cols-[92px_1fr_24px] items-center gap-2"
                 >
                   <span className="text-brand-700 flex min-w-0 items-center gap-1.5 text-[10px] font-medium">
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot}`}
-                    />
+                    <span className={`h-1.5 w-1.5 shrink-0 ${meta.dot}`} />
                     <span className="truncate">{meta.label}</span>
                   </span>
-                  <span className="bg-brand-500/60 h-1.5 overflow-hidden rounded-full">
+                  <span className="bg-brand-500/60 h-1.5 overflow-hidden">
                     <span
-                      className={`block h-full rounded-full ${meta.dot}`}
+                      className={`block h-full ${meta.dot}`}
                       style={{ width: `${width}%` }}
                     />
                   </span>
@@ -354,12 +352,12 @@ export const TeamDrawer = ({
             {noStatusCount > 0 && (
               <div className="grid grid-cols-[92px_1fr_24px] items-center gap-2">
                 <span className="text-brand-700 flex min-w-0 items-center gap-1.5 text-[10px] font-medium">
-                  <span className="bg-brand-600 h-1.5 w-1.5 shrink-0 rounded-full" />
+                  <span className="bg-brand-600 h-1.5 w-1.5 shrink-0" />
                   <span className="truncate">No status</span>
                 </span>
-                <span className="bg-brand-500/60 h-1.5 overflow-hidden rounded-full">
+                <span className="bg-brand-500/60 h-1.5 overflow-hidden">
                   <span
-                    className="bg-brand-600 block h-full rounded-full"
+                    className="bg-brand-600 block h-full"
                     style={{
                       width: `${(noStatusCount / stats.assigned) * 100}%`,
                     }}

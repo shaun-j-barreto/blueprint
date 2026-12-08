@@ -17,22 +17,22 @@ export const statusMeta: Record<string, TaskAccent> = {
   [Status.ToDo]: {
     label: "To Do",
     dot: "bg-blue-500",
-    chip: "border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300",
+    chip: "border-blue-600/40 text-blue-700 dark:border-blue-400/40 dark:text-blue-300",
   },
   [Status.WorkInProgress]: {
     label: "Work In Progress",
     dot: "bg-sky-500",
-    chip: "border-sky-200/80 bg-sky-50 text-sky-700 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-300",
+    chip: "border-sky-600/40 text-sky-700 dark:border-sky-400/40 dark:text-sky-300",
   },
   [Status.UnderReview]: {
     label: "Under Review",
     dot: "bg-amber-500",
-    chip: "border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300",
+    chip: "border-amber-600/40 text-amber-700 dark:border-amber-400/40 dark:text-amber-300",
   },
   [Status.Completed]: {
     label: "Completed",
     dot: "bg-emerald-500",
-    chip: "border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300",
+    chip: "border-emerald-600/40 text-emerald-700 dark:border-emerald-400/40 dark:text-emerald-300",
   },
 };
 
@@ -40,27 +40,27 @@ export const priorityMeta: Record<string, TaskAccent> = {
   [Priority.Urgent]: {
     label: "Urgent",
     dot: "bg-red-500",
-    chip: "border-red-200/80 bg-red-50 text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300",
+    chip: "border-red-600/40 text-red-700 dark:border-red-400/40 dark:text-red-300",
   },
   [Priority.High]: {
     label: "High",
     dot: "bg-orange-500",
-    chip: "border-orange-200/80 bg-orange-50 text-orange-700 dark:border-orange-500/20 dark:bg-orange-500/10 dark:text-orange-300",
+    chip: "border-orange-600/40 text-orange-700 dark:border-orange-400/40 dark:text-orange-300",
   },
   [Priority.Medium]: {
     label: "Medium",
     dot: "bg-amber-500",
-    chip: "border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300",
+    chip: "border-amber-600/40 text-amber-700 dark:border-amber-400/40 dark:text-amber-300",
   },
   [Priority.Low]: {
     label: "Low",
     dot: "bg-sky-500",
-    chip: "border-sky-200/80 bg-sky-50 text-sky-700 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-300",
+    chip: "border-sky-600/40 text-sky-700 dark:border-sky-400/40 dark:text-sky-300",
   },
   [Priority.Backlog]: {
     label: "Backlog",
     dot: "bg-slate-400",
-    chip: "border-slate-200/80 bg-slate-50 text-slate-600 dark:border-slate-500/20 dark:bg-slate-500/10 dark:text-slate-300",
+    chip: "border-slate-600/40 text-slate-700 dark:border-slate-400/40 dark:text-slate-300",
   },
 };
 
@@ -88,9 +88,7 @@ const formatTaskDate = (date: Date): string =>
     : format(date, "MMM d, yyyy");
 
 /** Formats a task/project date for cards, grid cells and timelines. */
-export const formatTaskDateValue = (
-  value?: string | Date | null,
-): string => {
+export const formatTaskDateValue = (value?: string | Date | null): string => {
   if (!value) return "";
 
   const date = value instanceof Date ? value : new Date(value);
@@ -127,17 +125,17 @@ export const projectPhaseMeta: Record<ProjectPhase, TaskAccent> = {
   Upcoming: {
     label: "Upcoming",
     dot: "bg-blue-500",
-    chip: "border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300",
+    chip: "border-blue-600/40 text-blue-700 dark:border-blue-400/40 dark:text-blue-300",
   },
   Active: {
     label: "Active",
     dot: "bg-sky-500",
-    chip: "border-sky-200/80 bg-sky-50 text-sky-700 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-300",
+    chip: "border-sky-600/40 text-sky-700 dark:border-sky-400/40 dark:text-sky-300",
   },
   Completed: {
     label: "Completed",
     dot: "bg-emerald-500",
-    chip: "border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300",
+    chip: "border-emerald-600/40 text-emerald-700 dark:border-emerald-400/40 dark:text-emerald-300",
   },
 };
 
@@ -184,8 +182,8 @@ export const taskDateInfo = (
 
   const overdue = Boolean(
     due &&
-      task.status !== Status.Completed &&
-      isBefore(startOfDay(due), startOfDay(new Date())),
+    task.status !== Status.Completed &&
+    isBefore(startOfDay(due), startOfDay(new Date())),
   );
 
   if (start && due) {

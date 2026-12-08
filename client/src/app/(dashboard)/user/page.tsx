@@ -289,7 +289,7 @@ const PeoplePage = () => {
                   setQuery("");
                   setFilter("all");
                 }}
-                className="border-brand-500 text-brand-800 hover:bg-brand-300 cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+                className="border-brand-500 text-brand-800 hover:bg-brand-300 cursor-pointer border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
               >
                 Clear search and filters
               </button>

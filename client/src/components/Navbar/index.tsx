@@ -4,7 +4,16 @@ import { useAppDispatch, useAppSelector } from "@/app/redux";
 import { authClient, useSession } from "@/lib/auth-client";
 import { ROLE_LABELS, usePermissions } from "@/lib/permissions";
 import { setIsDarkMode, setIsSidebarCollapsed } from "@/state";
-import { ChevronDown, LogOut, Menu, Moon, Search, Settings, Sun, UserRound } from "lucide-react";
+import {
+  ChevronDown,
+  LogOut,
+  Menu,
+  Moon,
+  Search,
+  Settings,
+  Sun,
+  UserRound,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -81,7 +90,7 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
   }, [isAccountOpen]);
 
   return (
-    <div className="bg-brand-200 border-brand-500/80 flex min-h-14 items-center justify-between gap-3 border-b px-4 py-2.5">
+    <div className="border-brand-500 bg-brand-200 flex min-h-14 items-center justify-between gap-3 border-b px-4 py-2.5">
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
@@ -89,7 +98,7 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
           aria-label="Open navigation"
           aria-controls="app-sidebar"
           aria-expanded={isMobileSidebarOpen}
-          className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[1024px]:hidden"
+          className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 w-9 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[1024px]:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -99,7 +108,7 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
             type="button"
             onClick={() => dispatch(setIsSidebarCollapsed(false))}
             aria-label="Open sidebar"
-            className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 hidden h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[1024px]:flex"
+            className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 hidden h-9 w-9 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[1024px]:flex"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -120,7 +129,7 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
             onChange={(event) => setSearchTerm(event.target.value)}
             placeholder="Search tasks, projects, people…"
             aria-label="Search tasks, projects and people"
-            className="border-brand-500/80 bg-brand-500 text-brand-900 placeholder:text-brand-700 focus:border-brand-600 focus:bg-brand-100 h-full w-full rounded-lg border pr-2 pl-8 text-xs transition-colors focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+            className="border-brand-500 bg-brand-100 text-brand-900 placeholder:text-brand-700 focus:border-brand-900 focus:ring-brand-900/15 h-full w-full border pr-2 pl-8 text-xs transition-colors focus:ring-2 focus:outline-none"
           />
         </form>
       </div>
@@ -132,7 +141,7 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
           aria-label={
             isDarkMode ? "Switch to light mode" : "Switch to dark mode"
           }
-          className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+          className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 w-9 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
         >
           {isDarkMode ? (
             <Sun className="h-5 w-5" />
@@ -148,9 +157,9 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
             aria-haspopup="menu"
             aria-expanded={isAccountOpen}
             aria-label="Account menu"
-            className="border-brand-500/80 text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-transparent px-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[420px]:pr-2"
+            className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 cursor-pointer items-center gap-2 border border-transparent px-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[420px]:pr-2"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center bg-indigo-600 text-[10px] font-bold text-white">
               {initialsFor(user?.name ?? "")}
             </span>
             <span className="hidden max-w-[110px] truncate text-xs font-semibold min-[420px]:block">
@@ -168,13 +177,13 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
             <div
               role="menu"
               aria-label="Account"
-              className="border-brand-500/80 bg-brand-100 absolute top-full right-0 z-50 mt-1.5 w-60 overflow-hidden rounded-xl border shadow-lg shadow-slate-900/10"
+              className="border-brand-500 bg-brand-100 absolute top-full right-0 z-50 mt-1.5 w-60 overflow-hidden border shadow-[5px_5px_0_0_var(--bp-shadow-hard)]"
             >
-              <div className="border-brand-500/70 border-b px-3 py-2.5">
+              <div className="border-brand-500 border-b px-3 py-2.5">
                 <p className="text-brand-900 flex items-center gap-1.5 truncate text-xs font-semibold">
                   <span className="truncate">{user?.name ?? "Signed in"}</span>
                   {role && (
-                    <span className="border-brand-500/70 bg-brand-200 text-brand-700 shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide">
+                    <span className="border-brand-500 bg-brand-200 text-brand-700 shrink-0 border px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.06em] uppercase">
                       {ROLE_LABELS[role]}
                     </span>
                   )}

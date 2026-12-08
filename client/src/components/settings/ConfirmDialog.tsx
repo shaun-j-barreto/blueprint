@@ -1,12 +1,7 @@
 "use client";
 
 import { Loader2, X } from "lucide-react";
-import {
-  useEffect,
-  useId,
-  useRef,
-  type MouseEvent,
-} from "react";
+import { useEffect, useId, useRef, type MouseEvent } from "react";
 
 export default function ConfirmDialog({
   open,
@@ -55,17 +50,17 @@ export default function ConfirmDialog({
         if (!isLoading) onClose();
       }}
       onClick={handleBackdropClick}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-brand-500/80 bg-brand-100 p-0 text-brand-800 shadow-2xl"
+      className="border-brand-500/80 bg-brand-100 text-brand-800 m-auto w-[calc(100%-2rem)] max-w-md border p-0"
     >
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id={titleId} className="text-sm font-semibold text-brand-900">
+            <h2 id={titleId} className="text-brand-900 text-sm font-semibold">
               {title}
             </h2>
             <p
               id={descriptionId}
-              className="mt-1.5 text-xs leading-relaxed text-brand-700"
+              className="text-brand-700 mt-1.5 text-xs leading-relaxed"
             >
               {description}
             </p>
@@ -75,7 +70,7 @@ export default function ConfirmDialog({
             onClick={onClose}
             disabled={isLoading}
             aria-label="Close dialog"
-            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-brand-700 transition-colors hover:bg-brand-300 hover:text-brand-900 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none disabled:opacity-50"
+            className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none disabled:opacity-50"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -86,7 +81,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-brand-500 bg-brand-100 px-3 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-300 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none disabled:opacity-50"
+            className="border-brand-500 bg-brand-100 text-brand-800 hover:bg-brand-300 inline-flex h-9 cursor-pointer items-center justify-center border px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -94,14 +89,17 @@ export default function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className={`inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-white shadow-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`text-brand-100 inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
               tone === "danger"
                 ? "bg-red-600 hover:bg-red-500 focus-visible:ring-red-500/40"
-                : "bg-indigo-600 hover:bg-indigo-500 focus-visible:ring-indigo-500/40"
+                : "bg-brand-900 hover:bg-brand-800 focus-visible:ring-indigo-500/40"
             }`}
           >
             {isLoading && (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              <Loader2
+                className="h-3.5 w-3.5 animate-spin"
+                aria-hidden="true"
+              />
             )}
             {confirmLabel}
           </button>

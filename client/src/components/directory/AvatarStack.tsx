@@ -14,7 +14,7 @@ export const AvatarStack = ({
 }: AvatarStackProps) => {
   if (users.length === 0) {
     return (
-      <span className="border-brand-500 text-brand-700 inline-flex items-center rounded-full border border-dashed px-2 py-0.5 text-[10px] font-medium">
+      <span className="border-brand-500 text-brand-700 inline-flex items-center border border-dashed px-2 py-0.5 text-[10px] font-medium">
         No members
       </span>
     );
@@ -29,7 +29,7 @@ export const AvatarStack = ({
         {visible.map((user, index) => (
           <span
             key={user.id ?? `${user.username}-${index}`}
-            className="bg-brand-100 ring-brand-100 rounded-full ring-2"
+            className="bg-brand-100"
           >
             <UserAvatar user={user} size={size} title={user.username} />
           </span>

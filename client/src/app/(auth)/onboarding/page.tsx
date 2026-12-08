@@ -174,17 +174,17 @@ const OnboardingPage = () => {
           <Link
             href="/"
             aria-label="BluePrint home"
-            className="rounded-lg focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+            className="focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
           >
             <BrandMark />
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="border-brand-500/70 bg-brand-200 text-brand-700 hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold sm:flex">
+            <span className="border-brand-500 bg-brand-200 text-brand-700 hidden items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase sm:flex">
               <Clock3 className="h-3 w-3" aria-hidden="true" />
               About 30 seconds
             </span>
-            <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[10px] font-semibold text-indigo-700">
+            <span className="border border-indigo-600/50 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-indigo-700 uppercase">
               Final step
             </span>
           </div>
@@ -192,7 +192,7 @@ const OnboardingPage = () => {
       </header>
 
       <main className="relative mx-auto grid w-full max-w-5xl gap-5 px-4 py-8 sm:px-6 lg:grid-cols-[270px_1fr] lg:items-start">
-        <aside className="border-brand-500/80 bg-brand-100 order-2 rounded-2xl border p-5 lg:order-1">
+        <aside className="border-brand-500 bg-brand-100 order-2 border p-5 lg:order-1">
           <p className="text-brand-700 font-mono text-[9px] font-semibold tracking-[0.18em] uppercase">
             Your setup
           </p>
@@ -204,9 +204,9 @@ const OnboardingPage = () => {
             {STEPS.map((step, index) => (
               <li key={step.title} className="flex gap-3">
                 <span
-                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold ${
+                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center border font-mono text-[10px] font-semibold ${
                     index === 0
-                      ? "border-indigo-300 bg-indigo-50 text-indigo-700"
+                      ? "border-indigo-600/50 bg-indigo-600/[0.06] text-indigo-700"
                       : "border-brand-500 bg-brand-200 text-brand-700"
                   }`}
                 >
@@ -232,7 +232,7 @@ const OnboardingPage = () => {
             ))}
           </ol>
 
-          <div className="border-brand-500/70 bg-brand-200/60 mt-6 rounded-xl border p-3">
+          <div className="border-brand-500 bg-brand-200/60 mt-6 border p-3">
             <p className="text-brand-800 flex items-center gap-1.5 text-[10px] font-semibold">
               <BadgeCheck
                 className="h-3.5 w-3.5 text-indigo-500"
@@ -248,7 +248,7 @@ const OnboardingPage = () => {
                 >
                   <span
                     aria-hidden="true"
-                    className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-indigo-400"
+                    className="mt-1.5 h-1 w-1 shrink-0 bg-indigo-500"
                   />
                   {item}
                 </li>
@@ -257,8 +257,8 @@ const OnboardingPage = () => {
           </div>
         </aside>
 
-        <section className="border-brand-500/80 bg-brand-100 order-1 rounded-2xl border p-6 shadow-sm sm:p-7 lg:order-2">
-          <p className="text-brand-700 text-[10px] font-semibold tracking-[0.14em] uppercase">
+        <section className="border-brand-500 bg-brand-100 order-1 border p-6 shadow-[6px_6px_0_0_var(--bp-shadow-hard)] sm:p-7 lg:order-2">
+          <p className="text-brand-700 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
             One last step
           </p>
           <h1 className="text-brand-900 mt-1.5 text-2xl font-semibold tracking-tight">
@@ -269,10 +269,10 @@ const OnboardingPage = () => {
             workspace.
           </p>
 
-          <div className="border-brand-500/70 bg-brand-200/60 mt-5 flex items-center gap-4 rounded-2xl border p-4">
-            <span className="ring-brand-100 relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 via-indigo-500 to-cyan-400 text-lg font-bold text-white ring-4">
+          <div className="border-brand-500 bg-brand-200/60 mt-5 flex items-center gap-4 border p-4">
+            <span className="relative flex h-16 w-16 shrink-0 items-center justify-center bg-indigo-600 text-lg font-bold text-white">
               {initialsFor(previewName)}
-              <span className="border-brand-100 absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full border-2 bg-white text-indigo-600">
+              <span className="border-brand-100 bg-brand-100 absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center border-2 text-indigo-600">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
               </span>
             </span>
@@ -351,7 +351,7 @@ const OnboardingPage = () => {
             </div>
 
             {projects.length > 0 && (
-              <div className="border-brand-500/70 bg-brand-200/60 rounded-xl border p-3">
+              <div className="border-brand-500 bg-brand-200/60 border p-3">
                 <p className="text-brand-800 flex items-center gap-1.5 text-[11px] font-semibold">
                   <ListChecks
                     className="h-3.5 w-3.5 text-indigo-500"
@@ -367,7 +367,7 @@ const OnboardingPage = () => {
                     <li key={project.id}>
                       <Link
                         href={`/projects/${project.id}`}
-                        className="text-brand-800 hover:border-brand-500/70 hover:bg-brand-100 hover:text-brand-900 flex items-center justify-between gap-2 rounded-lg border border-transparent px-2 py-1.5 text-[11px] font-medium transition-colors"
+                        className="text-brand-800 hover:border-brand-500 hover:bg-brand-100 hover:text-brand-900 flex items-center justify-between gap-2 border border-transparent px-2 py-1.5 text-[11px] font-medium transition-colors"
                       >
                         <span className="truncate">{project.name}</span>
                         <ArrowRight
@@ -396,7 +396,7 @@ const OnboardingPage = () => {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition-all hover:bg-indigo-500 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                className="bp-btn bp-btn-primary h-11 flex-1"
               >
                 {isSaving ? (
                   <Loader2
@@ -412,7 +412,7 @@ const OnboardingPage = () => {
                 type="button"
                 onClick={() => void finish(null)}
                 disabled={isSaving}
-                className="border-brand-500 bg-brand-100 text-brand-700 hover:bg-brand-300 hover:text-brand-900 inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border px-4 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none disabled:opacity-60"
+                className="bp-btn bp-btn-secondary h-11 px-4 text-xs"
               >
                 Skip for now
               </button>

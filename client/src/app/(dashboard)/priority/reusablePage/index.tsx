@@ -33,8 +33,14 @@ const ReusablePage = ({ priority }: Props) => {
         (task: Task) => task.priority === priority,
     );
 
-    if (userId === null || isLoading) return <div>Loading tasks...</div>;
-    if (isTasksError) return <div>Error fetching tasks</div>;
+    if (userId === null || isLoading)
+        return <div className="text-brand-700 p-8 text-sm">Loading tasks…</div>;
+    if (isTasksError)
+        return (
+            <div className="text-brand-700 p-8 text-sm">
+                Could not load tasks. Try refreshing the page.
+            </div>
+        );
 
     return (
         <div className="m-5 p-4">
@@ -47,7 +53,7 @@ const ReusablePage = ({ priority }: Props) => {
                 name="Priority Page"
                 buttonComponent={
                     <button
-                        className="flex cursor-pointer items-center justify-center rounded-lg bg-brand-600 px-4 py-2 text-xs font-bold text-brand-900 shadow-sm transition-colors hover:bg-brand-800 hover:text-brand-200"
+                        className="bp-btn bp-btn-primary h-9 px-4 text-xs"
                         onClick={() => setIsModalNewTaskOpen(true)}
                     >
                         Add Task
@@ -60,7 +66,9 @@ const ReusablePage = ({ priority }: Props) => {
             ) : (
                 <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {filteredTasks?.length === 0 ? (
-                        <div className="text-gray-500">No tasks found for this priority.</div>
+                        <div className="text-brand-700 text-sm">
+                            No tasks found for this priority.
+                        </div>
                     ) : (
                         filteredTasks?.map((task: Task) => (
                             <TaskCard key={task.id} task={task} />

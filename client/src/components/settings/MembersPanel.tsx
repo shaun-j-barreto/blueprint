@@ -34,11 +34,15 @@ const initialsFor = (value: string): string =>
     .toUpperCase() || "?";
 
 const FILTER_CLASS =
-  "border-brand-500 bg-brand-100 text-brand-900 h-9 w-full rounded-lg border px-2.5 text-xs font-medium transition-colors focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
+  "border-brand-500 bg-brand-100 text-brand-900 h-9 w-full border px-2.5 text-xs font-medium transition-colors focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
 
 const MembersPanel = () => {
-  const { data: members = [], isLoading, isError, refetch } =
-    useGetMembersQuery();
+  const {
+    data: members = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useGetMembersQuery();
   const [updateRole, { isLoading: isUpdating }] = useUpdateMemberRoleMutation();
   const [deactivateMember, { isLoading: isDeactivating }] =
     useDeactivateMemberMutation();
@@ -46,8 +50,9 @@ const MembersPanel = () => {
   const { toast, show, dismiss } = useToast();
 
   const [busyUserId, setBusyUserId] = useState<number | null>(null);
-  const [pendingRemoval, setPendingRemoval] =
-    useState<WorkspaceMember | null>(null);
+  const [pendingRemoval, setPendingRemoval] = useState<WorkspaceMember | null>(
+    null,
+  );
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<WorkspaceRole | "ALL">("ALL");
 
@@ -124,7 +129,7 @@ const MembersPanel = () => {
 
   if (isLoading) {
     return (
-      <div className="border-brand-500/80 bg-brand-100 text-brand-700 flex items-center gap-2 rounded-2xl border p-6 text-xs">
+      <div className="border-brand-500/80 bg-brand-100 text-brand-700 flex items-center gap-2 border p-6 text-xs">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         Loading members…
       </div>
@@ -133,7 +138,7 @@ const MembersPanel = () => {
 
   if (isError) {
     return (
-      <div className="border-brand-500/80 bg-brand-100 rounded-2xl border p-6">
+      <div className="border-brand-500/80 bg-brand-100 border p-6">
         <p className="text-brand-800 text-sm font-semibold">
           Could not load the member list
         </p>
@@ -163,7 +168,7 @@ const MembersPanel = () => {
         </p>
       </div>
 
-      <div className="border-brand-500/80 bg-brand-100 rounded-2xl border p-2.5">
+      <div className="border-brand-500/80 bg-brand-100 border p-2.5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1">
             <label htmlFor="member-search" className="sr-only">
@@ -207,7 +212,7 @@ const MembersPanel = () => {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="border-brand-500 text-brand-800 hover:bg-brand-300 inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+                className="border-brand-500 text-brand-800 hover:bg-brand-300 inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 border px-2.5 text-[11px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 Clear
@@ -224,7 +229,7 @@ const MembersPanel = () => {
       </div>
 
       {visibleMembers.length === 0 ? (
-        <div className="border-brand-500/80 bg-brand-100 rounded-2xl border p-6 text-center">
+        <div className="border-brand-500/80 bg-brand-100 border p-6 text-center">
           <p className="text-brand-800 text-sm font-semibold">
             No members match those filters
           </p>
@@ -241,8 +246,8 @@ const MembersPanel = () => {
           </button>
         </div>
       ) : (
-        <div className="border-brand-500/80 bg-brand-100 overflow-hidden rounded-2xl border">
-          <div className="border-brand-500/60 text-brand-700 hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto] gap-3 border-b bg-brand-200/50 px-3 py-2 text-[9px] font-semibold tracking-[0.1em] uppercase sm:grid">
+        <div className="border-brand-500/80 bg-brand-100 overflow-hidden border">
+          <div className="border-brand-500/60 text-brand-700 bg-brand-200/50 hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto] gap-3 border-b px-3 py-2 text-[9px] font-semibold tracking-[0.1em] uppercase sm:grid">
             <span>Member</span>
             <span>Access</span>
             <span className="text-right">Role</span>
@@ -260,17 +265,17 @@ const MembersPanel = () => {
               return (
                 <li
                   key={member.id}
-                  className="grid gap-3 p-3 transition-colors hover:bg-brand-200/40 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto] sm:items-center"
+                  className="hover:bg-brand-200/40 grid gap-3 p-3 transition-colors sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto] sm:items-center"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-[11px] font-bold text-white">
+                    <span className="bg-brand-900 text-brand-100 flex h-9 w-9 shrink-0 items-center justify-center text-[11px] font-bold">
                       {initialsFor(member.username)}
                     </span>
                     <div className="min-w-0">
                       <p className="text-brand-900 flex flex-wrap items-center gap-1.5 text-sm font-semibold">
                         <span className="truncate">{member.username}</span>
                         {isSelf && (
-                          <span className="border-brand-500/70 bg-brand-200 text-brand-700 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide">
+                          <span className="border-brand-500/70 bg-brand-200 text-brand-700 border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase">
                             You
                           </span>
                         )}
@@ -286,11 +291,11 @@ const MembersPanel = () => {
                       {projectCount} project{projectCount === 1 ? "" : "s"}
                     </span>
                     {isSetupPending ? (
-                      <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-amber-700">
+                      <span className="border border-amber-600/40 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-amber-700 uppercase dark:border-amber-400/40 dark:text-amber-300">
                         Setup pending
                       </span>
                     ) : (
-                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-emerald-700">
+                      <span className="border border-emerald-600/40 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-emerald-700 uppercase dark:border-emerald-400/40 dark:text-emerald-300">
                         Active
                       </span>
                     )}
@@ -304,10 +309,7 @@ const MembersPanel = () => {
                       />
                     )}
 
-                    <label
-                      htmlFor={`role-${member.id}`}
-                      className="sr-only"
-                    >
+                    <label htmlFor={`role-${member.id}`} className="sr-only">
                       Workspace role for {member.username}
                     </label>
                     <select
@@ -333,7 +335,7 @@ const MembersPanel = () => {
                           event.target.value as WorkspaceRole,
                         )
                       }
-                      className="border-brand-500 bg-brand-100 text-brand-900 h-8 cursor-pointer rounded-lg border px-2 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-60"
+                      className="border-brand-500 bg-brand-100 text-brand-900 h-8 cursor-pointer border px-2 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {ROLE_ORDER.map((role) => (
                         <option
@@ -364,7 +366,7 @@ const MembersPanel = () => {
                             : `Deactivate ${member.username}`
                       }
                       aria-label={`Deactivate ${member.username}`}
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-600 transition-colors hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center border border-red-600/40 text-red-600 transition-colors hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-400/40 dark:text-red-400"
                     >
                       <UserMinus className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>

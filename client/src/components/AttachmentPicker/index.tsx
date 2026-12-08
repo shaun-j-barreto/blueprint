@@ -1,7 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileImage, FileSpreadsheet, FileText, Paperclip, X } from "lucide-react";
+import {
+  FileImage,
+  FileSpreadsheet,
+  FileText,
+  Paperclip,
+  X,
+} from "lucide-react";
 import {
   ATTACHMENT_ACCEPT,
   MAX_ATTACHMENT_BYTES,
@@ -108,7 +114,7 @@ const AttachmentPicker = ({
         type="button"
         onClick={() => fileInputRef.current?.click()}
         disabled={disabled || isFull}
-        className="border-brand-600/60 text-brand-900/70 hover:border-brand-700 hover:text-brand-900 flex items-center gap-2 rounded border border-dashed px-3 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+        className="border-brand-600/60 text-brand-700 hover:border-brand-900 hover:text-brand-900 flex items-center gap-2 border border-dashed px-3 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Paperclip className="h-4 w-4" />
         Attach files
@@ -136,7 +142,7 @@ const AttachmentPicker = ({
             {files.map((file, index) => (
               <li
                 key={`${file.name}-${file.size}-${file.lastModified}`}
-                className="border-brand-500 bg-brand-100 flex items-center gap-2 rounded border px-3 py-2"
+                className="border-brand-500 bg-brand-100 flex items-center gap-2 border px-3 py-2"
               >
                 {renderFileIcon(file.name)}
                 <span className="text-brand-900 min-w-0 flex-1 truncate text-sm">
@@ -150,7 +156,7 @@ const AttachmentPicker = ({
                   onClick={() => removeFile(index)}
                   aria-label={`Remove ${file.name}`}
                   disabled={disabled}
-                  className="text-brand-800 hover:bg-red-100 hover:text-red-600 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                  className="text-brand-800 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center transition-colors hover:bg-red-100 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>

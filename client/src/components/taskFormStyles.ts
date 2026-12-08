@@ -2,14 +2,15 @@ import { format, formatISO } from "date-fns";
 
 // Shared tokens for the create/edit task forms so both stay visually identical.
 export const inputStyles =
-    "w-full rounded border border-brand-600/40 p-2.5 text-sm text-brand-900 outline-none focus:border-brand-600 transition-colors placeholder:text-brand-900/40";
+    "w-full border border-brand-600/40 bg-brand-100 p-2.5 text-sm text-brand-900 outline-none transition-colors focus:border-brand-900 focus:ring-2 focus:ring-brand-900/15 placeholder:text-brand-700/50";
 
 export const selectStyles =
-    "block w-full rounded border border-gray-300 px-3 py-2 dark:border-dark-tertiary dark:bg-dark-tertiary dark:text-white dark:focus:outline-none";
+    "block w-full border border-brand-500 bg-brand-100 px-3 py-2 text-brand-900 focus:border-brand-900 focus:ring-2 focus:ring-brand-900/15 focus:outline-none";
 
 export const dateInputStyles = `${inputStyles} [color-scheme:light] dark:[color-scheme:dark]`;
 
-export const labelStyles = "mb-1 block text-xs font-medium text-brand-900/60";
+export const labelStyles =
+    "mb-1 block font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-brand-700";
 
 export const toIsoDate = (value: string) => {
     if (!value) return undefined;
