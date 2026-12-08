@@ -55,7 +55,7 @@ const CountBadge = ({
   muted?: boolean;
 }) => (
   <span
-    className={`inline-flex min-w-[20px] items-center justify-center px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
+    className={`inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
       muted
         ? "text-brand-700/60"
         : "border-brand-500 bg-brand-300 text-brand-700 border"
@@ -206,7 +206,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
           onClick={onMobileClose}
           className="flex items-center gap-2 px-1 py-1 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
         >
-          <span className="border-brand-900 bg-brand-900 text-brand-100 flex h-7 w-7 items-center justify-center border text-[11px] font-bold">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md border border-brand-900 bg-brand-900 text-brand-100 text-[11px] font-bold">
             B
           </span>
           <span className="text-brand-900 text-sm font-semibold tracking-tight">
@@ -323,7 +323,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
                       href={`/projects/${project.id}`}
                       icon={
                         <span
-                          className={`h-1.5 w-1.5 ${projectPhaseMeta[phase].dot}`}
+                          className={`h-1.5 w-1.5 rounded-full ${projectPhaseMeta[phase].dot}`}
                         />
                       }
                       label={project.name}
@@ -377,7 +377,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
                   <SidebarLink
                     key={priority}
                     href={href}
-                    icon={<span className={`h-1.5 w-1.5 ${meta.dot}`} />}
+                    icon={<span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />}
                     label={meta.label}
                     badge={<CountBadge muted={count === 0}>{count}</CountBadge>}
                     compact
@@ -397,7 +397,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
           onClick={onMobileClose}
           className="border-brand-500 bg-brand-100 hover:bg-brand-200 flex items-center gap-2.5 border px-2.5 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center bg-indigo-600 text-[10px] font-bold text-white">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
             {initialsFor(currentUser?.name ?? "")}
           </span>
           <span className="min-w-0 flex-1">

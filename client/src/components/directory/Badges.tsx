@@ -13,7 +13,7 @@ const ROLE_CLASSES: Record<DirectoryRole, string> = {
 
 export const RoleBadge = ({ role }: { role: DirectoryRole }) => (
   <span
-    className={`inline-flex items-center border px-2 py-0.5 text-[10px] font-semibold ${ROLE_CLASSES[role]}`}
+    className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold ${ROLE_CLASSES[role]}`}
   >
     {role}
   </span>
@@ -27,7 +27,7 @@ export const TeamBadge = ({
   muted?: boolean;
 }) => (
   <span
-    className={`inline-flex max-w-[160px] items-center gap-1 border px-2 py-0.5 text-[10px] font-semibold ${
+    className={`inline-flex max-w-[160px] items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold ${
       muted || !name
         ? "border-brand-500 text-brand-700 border-dashed bg-transparent"
         : "border-brand-500/70 bg-brand-200 text-brand-700"
@@ -44,7 +44,7 @@ type CountPillProps = {
 
 export const CountPill = ({ children, tone = "default" }: CountPillProps) => (
   <span
-    className={`inline-flex items-center gap-1 border px-2 py-0.5 text-[11px] font-semibold ${
+    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
       tone === "danger"
         ? "border-red-600/40 text-red-700 dark:border-red-400/40 dark:text-red-300"
         : "border-brand-500/70 bg-brand-200 text-brand-700"
@@ -66,7 +66,7 @@ export const ProjectChip = ({
   <Link
     href={`/projects/${id}`}
     title={name}
-    className={`border-brand-500/70 bg-brand-200 text-brand-800 hover:border-brand-600 hover:bg-brand-300 inline-flex max-w-full items-center gap-1 border px-2 py-0.5 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none ${className}`}
+    className={`border-brand-500/70 bg-brand-200 text-brand-800 hover:border-brand-600 hover:bg-brand-300 inline-flex max-w-full items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none ${className}`}
   >
     <FolderOpen className="h-3 w-3 shrink-0" aria-hidden="true" />
     <span className="truncate">{name}</span>

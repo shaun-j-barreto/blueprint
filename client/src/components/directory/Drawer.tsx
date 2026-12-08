@@ -226,7 +226,7 @@ export const Drawer = ({
             type="button"
             onClick={() => onCloseRef.current()}
             aria-label="Close details"
-            className="border-brand-500 text-brand-700 hover:bg-brand-300 hover:text-brand-900 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-brand-500 text-brand-700 hover:bg-brand-300 hover:text-brand-900 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import Reveal from "@/components/motion/Reveal";
+import { Button } from "@/components/ui/button";
 import { SectionHeading } from "./blueprint";
 
 const VIEWS = [
@@ -25,21 +26,6 @@ const VIEWS = [
 ] as const;
 
 type ViewId = (typeof VIEWS)[number]["id"];
-type Accent = "indigo" | "sky" | "emerald" | "amber";
-
-const ACCENT_BAR: Record<Accent, string> = {
-  indigo: "bg-indigo-600",
-  sky: "bg-sky-600",
-  emerald: "bg-emerald-600",
-  amber: "bg-amber-500",
-};
-
-const ACCENT_ICON: Record<Accent, string> = {
-  indigo: "border-indigo-600/25 bg-indigo-600/[0.06] text-indigo-700",
-  sky: "border-sky-600/25 bg-sky-600/[0.06] text-sky-700",
-  emerald: "border-emerald-600/25 bg-emerald-600/[0.06] text-emerald-700",
-  amber: "border-amber-600/25 bg-amber-600/[0.06] text-amber-700",
-};
 
 const ROLES = [
   {
@@ -78,37 +64,29 @@ const ACCESS_ROWS = [
 const BOARD_PREVIEW = [
   {
     title: "Backlog",
-    dot: "bg-brand-600",
     cards: ["Map onboarding", "Audit empty states", "Draft launch brief"],
   },
   {
     title: "In progress",
-    dot: "bg-amber-500",
     cards: ["Invite flow", "Board drag", "Polish timeline"],
   },
-  {
-    title: "Shipped",
-    dot: "bg-emerald-600",
-    cards: ["Role permissions", "Workspace settings"],
-  },
+  { title: "Shipped", cards: ["Role permissions", "Workspace settings"] },
 ];
 
 function BentoCard({
   children,
   className = "",
-  accent = "indigo",
 }: {
   children: ReactNode;
   className?: string;
-  accent?: Accent;
 }) {
   return (
     <article
-      className={`group relative flex h-full flex-col overflow-hidden border border-brand-500 bg-brand-100 transition-colors duration-200 hover:border-brand-900 ${className}`}
+      className={`group relative flex h-full flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#0e0e11] transition-colors duration-200 hover:border-indigo-400/30 ${className}`}
     >
       <span
         aria-hidden="true"
-        className={`absolute inset-x-0 top-0 h-0.5 ${ACCENT_BAR[accent]}`}
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
       />
       {children}
     </article>
@@ -119,25 +97,21 @@ function CardHeading({
   icon: Icon,
   title,
   description,
-  accent = "indigo",
 }: {
   icon: typeof ShieldCheck;
   title: string;
   description: string;
-  accent?: Accent;
 }) {
   return (
     <div className="flex items-start gap-4">
-      <span
-        className={`flex h-11 w-11 shrink-0 items-center justify-center border ${ACCENT_ICON[accent]}`}
-      >
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-indigo-400/20 bg-indigo-500/10 text-indigo-300">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <h3 className="text-lg font-semibold tracking-tight text-brand-900">
+        <h3 className="text-lg font-semibold tracking-tight text-white">
           {title}
         </h3>
-        <p className="mt-1.5 text-sm leading-relaxed text-brand-700">
+        <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
           {description}
         </p>
       </div>
@@ -151,25 +125,25 @@ function BoardPreview() {
       {BOARD_PREVIEW.map((column) => (
         <div
           key={column.title}
-          className="border border-brand-500 bg-brand-200/70 p-2"
+          className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-2"
         >
-          <p className="flex items-center gap-1.5 px-0.5 text-[10px] font-semibold text-brand-700">
-            <span className={`h-1.5 w-1.5 ${column.dot}`} />
+          <p className="flex items-center gap-1.5 px-0.5 text-[10px] font-semibold text-zinc-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-indigo-400/70" />
             {column.title}
           </p>
           <div className="mt-2 space-y-1.5">
             {column.cards.map((card) => (
               <div
                 key={card}
-                className="border border-brand-500 bg-brand-100 p-2"
+                className="rounded-md border border-white/[0.08] bg-[#121216] p-2"
               >
-                <span className="block h-1 w-9 bg-indigo-300" />
-                <p className="mt-1.5 text-[10px] leading-tight font-semibold text-brand-800">
+                <span className="block h-1 w-9 rounded-full bg-indigo-400/50" />
+                <p className="mt-1.5 text-[10px] leading-tight font-semibold text-zinc-200">
                   {card}
                 </p>
                 <div className="mt-1.5 flex items-center justify-between">
-                  <span className="h-1 w-6 bg-brand-500" />
-                  <span className="h-3 w-3 border border-brand-500 bg-indigo-600/20" />
+                  <span className="h-1 w-6 rounded-full bg-white/10" />
+                  <span className="h-3 w-3 rounded-full border border-white/10 bg-indigo-500/30" />
                 </div>
               </div>
             ))}
@@ -191,30 +165,27 @@ function ListPreview() {
       ].map((task, index) => (
         <div
           key={task}
-          className="flex items-center gap-2.5 border border-brand-500 bg-brand-100 px-3 py-2.5"
+          className="flex items-center gap-2.5 rounded-md border border-white/[0.08] bg-[#121216] px-3 py-2.5"
         >
           <span
-            className={`flex h-4 w-4 items-center justify-center border ${
+            className={`flex h-4 w-4 items-center justify-center rounded-full border ${
               index < 2
-                ? "border-emerald-600 bg-emerald-50"
-                : "border-brand-500 bg-brand-200"
+                ? "border-indigo-400/40 bg-indigo-500/15"
+                : "border-white/10 bg-white/[0.03]"
             }`}
           >
             {index < 2 && (
-              <Check
-                className="h-2.5 w-2.5 text-emerald-700"
-                aria-hidden="true"
-              />
+              <Check className="h-2.5 w-2.5 text-indigo-300" aria-hidden="true" />
             )}
           </span>
           <span
             className={`flex-1 text-[11px] font-medium ${
-              index < 2 ? "text-brand-700 line-through" : "text-brand-900"
+              index < 2 ? "text-zinc-500 line-through" : "text-zinc-200"
             }`}
           >
             {task}
           </span>
-          <span className="border border-indigo-600/30 px-2 py-0.5 font-mono text-[9px] font-semibold text-indigo-700 uppercase">
+          <span className="rounded border border-indigo-400/30 px-2 py-0.5 font-mono text-[9px] font-semibold text-indigo-300 uppercase">
             Sprint 1
           </span>
         </div>
@@ -225,8 +196,8 @@ function ListPreview() {
 
 function TablePreview() {
   return (
-    <div className="flex h-full flex-col overflow-hidden border border-brand-500 bg-brand-100">
-      <div className="grid grid-cols-[1.6fr_0.8fr_0.6fr] border-b border-brand-500 bg-brand-200 px-3 py-2 font-mono text-[9px] font-semibold tracking-[0.1em] text-brand-700 uppercase">
+    <div className="flex h-full flex-col overflow-hidden rounded-lg border border-white/[0.08]">
+      <div className="grid grid-cols-[1.6fr_0.8fr_0.6fr] border-b border-white/[0.08] bg-white/[0.03] px-3 py-2 font-mono text-[9px] font-semibold tracking-[0.1em] text-zinc-500 uppercase">
         <span>Task</span>
         <span>Status</span>
         <span>Owner</span>
@@ -239,19 +210,19 @@ function TablePreview() {
       ].map(([task, status, owner]) => (
         <div
           key={task}
-          className="grid flex-1 grid-cols-[1.6fr_0.8fr_0.6fr] items-center border-b border-brand-500/50 px-3 py-2 text-[10px] last:border-b-0"
+          className="grid flex-1 grid-cols-[1.6fr_0.8fr_0.6fr] items-center border-b border-white/[0.05] px-3 py-2 text-[10px] last:border-b-0"
         >
-          <span className="truncate font-medium text-brand-900">{task}</span>
+          <span className="truncate font-medium text-zinc-200">{task}</span>
           <span
             className={
               status === "Shipped"
-                ? "font-medium text-emerald-700"
-                : "font-medium text-amber-700"
+                ? "font-medium text-indigo-300"
+                : "font-medium text-zinc-400"
             }
           >
             {status}
           </span>
-          <span className="text-brand-700">{owner}</span>
+          <span className="text-zinc-500">{owner}</span>
         </div>
       ))}
     </div>
@@ -262,24 +233,24 @@ function TimelinePreview() {
   return (
     <div className="flex h-full flex-col justify-center gap-3">
       {[
-        { label: "Design", start: 4, width: 34, tone: "bg-indigo-600" },
-        { label: "Build", start: 26, width: 48, tone: "bg-sky-600" },
-        { label: "Review", start: 58, width: 30, tone: "bg-amber-500" },
-        { label: "Launch", start: 78, width: 18, tone: "bg-emerald-600" },
+        { label: "Design", start: 4, width: 34 },
+        { label: "Build", start: 26, width: 48 },
+        { label: "Review", start: 58, width: 30 },
+        { label: "Launch", start: 78, width: 18 },
       ].map((bar) => (
         <div key={bar.label} className="flex items-center gap-2.5">
-          <span className="w-12 text-right text-[10px] font-medium text-brand-700">
+          <span className="w-12 text-right text-[10px] font-medium text-zinc-500">
             {bar.label}
           </span>
-          <div className="relative h-3.5 flex-1 bg-brand-300">
+          <div className="relative h-3.5 flex-1 overflow-hidden rounded-full bg-white/[0.05]">
             <span
-              className={`absolute inset-y-0 ${bar.tone}`}
+              className="absolute inset-y-0 rounded-full bg-indigo-500/70"
               style={{ left: `${bar.start}%`, width: `${bar.width}%` }}
             />
           </div>
         </div>
       ))}
-      <div className="mt-0.5 flex items-center justify-between border-t border-brand-500 pt-2 font-mono text-[8px] font-semibold tracking-[0.14em] text-brand-700 uppercase">
+      <div className="mt-0.5 flex items-center justify-between border-t border-white/[0.07] pt-2 font-mono text-[8px] font-semibold tracking-[0.14em] text-zinc-600 uppercase">
         <span>Week 1</span>
         <span>Week 4</span>
         <span>Launch</span>
@@ -306,15 +277,11 @@ export default function FeatureBento() {
   return (
     <section
       id="features"
-      className="relative scroll-mt-24 overflow-hidden border-b border-brand-500 bg-brand-200/40"
+      className="relative scroll-mt-24 overflow-hidden"
     >
       <div
         aria-hidden="true"
-        className="blueprint-grid blueprint-fade absolute inset-0 opacity-60"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute top-0 right-0 hidden h-40 w-24 border-b border-l border-indigo-600/20 bg-indigo-600/[0.04] lg:block"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.06),transparent_60%)]"
       />
 
       <div className="relative mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 lg:py-32">
@@ -328,9 +295,9 @@ export default function FeatureBento() {
           </Reveal>
 
           <Reveal delay={0.08}>
-            <p className="flex items-center gap-2 font-mono text-[9px] font-semibold tracking-[0.18em] text-brand-700 uppercase lg:pb-2">
+            <p className="flex items-center gap-2 font-mono text-[9px] font-semibold tracking-[0.18em] text-zinc-500 uppercase lg:pb-2">
               <Sparkles
-                className="h-3.5 w-3.5 text-indigo-600"
+                className="h-3.5 w-3.5 text-indigo-400"
                 aria-hidden="true"
               />
               4 views / 4 roles / 1 source
@@ -351,7 +318,7 @@ export default function FeatureBento() {
                 <div
                   role="group"
                   aria-label="Project views"
-                  className="mt-5 inline-flex flex-wrap gap-1 border border-brand-500 bg-brand-200/70 p-1"
+                  className="mt-5 inline-flex flex-wrap gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] p-1"
                 >
                   {VIEWS.map(({ id, label, icon: Icon }) => {
                     const active = view === id;
@@ -361,10 +328,10 @@ export default function FeatureBento() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setView(id)}
-                        className={`inline-flex h-9 cursor-pointer items-center gap-1.5 px-3.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none ${
+                        className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md px-3.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:outline-none ${
                           active
-                            ? "bg-brand-900 text-brand-100"
-                            : "text-brand-700 hover:bg-brand-100 hover:text-brand-900"
+                            ? "bg-indigo-500 text-white"
+                            : "text-zinc-400 hover:bg-white/[0.05] hover:text-white"
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -374,23 +341,23 @@ export default function FeatureBento() {
                   })}
                 </div>
 
-                <div className="relative mt-5 flex flex-1 flex-col overflow-hidden border border-brand-900 bg-brand-900 p-2">
+                <div className="relative mt-5 flex flex-1 flex-col overflow-hidden rounded-lg border border-white/[0.08] bg-[#0b0b0e] p-2">
                   <div className="flex items-center gap-2 px-1.5 pb-2">
                     <span className="flex items-center gap-1" aria-hidden="true">
-                      <span className="h-1.5 w-1.5 bg-rose-400/80" />
-                      <span className="h-1.5 w-1.5 bg-amber-400/80" />
-                      <span className="h-1.5 w-1.5 bg-emerald-400/80" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
                     </span>
-                    <div className="mx-auto flex h-6 w-full max-w-[280px] items-center justify-center border border-white/10 bg-white/[0.06] font-mono text-[9px] text-brand-500">
+                    <div className="mx-auto flex h-6 w-full max-w-[280px] items-center justify-center rounded border border-white/10 bg-white/[0.04] font-mono text-[9px] text-zinc-500">
                       blueprint.app/projects/atlas
                     </div>
-                    <span className="hidden items-center gap-1 border border-emerald-400/30 px-2 py-0.5 font-mono text-[8px] font-semibold text-emerald-300 uppercase sm:flex">
-                      <span className="h-1 w-1 bg-emerald-400" />
+                    <span className="hidden items-center gap-1 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2 py-0.5 font-mono text-[8px] font-semibold text-indigo-300 uppercase sm:flex">
+                      <span className="h-1 w-1 rounded-full bg-indigo-400" />
                       Live
                     </span>
                   </div>
 
-                  <div className="min-h-[248px] flex-1 overflow-hidden bg-brand-100 p-3">
+                  <div className="min-h-[248px] flex-1 overflow-hidden rounded-md border border-white/[0.06] bg-[#0e0e11] p-3">
                     <AnimatePresence mode="wait" initial={false}>
                       <m.div
                         key={view}
@@ -413,10 +380,9 @@ export default function FeatureBento() {
           </Reveal>
 
           <Reveal className="lg:col-span-2" delay={0.06}>
-            <BentoCard accent="emerald">
+            <BentoCard>
               <div className="flex flex-1 flex-col p-6 sm:p-7">
                 <CardHeading
-                  accent="emerald"
                   icon={ShieldCheck}
                   title="Roles that fit real teams"
                   description="Owners, admins, members, and viewers each see the actions they should."
@@ -429,10 +395,10 @@ export default function FeatureBento() {
                       type="button"
                       onClick={() => setRole(item.id)}
                       aria-pressed={role === item.id}
-                      className={`h-8 cursor-pointer border px-3 text-[11px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none ${
+                      className={`h-8 cursor-pointer rounded-md border px-3 text-[11px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:outline-none ${
                         role === item.id
-                          ? "border-emerald-700 bg-emerald-700 text-white"
-                          : "border-brand-500 bg-brand-100 text-brand-700 hover:border-emerald-700 hover:text-brand-900"
+                          ? "border-indigo-400/40 bg-indigo-500/15 text-indigo-200"
+                          : "border-white/10 bg-white/[0.02] text-zinc-400 hover:border-white/20 hover:text-white"
                       }`}
                     >
                       {item.label}
@@ -440,26 +406,26 @@ export default function FeatureBento() {
                   ))}
                 </div>
 
-                <div className="mt-4 flex flex-1 flex-col border border-brand-500 bg-brand-200/60 p-4">
+                <div className="mt-4 flex flex-1 flex-col rounded-lg border border-white/[0.07] bg-white/[0.02] p-4">
                   <div className="flex flex-1 flex-col justify-center">
-                    <p className="text-sm font-semibold text-brand-900">
+                    <p className="text-sm font-semibold text-white">
                       {activeRole.label}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-brand-700">
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-400">
                       {activeRole.detail}
                     </p>
 
-                    <div className="mt-3 flex items-center gap-2 border border-brand-500 bg-brand-100 px-2.5 py-2">
+                    <div className="mt-3 flex items-center gap-2 rounded-md border border-white/[0.08] bg-[#121216] px-2.5 py-2">
                       <ShieldCheck
-                        className="h-3.5 w-3.5 shrink-0 text-emerald-700"
+                        className="h-3.5 w-3.5 shrink-0 text-indigo-300"
                         aria-hidden="true"
                       />
-                      <p className="text-[10px] font-medium text-brand-700">
+                      <p className="text-[10px] font-medium text-zinc-400">
                         {activeRole.scope}
                       </p>
                     </div>
 
-                    <div className="mt-3 space-y-2 border-t border-brand-500 pt-3">
+                    <div className="mt-3 space-y-2 border-t border-white/[0.07] pt-3">
                       {[
                         "Scoped project access",
                         "Role-aware controls",
@@ -467,10 +433,10 @@ export default function FeatureBento() {
                       ].map((item) => (
                         <p
                           key={item}
-                          className="flex items-center gap-2 text-[11px] font-medium text-brand-700"
+                          className="flex items-center gap-2 text-[11px] font-medium text-zinc-400"
                         >
                           <Check
-                            className="h-3.5 w-3.5 text-emerald-700"
+                            className="h-3.5 w-3.5 text-indigo-400"
                             aria-hidden="true"
                           />
                           {item}
@@ -479,7 +445,7 @@ export default function FeatureBento() {
                     </div>
                   </div>
 
-                  <p className="pt-4 font-mono text-[8px] font-semibold tracking-[0.16em] text-brand-700/80 uppercase">
+                  <p className="pt-4 font-mono text-[8px] font-semibold tracking-[0.16em] text-zinc-600 uppercase">
                     Checked on every route
                   </p>
                 </div>
@@ -488,25 +454,24 @@ export default function FeatureBento() {
           </Reveal>
 
           <Reveal className="lg:col-span-2" delay={0.1}>
-            <BentoCard accent="amber">
+            <BentoCard>
               <div className="flex flex-1 flex-col p-6 sm:p-7">
                 <CardHeading
-                  accent="amber"
                   icon={Mail}
                   title="Invite in seconds"
                   description="Pick a role, add project access, and send one link. SMTP is optional."
                 />
 
-                <div className="mt-5 flex flex-1 flex-col justify-center border border-brand-500 bg-brand-200/60 p-4">
-                  <div className="flex items-center gap-3 border border-brand-500 bg-brand-100 p-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-amber-600 bg-amber-500/10 text-[10px] font-bold text-amber-700">
+                <div className="mt-5 flex flex-1 flex-col justify-center rounded-lg border border-white/[0.07] bg-white/[0.02] p-4">
+                  <div className="flex items-center gap-3 rounded-md border border-white/[0.08] bg-[#121216] p-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-indigo-400/30 bg-indigo-500/15 text-[10px] font-bold text-indigo-200">
                       JD
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-brand-900">
+                      <p className="truncate text-xs font-semibold text-zinc-200">
                         jamie@studio.co
                       </p>
-                      <p className="text-[10px] text-brand-700">
+                      <p className="text-[10px] text-zinc-500">
                         Member · 2 projects
                       </p>
                     </div>
@@ -516,21 +481,20 @@ export default function FeatureBento() {
                     {["Apollo", "Beacon"].map((project) => (
                       <span
                         key={project}
-                        className="border border-indigo-600/30 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-indigo-700 uppercase"
+                        className="rounded border border-indigo-400/30 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-indigo-300 uppercase"
                       >
                         {project}
                       </span>
                     ))}
                   </div>
 
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setSent(true)}
-                    className={`mt-3 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 text-[11px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none ${
-                      sent
-                        ? "border border-emerald-700 bg-emerald-700 text-white"
-                        : "bg-brand-900 text-brand-100 hover:bg-indigo-600"
+                    className={`mt-3 h-9 w-full text-[11px] ${
+                      sent ? "bg-indigo-500/20 text-indigo-200" : ""
                     }`}
+                    variant={sent ? "outline" : "default"}
                   >
                     {sent ? (
                       <>
@@ -543,9 +507,9 @@ export default function FeatureBento() {
                         Send invitation
                       </>
                     )}
-                  </button>
+                  </Button>
 
-                  <p className="mt-2.5 text-[10px] leading-relaxed text-brand-700">
+                  <p className="mt-2.5 text-[10px] leading-relaxed text-zinc-500">
                     {sent
                       ? "Email delivery is optional — the link is always ready to copy."
                       : "No SMTP? The invitation link is generated either way."}
@@ -556,11 +520,10 @@ export default function FeatureBento() {
           </Reveal>
 
           <Reveal className="lg:col-span-4" delay={0.14}>
-            <BentoCard accent="sky">
+            <BentoCard>
               <div className="p-6 sm:p-7">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <CardHeading
-                    accent="sky"
                     icon={ShieldCheck}
                     title="Access that follows the work"
                     description="Project roles are checked on every route. Viewers read; managers change. Owners and admins can step in anywhere."
@@ -569,7 +532,7 @@ export default function FeatureBento() {
                   <div
                     role="group"
                     aria-label="Preview access level"
-                    className="inline-flex border border-brand-500 bg-brand-200/70 p-1"
+                    className="inline-flex rounded-lg border border-white/[0.08] bg-white/[0.03] p-1"
                   >
                     {(["viewer", "manager"] as const).map((option) => (
                       <button
@@ -577,10 +540,10 @@ export default function FeatureBento() {
                         type="button"
                         onClick={() => setMode(option)}
                         aria-pressed={mode === option}
-                        className={`h-8 cursor-pointer px-3 text-[11px] font-semibold capitalize transition-colors focus-visible:ring-2 focus-visible:ring-sky-500/40 focus-visible:outline-none ${
+                        className={`h-8 cursor-pointer rounded-md px-3 text-[11px] font-semibold capitalize transition-colors focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:outline-none ${
                           mode === option
-                            ? "bg-brand-900 text-brand-100"
-                            : "text-brand-700 hover:text-brand-900"
+                            ? "bg-indigo-500 text-white"
+                            : "text-zinc-400 hover:text-white"
                         }`}
                       >
                         {option}
@@ -597,17 +560,17 @@ export default function FeatureBento() {
                     return (
                       <div
                         key={row.label}
-                        className={`flex items-center gap-2.5 border px-3.5 py-3 text-[11px] font-medium transition-colors ${
+                        className={`flex items-center gap-2.5 rounded-md border px-3.5 py-3 text-[11px] font-medium transition-colors ${
                           allowed
-                            ? "border-emerald-700/40 bg-emerald-600/[0.06] text-emerald-800"
-                            : "border-brand-500 bg-brand-200/50 text-brand-700"
+                            ? "border-indigo-400/25 bg-indigo-500/[0.08] text-indigo-200"
+                            : "border-white/[0.07] bg-white/[0.02] text-zinc-500"
                         }`}
                       >
                         <span
-                          className={`flex h-5 w-5 items-center justify-center border ${
+                          className={`flex h-5 w-5 items-center justify-center rounded-full border ${
                             allowed
-                              ? "border-emerald-700 bg-emerald-700 text-white"
-                              : "border-brand-500 bg-brand-300 text-brand-700"
+                              ? "border-indigo-400/40 bg-indigo-500/20 text-indigo-200"
+                              : "border-white/10 bg-white/[0.03] text-zinc-600"
                           }`}
                         >
                           {allowed ? (
@@ -622,8 +585,8 @@ export default function FeatureBento() {
                   })}
                 </div>
 
-                <p className="mt-4 flex items-center gap-2 text-[11px] font-medium text-brand-700">
-                  <X className="h-3.5 w-3.5 text-rose-500" aria-hidden="true" />
+                <p className="mt-4 flex items-center gap-2 text-[11px] font-medium text-zinc-500">
+                  <X className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
                   Non-members receive a 404, not a permission hint.
                 </p>
               </div>

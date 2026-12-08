@@ -100,17 +100,17 @@ const LoginForm = () => {
     <div className={authCardStyles}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-brand-700 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">
+          <p className="text-zinc-400 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">
             Welcome back
           </p>
-          <h1 className="text-brand-900 mt-1.5 text-2xl font-semibold tracking-tight">
+          <h1 className="text-white mt-1.5 text-2xl font-semibold tracking-tight">
             Sign in to BluePrint
           </h1>
-          <p className="text-brand-700 mt-1.5 text-xs leading-relaxed">
+          <p className="text-zinc-400 mt-1.5 text-xs leading-relaxed">
             Pick up where you left off and keep your projects moving.
           </p>
         </div>
-        <span className="border-brand-500 bg-brand-200 hidden h-10 w-10 shrink-0 items-center justify-center border text-indigo-600 sm:flex">
+        <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-indigo-400 sm:flex">
           <Lock className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
@@ -122,7 +122,7 @@ const LoginForm = () => {
           </label>
           <div className="relative">
             <Mail
-              className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+              className="text-zinc-600 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -146,7 +146,7 @@ const LoginForm = () => {
           </label>
           <div className="relative">
             <Lock
-              className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+              className="text-zinc-600 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -166,7 +166,7 @@ const LoginForm = () => {
               onClick={() => setShowPassword((visible) => !visible)}
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
-              className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+              className="text-zinc-400 hover:bg-white/10 hover:text-white absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -186,7 +186,7 @@ const LoginForm = () => {
         {unverifiedEmail && (
           <Link
             href={`/verify-email?email=${encodeURIComponent(unverifiedEmail)}`}
-            className="text-brand-900 inline-flex items-center gap-1.5 text-xs font-semibold underline-offset-2 hover:underline"
+            className="text-white inline-flex items-center gap-1.5 text-xs font-semibold underline-offset-2 hover:underline"
           >
             Resend the confirmation email
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -208,17 +208,17 @@ const LoginForm = () => {
       </form>
 
       <div className="mt-6 flex items-center gap-3">
-        <span className="bg-brand-500/80 h-px flex-1" />
-        <span className="text-brand-700 font-mono text-[9px] font-semibold tracking-[0.14em] uppercase">
+        <span className="bg-white/10 h-px flex-1" />
+        <span className="text-zinc-400 font-mono text-[9px] font-semibold tracking-[0.14em] uppercase">
           New here?
         </span>
-        <span className="bg-brand-500/80 h-px flex-1" />
+        <span className="bg-white/10 h-px flex-1" />
       </div>
 
-      <p className="text-brand-700 mt-4 text-center text-xs">
+      <p className="text-zinc-400 mt-4 text-center text-xs">
         <Link
           href={signupHref(nextPath)}
-          className="text-brand-900 font-semibold underline-offset-2 hover:underline"
+          className="text-white font-semibold underline-offset-2 hover:underline"
         >
           Create an account
         </Link>{" "}

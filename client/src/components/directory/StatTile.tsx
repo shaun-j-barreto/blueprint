@@ -55,7 +55,7 @@ export const StatTile = ({
         </div>
 
         <span
-          className={`flex h-9 w-9 shrink-0 items-center justify-center border ${toneClasses.icon}`}
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${toneClasses.icon}`}
           aria-hidden="true"
         >
           {icon}

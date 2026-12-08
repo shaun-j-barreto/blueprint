@@ -1,9 +1,15 @@
 "use client";
 
-import { AnimatePresence, m, type PanInfo } from "motion/react";
+import {
+  AnimatePresence,
+  m,
+  useReducedMotion,
+  type PanInfo,
+} from "motion/react";
 import { Lock, Plus, RotateCcw } from "lucide-react";
 import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -12,9 +18,9 @@ import {
 } from "react";
 
 const COLUMNS = [
-  { id: "backlog", label: "Backlog", dot: "bg-brand-600" },
-  { id: "progress", label: "In progress", dot: "bg-amber-500" },
-  { id: "shipped", label: "Shipped", dot: "bg-emerald-600" },
+  { id: "backlog", label: "Backlog", dot: "bg-zinc-500" },
+  { id: "progress", label: "In progress", dot: "bg-indigo-400" },
+  { id: "shipped", label: "Shipped", dot: "bg-indigo-300" },
 ] as const;
 
 type ColumnId = (typeof COLUMNS)[number]["id"];
@@ -101,28 +107,28 @@ const INITIAL_CARDS: DemoCard[] = [
 ];
 
 const TAG_STYLES: Record<Tag, string> = {
-  Design: "border-indigo-600/40 text-indigo-700",
-  Engineering: "border-sky-600/40 text-sky-700",
-  Marketing: "border-amber-600/40 text-amber-700",
+  Design: "border-indigo-400/30 text-indigo-300",
+  Engineering: "border-white/10 text-zinc-400",
+  Marketing: "border-white/10 text-zinc-400",
 };
 
 const TAG_DOTS: Record<Tag, string> = {
-  Design: "bg-indigo-600",
-  Engineering: "bg-sky-600",
-  Marketing: "bg-amber-500",
+  Design: "bg-indigo-400",
+  Engineering: "bg-zinc-400",
+  Marketing: "bg-zinc-500",
 };
 
 const PRIORITY_DOTS: Record<Priority, string> = {
-  High: "bg-rose-500",
-  Medium: "bg-amber-500",
-  Low: "bg-brand-600",
+  High: "bg-indigo-400",
+  Medium: "bg-zinc-400",
+  Low: "bg-zinc-600",
 };
 
 const AVATAR_TONES = [
+  "bg-indigo-500",
   "bg-indigo-600",
-  "bg-amber-600",
-  "bg-emerald-600",
-  "bg-fuchsia-600",
+  "bg-zinc-600",
+  "bg-indigo-400",
 ];
 
 const initialsFor = (name: string): string =>
@@ -184,6 +190,7 @@ const pointFromEvent = (
 };
 
 const BOARD_AVATARS = ["Maya", "Noah", "Iris"];
+const MAX_PER_COLUMN = 3;
 
 export default function KanbanDemo() {
   const [cards, setCards] = useState<DemoCard[]>(() =>
@@ -198,6 +205,82 @@ export default function KanbanDemo() {
   const [addingTo, setAddingTo] = useState<ColumnId | null>(null);
   const [draft, setDraft] = useState("");
   const nextCode = useRef(0);
+  const reduceMotion = useReducedMotion();
+
+  // When nobody is interacting, nudge a card forward every few seconds so the
+  // hero feels alive without stealing control from the visitor. No column is
+  // allowed past MAX_PER_COLUMN, so the demo board keeps a stable height.
+  useEffect(() => {
+    if (reduceMotion || draggingId || pickedId) return;
+
+    const timer = window.setInterval(() => {
+      setCards((current) => {
+        const order: ColumnId[] = ["backlog", "progress", "shipped"];
+        const counts: Record<ColumnId, number> = {
+          backlog: 0,
+          progress: 0,
+          shipped: 0,
+        };
+        for (const card of current) counts[card.column] += 1;
+
+        // If a manual drag pushed a column over capacity, spill the first card
+        // into any column that still has room.
+        const over = order.find((column) => counts[column] > MAX_PER_COLUMN);
+        if (over) {
+          const target = order.find(
+            (column) => counts[column] < MAX_PER_COLUMN,
+          );
+          const card = current.find((item) => item.column === over);
+          if (target && card) {
+            return current.map((item) =>
+              item.id === card.id ? { ...item, column: target } : item,
+            );
+          }
+          return current;
+        }
+
+        // Prefer a forward move, but only into a column with room.
+        const forward: Array<{ id: string; column: ColumnId }> = [];
+        for (const card of current) {
+          const nextIndex = Math.min(
+            order.length - 1,
+            order.indexOf(card.column) + 1,
+          );
+          const next = order[nextIndex];
+          if (next !== card.column && counts[next] < MAX_PER_COLUMN) {
+            forward.push({ id: card.id, column: next });
+          }
+        }
+        if (forward.length > 0) {
+          const move = forward[Math.floor(Math.random() * forward.length)];
+          return current.map((item) =>
+            item.id === move.id ? { ...item, column: move.column } : item,
+          );
+        }
+
+        // Every forward target is full; move one card back so the loop keeps
+        // breathing instead of parking every task in "Shipped".
+        const backward: Array<{ id: string; column: ColumnId }> = [];
+        for (const card of current) {
+          const previousIndex = Math.max(0, order.indexOf(card.column) - 1);
+          const previous = order[previousIndex];
+          if (previous !== card.column && counts[previous] < MAX_PER_COLUMN) {
+            backward.push({ id: card.id, column: previous });
+          }
+        }
+        if (backward.length > 0) {
+          const move = backward[Math.floor(Math.random() * backward.length)];
+          return current.map((item) =>
+            item.id === move.id ? { ...item, column: move.column } : item,
+          );
+        }
+
+        return current;
+      });
+    }, 4200);
+
+    return () => window.clearInterval(timer);
+  }, [draggingId, pickedId, reduceMotion]);
 
   const visibleCards = useMemo(
     () => cards.filter((card) => filter === "All" || card.tag === filter),
@@ -353,51 +436,56 @@ export default function KanbanDemo() {
         {announcement}
       </p>
 
-      <div className="border border-brand-900 bg-brand-900 p-2 shadow-[6px_6px_0_0_#0f0e0b]">
+      <div className="relative rounded-2xl border border-white/10 bg-[#0b0b0e] p-2 shadow-[0_50px_140px_-60px_rgba(99,102,241,0.7)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
+        />
+
         <div className="flex items-center gap-2 px-1.5 pt-0.5 pb-2">
           <span className="flex items-center gap-1" aria-hidden="true">
-            <span className="h-2 w-2 bg-rose-400/80" />
-            <span className="h-2 w-2 bg-amber-400/80" />
-            <span className="h-2 w-2 bg-emerald-400/80" />
+            <span className="h-2 w-2 rounded-full bg-white/15" />
+            <span className="h-2 w-2 rounded-full bg-white/15" />
+            <span className="h-2 w-2 rounded-full bg-white/15" />
           </span>
-          <div className="mx-auto flex h-5 w-full max-w-[240px] items-center justify-center gap-1.5 border border-brand-600/60 bg-white/[0.06] font-mono text-[9px] text-brand-500">
+          <div className="mx-auto flex h-5 w-full max-w-[240px] items-center justify-center gap-1.5 rounded border border-white/10 bg-white/[0.04] font-mono text-[9px] text-zinc-500">
             <Lock className="h-2.5 w-2.5" aria-hidden="true" />
             blueprint.app/projects/atlas
           </div>
+          <span className="flex items-center gap-1 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-1.5 py-0.5 text-[8px] font-semibold text-indigo-300">
+            <span className="h-1 w-1 animate-pulse rounded-full bg-indigo-400" />
+            Synced
+          </span>
         </div>
 
-        <div className="bg-brand-200 p-2.5">
+        <div className="rounded-xl border border-white/[0.06] bg-[#0e0e11] p-2.5">
           <div className="flex items-center justify-between gap-2 pb-2">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center bg-brand-900 text-[10px] font-bold text-brand-100">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white text-[10px] font-bold text-[#08080a]">
                 A
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[11px] leading-tight font-semibold text-brand-900">
+                <p className="truncate text-[11px] leading-tight font-semibold text-zinc-100">
                   Atlas launch
                 </p>
-                <p className="font-mono text-[8px] tracking-[0.14em] text-brand-700 uppercase">
+                <p className="font-mono text-[8px] tracking-[0.14em] text-zinc-500 uppercase">
                   Live demo · drag a card
                 </p>
               </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
-              <div className="flex gap-1" aria-hidden="true">
+              <div className="flex -space-x-1" aria-hidden="true">
                 {BOARD_AVATARS.map((name) => (
                   <span
                     key={name}
                     title={name}
-                    className={`flex h-5 w-5 items-center justify-center text-[8px] font-bold text-white ${avatarTone(name)}`}
+                    className={`flex h-5 w-5 items-center justify-center rounded-full border border-[#0e0e11] text-[8px] font-bold text-white ${avatarTone(name)}`}
                   >
                     {initialsFor(name)}
                   </span>
                 ))}
               </div>
-              <span className="flex items-center gap-1 border border-emerald-600/50 px-1.5 py-0.5 text-[8px] font-semibold text-emerald-700">
-                <span className="h-1 w-1 bg-emerald-600" />
-                Synced
-              </span>
             </div>
           </div>
 
@@ -411,11 +499,10 @@ export default function KanbanDemo() {
                     type="button"
                     onClick={() => changeFilter(tag)}
                     aria-pressed={active}
-                    className={`h-5 cursor-pointer px-2 text-[8px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none ${
-                      active
-                        ? "bg-brand-900 text-brand-100"
-                        : "border border-brand-500 bg-brand-100 text-brand-700 hover:bg-brand-300 hover:text-brand-900"
-                    }`}
+                    className={`h-6 cursor-pointer rounded-md px-2 text-[8px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:outline-none ${active
+                        ? "bg-indigo-500 text-white"
+                        : "border border-white/10 bg-white/[0.02] text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+                      }`}
                   >
                     {tag}
                   </button>
@@ -426,7 +513,7 @@ export default function KanbanDemo() {
             <button
               type="button"
               onClick={resetBoard}
-              className="flex h-5 shrink-0 cursor-pointer items-center gap-1 border border-brand-500 bg-brand-100 px-1.5 text-[8px] font-semibold text-brand-700 transition-colors hover:bg-brand-300 hover:text-brand-900 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+              className="flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-white/10 bg-white/[0.02] px-1.5 text-[8px] font-semibold text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:outline-none"
             >
               <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
               Reset
@@ -434,7 +521,7 @@ export default function KanbanDemo() {
           </div>
 
           <div className="-mx-1 overflow-x-auto px-1 pb-1">
-            <div className="grid min-w-[520px] grid-cols-3 gap-1.5">
+            <div className="grid min-w-[520px] grid-cols-3 gap-1.5 sm:min-w-0">
               {COLUMNS.map((column) => {
                 const columnCards = visibleCards.filter(
                   (card) => card.column === column.id,
@@ -445,20 +532,19 @@ export default function KanbanDemo() {
                   <div
                     key={column.id}
                     data-column={column.id}
-                    className={`flex min-h-[286px] flex-col border p-1.5 transition-colors duration-200 ${
-                      isHovered
-                        ? "border-indigo-500 bg-indigo-600/[0.06]"
-                        : "border-brand-500 bg-brand-300/50"
-                    }`}
+                    className={`flex h-[330px] flex-col rounded-lg border p-1.5 transition-colors duration-200 ${isHovered
+                        ? "border-indigo-400/50 bg-indigo-500/[0.06]"
+                        : "border-white/[0.07] bg-white/[0.02]"
+                      }`}
                   >
                     <div className="flex items-center justify-between px-0.5 py-1">
-                      <span className="flex items-center gap-1.5 text-[10px] font-semibold text-brand-800">
+                      <span className="flex items-center gap-1.5 text-[10px] font-semibold text-zinc-300">
                         <span
-                          className={`h-1.5 w-1.5 ${column.dot}`}
+                          className={`h-1.5 w-1.5 rounded-full ${column.dot}`}
                           aria-hidden="true"
                         />
                         {column.label}
-                        <span className="bg-brand-100 px-1 text-[9px] text-brand-700 tabular-nums">
+                        <span className="rounded-full border border-white/10 bg-white/[0.04] px-1 text-[9px] text-zinc-500 tabular-nums">
                           {
                             cards.filter((card) => card.column === column.id)
                               .length
@@ -472,7 +558,7 @@ export default function KanbanDemo() {
                           setDraft("");
                         }}
                         aria-label={`Add a task to ${column.label}`}
-                        className="flex h-4 w-4 cursor-pointer items-center justify-center text-brand-700 transition-colors hover:bg-brand-100 hover:text-brand-900 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+                        className="flex h-4 w-4 cursor-pointer items-center justify-center rounded text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:outline-none"
                       >
                         <Plus className="h-3 w-3" aria-hidden="true" />
                       </button>
@@ -504,7 +590,8 @@ export default function KanbanDemo() {
                               whileDrag={{
                                 scale: 1.04,
                                 zIndex: 40,
-                                boxShadow: "5px 5px 0 0 #0f0e0b",
+                                boxShadow:
+                                  "0 24px 60px -20px rgba(0, 0, 0, 1)",
                               }}
                               onDragStart={() => {
                                 setDraggingId(card.id);
@@ -523,42 +610,41 @@ export default function KanbanDemo() {
                               aria-pressed={isPicked}
                               aria-describedby="kanban-instructions"
                               aria-label={`${card.title}. ${card.tag}. ${card.priority} priority. In ${columnLabel(card.column)}.`}
-                              className={`group cursor-grab touch-none border bg-brand-100 p-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 ${
-                                isPicked
-                                  ? "border-indigo-500 ring-2 ring-indigo-500/30"
-                                  : "border-brand-500 hover:border-indigo-500"
-                              } ${draggingId === card.id ? "cursor-grabbing" : ""}`}
+                              className={`group cursor-grab touch-none rounded-lg border bg-[#121216] p-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 ${isPicked
+                                  ? "border-indigo-400/60 ring-2 ring-indigo-400/30"
+                                  : "border-white/[0.08] hover:border-indigo-400/40"
+                                } ${draggingId === card.id ? "cursor-grabbing" : ""}`}
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono text-[9px] font-semibold tracking-[0.1em] text-brand-700/80">
+                                <span className="font-mono text-[9px] font-semibold tracking-[0.1em] text-zinc-500">
                                   {card.code}
                                 </span>
-                                <span className="flex items-center gap-1 text-[9px] font-medium text-brand-700">
+                                <span className="flex items-center gap-1 text-[9px] font-medium text-zinc-500">
                                   <span
-                                    className={`h-1.5 w-1.5 ${PRIORITY_DOTS[card.priority]}`}
+                                    className={`h-1.5 w-1.5 rounded-full ${PRIORITY_DOTS[card.priority]}`}
                                     aria-hidden="true"
                                   />
                                   {card.priority}
                                 </span>
                               </div>
 
-                              <p className="mt-1.5 text-[11px] leading-snug font-semibold text-brand-900">
+                              <p className="mt-1.5 text-[11px] leading-snug font-semibold text-zinc-200">
                                 {card.title}
                               </p>
 
                               <div className="mt-2 flex items-center justify-between gap-2">
                                 <span
-                                  className={`inline-flex items-center gap-1 border px-1.5 py-0.5 text-[9px] font-semibold ${TAG_STYLES[card.tag]}`}
+                                  className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[9px] font-semibold ${TAG_STYLES[card.tag]}`}
                                 >
                                   <span
-                                    className={`h-1 w-1 ${TAG_DOTS[card.tag]}`}
+                                    className={`h-1 w-1 rounded-full ${TAG_DOTS[card.tag]}`}
                                     aria-hidden="true"
                                   />
                                   {card.tag}
                                 </span>
                                 <span
                                   title={card.assignee}
-                                  className={`flex h-5 w-5 items-center justify-center text-[8px] font-bold text-white ${avatarTone(card.assignee)}`}
+                                  className={`flex h-5 w-5 items-center justify-center rounded-full border border-[#121216] text-[8px] font-bold text-white ${avatarTone(card.assignee)}`}
                                 >
                                   {initialsFor(card.assignee)}
                                 </span>
@@ -571,7 +657,7 @@ export default function KanbanDemo() {
                       {addingTo === column.id && (
                         <form
                           onSubmit={(event) => addCard(event, column.id)}
-                          className="border border-indigo-500 bg-brand-100 p-1.5"
+                          className="rounded-lg border border-indigo-400/40 bg-[#121216] p-1.5"
                         >
                           <label
                             htmlFor={`new-task-${column.id}`}
@@ -592,16 +678,16 @@ export default function KanbanDemo() {
                             }}
                             maxLength={64}
                             placeholder="Task title…"
-                            className="h-6 w-full border-0 bg-transparent px-0.5 text-[10px] text-brand-900 placeholder:text-brand-700/70 focus:outline-none"
+                            className="h-6 w-full rounded border-0 bg-transparent px-0.5 text-[10px] text-zinc-200 placeholder:text-zinc-600 focus:outline-none"
                           />
                           <div className="mt-1 flex items-center justify-between">
-                            <span className="text-[8px] text-brand-700">
+                            <span className="text-[8px] text-zinc-600">
                               Enter to add
                             </span>
                             <button
                               type="submit"
                               disabled={draft.trim().length === 0}
-                              className="h-5 cursor-pointer bg-brand-900 px-1.5 text-[8px] font-semibold text-brand-100 disabled:cursor-not-allowed disabled:opacity-50"
+                              className="h-5 cursor-pointer rounded bg-indigo-500 px-1.5 text-[8px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               Add
                             </button>
@@ -610,7 +696,7 @@ export default function KanbanDemo() {
                       )}
 
                       {columnCards.length === 0 && addingTo !== column.id && (
-                        <div className="flex flex-1 items-center justify-center border border-dashed border-brand-500 py-6 text-[9px] font-medium text-brand-700/70">
+                        <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-white/[0.08] py-6 text-[9px] font-medium text-zinc-600">
                           Drop a card here
                         </div>
                       )}
@@ -621,7 +707,7 @@ export default function KanbanDemo() {
             </div>
           </div>
 
-          <p className="mt-1 text-center text-[8px] text-brand-700 sm:hidden">
+          <p className="mt-1 text-center text-[8px] text-zinc-600 sm:hidden">
             Swipe to see every column
           </p>
         </div>

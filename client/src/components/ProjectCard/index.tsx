@@ -19,7 +19,7 @@ const ProjectCard = ({ project }: Props) => {
             <div>
                 {/* Header: Icon & Title */}
                 <div className="mb-4 flex items-center gap-3">
-                    <div className="border-brand-600 bg-brand-400 flex h-10 w-10 flex-shrink-0 items-center justify-center border text-indigo-600 dark:text-indigo-400">
+                    <div className="border-brand-600 bg-brand-400 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border text-indigo-600 dark:text-indigo-400">
                         <Briefcase className="h-5 w-5" />
                     </div>
                     <h3 className="text-brand-900 line-clamp-1 text-lg font-semibold tracking-tight">

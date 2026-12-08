@@ -91,7 +91,7 @@ const SettingsPage = () => {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
         <div className="border-brand-500/80 bg-brand-100 border p-6">
-          <span className="flex h-10 w-10 items-center justify-center border border-amber-600/40 text-amber-600 dark:border-amber-400/40 dark:text-amber-400">
+          <span className="flex h-10 w-10 items-center justify-center rounded-md border border-amber-600/40 text-amber-600 dark:border-amber-400/40 dark:text-amber-400">
             <ShieldAlert className="h-5 w-5" aria-hidden="true" />
           </span>
           <h1 className="text-brand-900 mt-4 text-xl font-semibold tracking-tight">

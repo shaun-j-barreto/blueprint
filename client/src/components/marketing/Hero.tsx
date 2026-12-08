@@ -17,6 +17,7 @@ import {
 import Link from "next/link";
 import { Fragment } from "react";
 import { EASE } from "@/components/motion/ease";
+import { Button } from "@/components/ui/button";
 import { Eyebrow } from "./blueprint";
 import KanbanDemo from "./KanbanDemo";
 
@@ -49,8 +50,8 @@ export default function Hero({ isSignedIn }: { isSignedIn: boolean }) {
   const reduceMotion = useReducedMotion();
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
-  const rotateXTarget = useTransform(pointerY, [-0.5, 0.5], [3, -3]);
-  const rotateYTarget = useTransform(pointerX, [-0.5, 0.5], [-4, 4]);
+  const rotateXTarget = useTransform(pointerY, [-0.5, 0.5], [4, -4]);
+  const rotateYTarget = useTransform(pointerX, [-0.5, 0.5], [-5, 5]);
   const rotateX = useSpring(rotateXTarget, {
     stiffness: 120,
     damping: 18,
@@ -80,24 +81,14 @@ export default function Hero({ isSignedIn }: { isSignedIn: boolean }) {
   };
 
   return (
-    <section className="relative overflow-hidden border-b border-brand-500 pt-28 pb-16 sm:pt-32 lg:pt-36 lg:pb-24">
+    <section className="relative overflow-hidden pt-28 pb-16 sm:pt-32 lg:pt-36 lg:pb-24">
       <div
         aria-hidden="true"
-        className="blueprint-grid blueprint-fade absolute inset-0 opacity-70"
-      />
-
-      {/* Flat geometric framing replaces the old blurred blobs. */}
-      <div
-        aria-hidden="true"
-        className="absolute top-24 right-0 hidden h-72 w-40 border-y border-l border-indigo-600/20 bg-indigo-600/[0.04] lg:block"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_-10%,rgba(99,102,241,0.22),transparent_70%)]"
       />
       <div
         aria-hidden="true"
-        className="absolute right-40 bottom-16 hidden h-24 w-24 bg-indigo-600/[0.06] lg:block"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute top-0 bottom-0 left-6 hidden w-px bg-brand-500/40 xl:block"
+        className="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_65%_60%_at_50%_20%,black_10%,transparent_75%)]"
       />
 
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.02fr_1.08fr] lg:gap-14">
@@ -110,7 +101,7 @@ export default function Hero({ isSignedIn }: { isSignedIn: boolean }) {
             <Eyebrow>Built for small product teams</Eyebrow>
           </m.div>
 
-          <h1 className="mt-5 text-[2.7rem] leading-[0.98] font-semibold tracking-[-0.04em] text-brand-900 sm:text-6xl lg:text-[4rem]">
+          <h1 className="mt-6 text-[2.7rem] leading-[0.98] font-semibold tracking-[-0.045em] text-balance text-white sm:text-6xl lg:text-[4rem]">
             <m.span
               variants={headlineContainer}
               initial="hidden"
@@ -130,7 +121,7 @@ export default function Hero({ isSignedIn }: { isSignedIn: boolean }) {
               variants={headlineContainer}
               initial="hidden"
               animate="visible"
-              className="mt-1 block text-indigo-700"
+              className="mt-1 block bg-gradient-to-r from-zinc-300 via-zinc-100 to-indigo-300 bg-clip-text text-transparent"
             >
               {HEADLINE_TWO.map((word, index) => (
                 <Fragment key={word}>
@@ -147,7 +138,7 @@ export default function Hero({ isSignedIn }: { isSignedIn: boolean }) {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.45, duration: 0.6, ease: EASE }}
-            className="mt-6 max-w-xl text-[15px] leading-relaxed text-brand-700 sm:text-base"
+            className="mt-6 max-w-xl text-[15px] leading-relaxed text-zinc-400 sm:text-base"
           >
             BluePrint keeps projects, tasks, and people in one shared workspace.
             Board, list, table, and timeline views stay in sync — so you always
@@ -160,36 +151,36 @@ export default function Hero({ isSignedIn }: { isSignedIn: boolean }) {
             transition={{ delay: 0.55, duration: 0.6, ease: EASE }}
             className="mt-8 flex flex-wrap items-center gap-3"
           >
-            <Link
-              href={isSignedIn ? "/home" : "/signup"}
-              className="bp-btn bp-btn-primary group h-12 px-6"
+            <Button
+              asChild
+              className="group h-12 px-6 shadow-[0_20px_60px_-24px_rgba(99,102,241,0.95)]"
             >
-              {isSignedIn ? "Open your dashboard" : "Create your workspace"}
-              <ArrowRight
-                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-            <Link
-              href="/login"
-              className="bp-btn bp-btn-secondary h-12 px-5"
+              <Link href={isSignedIn ? "/home" : "/signup"}>
+                {isSignedIn ? "Open your dashboard" : "Create your workspace"}
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="h-12 border-white/15 bg-white/[0.02] px-5 text-zinc-200 hover:bg-white/[0.06]"
             >
-              Sign in
-            </Link>
+              <Link href="/login">Sign in</Link>
+            </Button>
           </m.div>
 
           <m.ul
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.7, duration: 0.5 }}
-            className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[11px] font-medium text-brand-700"
+            className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[11px] font-medium text-zinc-500"
           >
             {TRUST.map(({ icon: Icon, label }) => (
               <li key={label} className="flex items-center gap-1.5">
-                <Icon
-                  className="h-3.5 w-3.5 text-emerald-600"
-                  aria-hidden="true"
-                />
+                <Icon className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
                 {label}
               </li>
             ))}
@@ -201,37 +192,13 @@ export default function Hero({ isSignedIn }: { isSignedIn: boolean }) {
           onPointerLeave={resetTilt}
           className="relative min-w-0 lg:pl-2"
         >
-          <div className="mb-3 flex items-center justify-between gap-3 border-b border-brand-500 pb-2">
-            <span className="text-brand-700 font-mono text-[9px] font-semibold tracking-[0.2em] uppercase">
+          <div className="mb-3 flex items-center justify-between gap-3 border-b border-white/[0.08] pb-2">
+            <span className="font-mono text-[9px] font-semibold tracking-[0.2em] text-zinc-500 uppercase">
               Live product / 01
             </span>
-            <span className="hidden items-center gap-1.5 font-mono text-[9px] font-semibold tracking-[0.18em] text-brand-700 uppercase sm:flex">
+            <span className="hidden items-center gap-1.5 font-mono text-[9px] font-semibold tracking-[0.18em] text-zinc-500 uppercase sm:flex">
               <MousePointerClick className="h-3 w-3" aria-hidden="true" />
               Drag · drop · add
-            </span>
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="absolute -top-3 -left-3 z-10 hidden items-center gap-2 border border-brand-900 bg-brand-100 px-2.5 py-1.5 sm:flex lg:-left-6"
-          >
-            <span className="flex gap-0.5">
-              <span className="h-4 w-4 bg-indigo-600" />
-              <span className="h-4 w-4 bg-amber-500" />
-              <span className="h-4 w-4 bg-emerald-600" />
-            </span>
-            <span className="text-[10px] font-semibold text-brand-800">
-              3 teammates online
-            </span>
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="absolute -right-2 -bottom-4 z-10 hidden items-center gap-2 border border-brand-900 bg-brand-100 px-2.5 py-1.5 sm:flex lg:-right-5"
-          >
-            <span className="h-2 w-2 bg-emerald-600" />
-            <span className="text-[10px] font-semibold text-brand-800">
-              Synced just now
             </span>
           </div>
 

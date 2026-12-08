@@ -33,16 +33,16 @@ const roleLabel = (role: string): string =>
 
 const ErrorPanel = ({ title, message }: { title: string; message: string }) => (
   <div className={authCardStyles}>
-    <span className="border-brand-500 bg-brand-200 text-brand-700 flex h-10 w-10 items-center justify-center border">
-      <ShieldAlert className="h-5 w-5 text-amber-600" aria-hidden="true" />
+    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-400">
+      <ShieldAlert className="h-5 w-5 text-red-400" aria-hidden="true" />
     </span>
-    <h1 className="text-brand-900 mt-4 text-xl font-semibold tracking-tight">
+    <h1 className="text-white mt-4 text-xl font-semibold tracking-tight">
       {title}
     </h1>
-    <p className="text-brand-700 mt-2 text-xs leading-relaxed">{message}</p>
+    <p className="text-zinc-400 mt-2 text-xs leading-relaxed">{message}</p>
     <Link
       href="/login"
-      className="text-brand-900 mt-5 inline-flex items-center gap-1.5 text-xs font-semibold underline-offset-2 hover:underline"
+      className="text-white mt-5 inline-flex items-center gap-1.5 text-xs font-semibold underline-offset-2 hover:underline"
     >
       Go to sign in
       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -55,14 +55,14 @@ const InvitationSummary = ({
 }: {
   invitation: InvitationPreview;
 }) => (
-  <div className="border-brand-500 bg-brand-200/60 mt-5 border p-3.5">
-    <p className="text-brand-800 text-xs font-semibold">
+  <div className="mt-5 rounded-lg border border-white/10 bg-white/[0.03] p-3.5">
+    <p className="text-zinc-200 text-xs font-semibold">
       Join {invitation.workspaceName} as a {roleLabel(invitation.role)}
     </p>
-    <p className="text-brand-700 mt-1 text-[11px]">
+    <p className="text-zinc-400 mt-1 text-[11px]">
       Invited by {invitation.inviterName}
     </p>
-    <p className="text-brand-700 mt-0.5 text-[11px]">
+    <p className="text-zinc-400 mt-0.5 text-[11px]">
       For {invitation.maskedEmail}
     </p>
 
@@ -71,10 +71,10 @@ const InvitationSummary = ({
         {invitation.projects.map((project) => (
           <li
             key={project.projectId}
-            className="border-brand-500 bg-brand-100 text-brand-800 flex items-center justify-between gap-2 border px-2.5 py-1.5 text-[11px] font-medium"
+            className="border-white/10 bg-[#0e0e11] text-zinc-200 flex items-center justify-between gap-2 border px-2.5 py-1.5 text-[11px] font-medium"
           >
             <span className="truncate">{project.name}</span>
-            <span className="text-brand-700 shrink-0 text-[10px]">
+            <span className="text-zinc-400 shrink-0 text-[10px]">
               {roleLabel(project.role)}
             </span>
           </li>
@@ -234,7 +234,7 @@ const InviteAccept = () => {
   if (previewQuery.isLoading) {
     return (
       <div className={authCardStyles}>
-        <div className="text-brand-700 flex items-center gap-2 text-xs">
+        <div className="text-zinc-400 flex items-center gap-2 text-xs">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           Checking your invitation…
         </div>
@@ -260,15 +260,15 @@ const InviteAccept = () => {
 
   return (
     <div className={authCardStyles}>
-      <span className="border-brand-500 bg-brand-200 text-brand-700 inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase">
-        <MailCheck className="h-3 w-3 text-indigo-500" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] text-zinc-400 uppercase">
+        <MailCheck className="h-3 w-3 text-indigo-400" aria-hidden="true" />
         You have been invited
       </span>
 
-      <h1 className="text-brand-900 mt-4 text-2xl font-semibold tracking-tight">
+      <h1 className="text-white mt-4 text-2xl font-semibold tracking-tight">
         Join {invitation.workspaceName}
       </h1>
-      <p className="text-brand-700 mt-1.5 text-xs leading-relaxed">
+      <p className="text-zinc-400 mt-1.5 text-xs leading-relaxed">
         {invitation.inviterName} invited you to collaborate. Accept to get
         access to your projects.
       </p>
@@ -301,7 +301,7 @@ const InviteAccept = () => {
               <button
                 type="button"
                 onClick={() => void handleSwitchAccount()}
-                className="border-brand-500 text-brand-800 hover:bg-brand-300 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 border text-sm font-semibold transition-colors"
+                className="border-white/10 text-zinc-200 hover:bg-white/10 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 border text-sm font-semibold transition-colors"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 Sign out and switch account
@@ -311,9 +311,9 @@ const InviteAccept = () => {
         </div>
       ) : (
         <form className="mt-5 space-y-4" onSubmit={handleSignUp}>
-          <p className="text-brand-700 text-[11px]">
+          <p className="text-zinc-400 text-[11px]">
             Create an account for{" "}
-            <strong className="text-brand-900">{invitation.email}</strong> to
+            <strong className="text-white">{invitation.email}</strong> to
             accept.
           </p>
 
@@ -404,11 +404,11 @@ const InviteAccept = () => {
             {isAccepting ? "Joining…" : "Create account and join"}
           </button>
 
-          <p className="text-brand-700 text-center text-[11px]">
+          <p className="text-zinc-400 text-center text-[11px]">
             Already have an account?{" "}
             <Link
               href={loginHref}
-              className="text-brand-900 font-semibold underline-offset-2 hover:underline"
+              className="text-white font-semibold underline-offset-2 hover:underline"
             >
               Sign in
             </Link>
@@ -430,7 +430,7 @@ const InvitePage = () => (
     fallback={
       <div className={authCardStyles}>
         <Loader2
-          className="text-brand-700 h-4 w-4 animate-spin"
+          className="text-zinc-400 h-4 w-4 animate-spin"
           aria-hidden="true"
         />
       </div>

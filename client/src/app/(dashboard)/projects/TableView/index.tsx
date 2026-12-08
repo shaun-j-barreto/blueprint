@@ -336,7 +336,7 @@ const TableView = ({ id, setIsModalNewTaskOpen }: Props) => {
         return (
             <div className="px-4 pb-8 xl:px-6">
                 <div className="border-brand-500/80 bg-brand-100 flex h-[540px] flex-col items-center justify-center gap-3 border px-6 text-center">
-                    <span className="flex h-10 w-10 items-center justify-center border border-red-600/40 text-red-600 dark:border-red-400/40 dark:text-red-400">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-md border border-red-600/40 text-red-600 dark:border-red-400/40 dark:text-red-400">
                         <AlertTriangle className="h-5 w-5" />
                     </span>
                     <div>

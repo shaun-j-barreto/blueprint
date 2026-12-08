@@ -18,30 +18,30 @@ export default function AuthScreen({
 }) {
   return (
     <MotionProvider>
-      <div className="brand-light bg-brand-200 grid min-h-screen lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+      <div className="surface-dark grid min-h-screen bg-background text-foreground lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
         <AuthAside />
 
         <div className="relative flex min-h-screen flex-col overflow-hidden">
           <div
             aria-hidden="true"
-            className="blueprint-grid blueprint-fade absolute inset-0 opacity-60"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.12),transparent_55%)]"
           />
           <div
             aria-hidden="true"
-            className="absolute top-0 right-0 h-40 w-24 border-b border-l border-indigo-600/20 bg-indigo-600/[0.04]"
+            className="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_70%)]"
           />
 
           <header className="relative flex items-center justify-between px-5 py-5 sm:px-8 lg:hidden">
             <Link
               href="/"
               aria-label="BluePrint home"
-              className="focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+              className="rounded-md focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:outline-none"
             >
               <BrandMark />
             </Link>
             <Link
               href="/"
-              className="text-brand-700 hover:text-brand-900 inline-flex items-center gap-1 text-[11px] font-semibold transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-400 transition-colors hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Back home
@@ -51,7 +51,7 @@ export default function AuthScreen({
           <div className="relative hidden justify-end px-8 pt-6 lg:flex">
             <Link
               href="/"
-              className="text-brand-700 hover:text-brand-900 inline-flex items-center gap-1 text-[11px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-400 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:outline-none"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Back to home
@@ -69,7 +69,7 @@ export default function AuthScreen({
             </m.div>
           </main>
 
-          <footer className="text-brand-700 relative px-6 pb-6 text-center text-[10px]">
+          <footer className="relative px-6 pb-6 text-center text-[10px] text-zinc-600">
             <p>
               BluePrint keeps projects, tasks, and your team in one shared
               workspace.

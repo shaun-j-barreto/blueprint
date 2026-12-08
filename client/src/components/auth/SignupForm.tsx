@@ -91,12 +91,12 @@ const SignupForm = () => {
           : "Strong";
   const strengthTone =
     strength <= 1
-      ? "bg-rose-500"
+      ? "bg-red-500"
       : strength === 2
-        ? "bg-amber-500"
+        ? "bg-zinc-500"
         : strength === 3
-          ? "bg-lime-500"
-          : "bg-emerald-500";
+          ? "bg-indigo-400/60"
+          : "bg-indigo-500";
 
   useEffect(() => {
     if (session?.user?.emailVerified) router.replace(nextPath);
@@ -164,18 +164,18 @@ const SignupForm = () => {
     <div className={authCardStyles}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-brand-700 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">
+          <p className="text-zinc-400 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">
             Get started
           </p>
-          <h1 className="text-brand-900 mt-1.5 text-2xl font-semibold tracking-tight">
+          <h1 className="text-white mt-1.5 text-2xl font-semibold tracking-tight">
             Create your account
           </h1>
-          <p className="text-brand-700 mt-1.5 text-xs leading-relaxed">
+          <p className="text-zinc-400 mt-1.5 text-xs leading-relaxed">
             Your workspace starts empty. Create your first project once you are
             in.
           </p>
         </div>
-        <span className="border-brand-500 bg-brand-200 hidden h-10 w-10 shrink-0 items-center justify-center border text-indigo-600 sm:flex">
+        <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-indigo-400 sm:flex">
           <UserPlus className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
@@ -187,7 +187,7 @@ const SignupForm = () => {
           </label>
           <div className="relative">
             <User
-              className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+              className="text-zinc-600 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -213,7 +213,7 @@ const SignupForm = () => {
           </label>
           <div className="relative">
             <Mail
-              className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+              className="text-zinc-600 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -237,7 +237,7 @@ const SignupForm = () => {
           </label>
           <div className="relative">
             <Lock
-              className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+              className="text-zinc-600 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -258,7 +258,7 @@ const SignupForm = () => {
               onClick={() => setShowPassword((visible) => !visible)}
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
-              className="text-brand-700 hover:bg-brand-300 hover:text-brand-900 absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+              className="text-zinc-400 hover:bg-white/10 hover:text-white absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -275,14 +275,14 @@ const SignupForm = () => {
                   <span
                     key={segment}
                     className={`h-1 flex-1 transition-colors ${
-                      segment < strength ? strengthTone : "bg-brand-500/70"
+                      segment < strength ? strengthTone : "bg-white/10"
                     }`}
                   />
                 ))}
               </div>
               <span
                 aria-live="polite"
-                className="text-brand-700 text-[10px] font-medium"
+                className="text-zinc-400 text-[10px] font-medium"
               >
                 {password.length < MIN_PASSWORD_LENGTH
                   ? `At least ${MIN_PASSWORD_LENGTH} characters`
@@ -298,7 +298,7 @@ const SignupForm = () => {
           </label>
           <div className="relative">
             <Lock
-              className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+              className="text-zinc-600 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -316,7 +316,7 @@ const SignupForm = () => {
             />
           </div>
           {confirmPassword.length > 0 && confirmPassword !== password && (
-            <p className="mt-1 text-[10px] font-medium text-rose-600">
+            <p className="mt-1 text-[10px] font-medium text-red-400">
               Passwords do not match yet.
             </p>
           )}
@@ -342,11 +342,11 @@ const SignupForm = () => {
         </button>
       </form>
 
-      <p className="text-brand-700 mt-5 text-center text-xs">
+      <p className="text-zinc-400 mt-5 text-center text-xs">
         Already have an account?{" "}
         <Link
           href={loginHref(nextPath)}
-          className="text-brand-900 font-semibold underline-offset-2 hover:underline"
+          className="text-white font-semibold underline-offset-2 hover:underline"
         >
           Sign in
         </Link>

@@ -67,7 +67,7 @@ export const TeamCard = ({ entry, onSelect }: TeamCardProps) => {
       <div className="pointer-events-none relative z-10 flex h-full flex-col p-4">
         <div className="flex items-start gap-3">
           <span
-            className="bg-brand-300 text-brand-800 border-brand-500/70 flex h-11 w-11 shrink-0 items-center justify-center border text-xs font-bold"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-brand-500/70 bg-brand-300 text-brand-800 text-xs font-bold"
             aria-hidden="true"
           >
             {initialsFor(team.teamName)}

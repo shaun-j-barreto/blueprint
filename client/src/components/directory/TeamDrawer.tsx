@@ -154,7 +154,7 @@ export const TeamDrawer = ({
     >
       <div className="flex items-center gap-3">
         <span
-          className="bg-brand-300 text-brand-800 border-brand-500/70 flex h-14 w-14 shrink-0 items-center justify-center border text-sm font-bold"
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md border border-brand-500/70 bg-brand-300 text-brand-800 text-sm font-bold"
           aria-hidden="true"
         >
           {initialsFor(team.teamName)}
@@ -333,7 +333,7 @@ export const TeamDrawer = ({
                   className="grid grid-cols-[92px_1fr_24px] items-center gap-2"
                 >
                   <span className="text-brand-700 flex min-w-0 items-center gap-1.5 text-[10px] font-medium">
-                    <span className={`h-1.5 w-1.5 shrink-0 ${meta.dot}`} />
+                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot}`} />
                     <span className="truncate">{meta.label}</span>
                   </span>
                   <span className="bg-brand-500/60 h-1.5 overflow-hidden">
@@ -352,7 +352,7 @@ export const TeamDrawer = ({
             {noStatusCount > 0 && (
               <div className="grid grid-cols-[92px_1fr_24px] items-center gap-2">
                 <span className="text-brand-700 flex min-w-0 items-center gap-1.5 text-[10px] font-medium">
-                  <span className="bg-brand-600 h-1.5 w-1.5 shrink-0" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" />
                   <span className="truncate">No status</span>
                 </span>
                 <span className="bg-brand-500/60 h-1.5 overflow-hidden">

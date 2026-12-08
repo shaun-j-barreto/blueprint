@@ -98,7 +98,7 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
           aria-label="Open navigation"
           aria-controls="app-sidebar"
           aria-expanded={isMobileSidebarOpen}
-          className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 w-9 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[1024px]:hidden"
+          className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[1024px]:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -141,7 +141,7 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
           aria-label={
             isDarkMode ? "Switch to light mode" : "Switch to dark mode"
           }
-          className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 w-9 cursor-pointer items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+          className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
         >
           {isDarkMode ? (
             <Sun className="h-5 w-5" />
@@ -157,9 +157,9 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
             aria-haspopup="menu"
             aria-expanded={isAccountOpen}
             aria-label="Account menu"
-            className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 cursor-pointer items-center gap-2 border border-transparent px-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[420px]:pr-2"
+            className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 cursor-pointer items-center gap-2 rounded-md border border-transparent px-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[420px]:pr-2"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center bg-indigo-600 text-[10px] font-bold text-white">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
               {initialsFor(user?.name ?? "")}
             </span>
             <span className="hidden max-w-[110px] truncate text-xs font-semibold min-[420px]:block">
@@ -177,13 +177,13 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
             <div
               role="menu"
               aria-label="Account"
-              className="border-brand-500 bg-brand-100 absolute top-full right-0 z-50 mt-1.5 w-60 overflow-hidden border shadow-[5px_5px_0_0_var(--bp-shadow-hard)]"
+              className="border-brand-500 bg-brand-100 absolute top-full right-0 z-50 mt-1.5 w-60 overflow-hidden rounded-lg border shadow-[0_24px_60px_-24px_rgba(15,14,11,0.45)]"
             >
               <div className="border-brand-500 border-b px-3 py-2.5">
                 <p className="text-brand-900 flex items-center gap-1.5 truncate text-xs font-semibold">
                   <span className="truncate">{user?.name ?? "Signed in"}</span>
                   {role && (
-                    <span className="border-brand-500 bg-brand-200 text-brand-700 shrink-0 border px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.06em] uppercase">
+                    <span className="shrink-0 rounded-full border border-brand-500 bg-brand-200 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.06em] text-brand-700 uppercase">
                       {ROLE_LABELS[role]}
                     </span>
                   )}

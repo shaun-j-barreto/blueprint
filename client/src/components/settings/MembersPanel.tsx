@@ -275,7 +275,7 @@ const MembersPanel = () => {
                       <p className="text-brand-900 flex flex-wrap items-center gap-1.5 text-sm font-semibold">
                         <span className="truncate">{member.username}</span>
                         {isSelf && (
-                          <span className="border-brand-500/70 bg-brand-200 text-brand-700 border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase">
+                          <span className="rounded-full border border-brand-500/70 bg-brand-200 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-brand-700 uppercase">
                             You
                           </span>
                         )}
@@ -291,11 +291,11 @@ const MembersPanel = () => {
                       {projectCount} project{projectCount === 1 ? "" : "s"}
                     </span>
                     {isSetupPending ? (
-                      <span className="border border-amber-600/40 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-amber-700 uppercase dark:border-amber-400/40 dark:text-amber-300">
+                      <span className="rounded-full border border-amber-600/40 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-amber-700 uppercase dark:border-amber-400/40 dark:text-amber-300">
                         Setup pending
                       </span>
                     ) : (
-                      <span className="border border-emerald-600/40 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-emerald-700 uppercase dark:border-emerald-400/40 dark:text-emerald-300">
+                      <span className="rounded-full border border-emerald-600/40 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-emerald-700 uppercase dark:border-emerald-400/40 dark:text-emerald-300">
                         Active
                       </span>
                     )}
@@ -366,7 +366,7 @@ const MembersPanel = () => {
                             : `Deactivate ${member.username}`
                       }
                       aria-label={`Deactivate ${member.username}`}
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center border border-red-600/40 text-red-600 transition-colors hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-400/40 dark:text-red-400"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-red-600/40 text-red-600 transition-colors hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-400/40 dark:text-red-400"
                     >
                       <UserMinus className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>

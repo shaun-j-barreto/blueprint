@@ -1,3 +1,6 @@
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
 /**
  * Task table only. Kept separate from `dataGridSxStyles` so the Teams and
  * Users tables keep their original look.
@@ -186,3 +189,6 @@ export const getApiErrorMessage = (
 
   return fallback;
 };
+
+/** Merge conditional class names, resolving Tailwind conflicts. */
+export const cn = (...inputs: ClassValue[]): string => twMerge(clsx(inputs));

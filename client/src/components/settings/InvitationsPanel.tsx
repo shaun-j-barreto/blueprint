@@ -130,14 +130,14 @@ const InvitationRow = ({
             {invitation.maskedEmail}
           </p>
           <span
-            className={`border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase ${roleBadgeClass(
+            className={`rounded-full border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase ${roleBadgeClass(
               invitation.role,
             )}`}
           >
             {ROLE_LABELS[invitation.role]}
           </span>
           <span
-            className={`border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase ${statusBadgeClass(
+            className={`rounded-full border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase ${statusBadgeClass(
               invitation.status,
             )}`}
           >
@@ -203,7 +203,7 @@ const InvitationRow = ({
           disabled={isBusy}
           title="Revoke invitation"
           aria-label={`Revoke invitation for ${invitation.maskedEmail}`}
-          className="flex h-8 w-8 cursor-pointer items-center justify-center border border-red-600/40 text-red-600 transition-colors hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-400/40 dark:text-red-400"
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-red-600/40 text-red-600 transition-colors hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-400/40 dark:text-red-400"
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -344,7 +344,7 @@ const InvitationsPanel = () => {
         className="border-brand-500/80 bg-brand-100 border p-4 sm:p-5"
       >
         <div className="flex items-start gap-2.5">
-          <span className="border-brand-500/70 bg-brand-200 flex h-8 w-8 shrink-0 items-center justify-center border text-indigo-600 dark:text-indigo-400">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-brand-500/70 bg-brand-200 text-indigo-600 dark:text-indigo-400">
             <MailPlus className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>

@@ -188,7 +188,7 @@ const StatCard = ({
                 </p>
             </div>
             <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center border ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${
                     danger
                         ? "border-red-600/50 text-red-600 dark:text-red-400"
                         : "border-brand-500 bg-brand-300 text-brand-800"
@@ -256,7 +256,7 @@ const CompletionCard = ({
 
 const EmptyPanel = ({ title, hint }: { title: string; hint: string }) => (
     <div className="flex min-h-[180px] flex-col items-center justify-center gap-2 px-6 py-8 text-center">
-        <span className="bg-brand-300 text-brand-700 border-brand-500 flex h-9 w-9 items-center justify-center border">
+        <span className="flex h-9 w-9 items-center justify-center rounded-md border border-brand-500 bg-brand-300 text-brand-700">
             <Layers3 className="h-4 w-4" aria-hidden="true" />
         </span>
         <p className="text-brand-900 text-xs font-semibold">{title}</p>
@@ -335,7 +335,7 @@ const ProjectPulseRow = ({ stat }: { stat: ProjectStat }) => (
         className="group border-brand-500/60 hover:bg-brand-200/70 flex items-center gap-3 border-b px-4 py-3 transition-colors last:border-b-0 sm:px-5"
     >
         <span
-            className="bg-brand-300 text-brand-800 border-brand-500/70 flex h-8 w-8 shrink-0 items-center justify-center border font-mono text-[10px] font-bold"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-brand-500/70 bg-brand-300 text-brand-800 font-mono text-[10px] font-bold"
             aria-hidden="true"
         >
             {projectInitials(stat.project.name)}

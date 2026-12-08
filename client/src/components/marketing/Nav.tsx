@@ -10,6 +10,7 @@ import {
 import { ArrowRight, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { BrandMark } from "./blueprint";
 
 const LINKS = [
@@ -20,10 +21,7 @@ const LINKS = [
 ];
 
 const linkClass =
-  "group relative inline-flex h-9 items-center px-1 text-[13px] font-medium text-brand-700 transition-colors hover:text-brand-900 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none";
-
-const primaryCta =
-  "bp-btn bp-btn-primary h-9 px-3.5 text-xs";
+  "group relative inline-flex h-9 items-center px-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:outline-none";
 
 export default function Nav({
   isSignedIn,
@@ -62,8 +60,6 @@ export default function Nav({
     };
   }, [open]);
 
-  // If the viewport grows past the mobile breakpoint while the menu is open,
-  // close it so the page never stays scroll-locked behind a hidden menu.
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 768px)");
     const onChange = () => {
@@ -78,13 +74,13 @@ export default function Nav({
     <header className="fixed inset-x-0 top-0 z-50">
       <m.div
         style={{ scaleX: progress }}
-        className="h-0.5 origin-left bg-indigo-600"
+        className="h-px origin-left bg-gradient-to-r from-indigo-500 via-indigo-400 to-transparent"
       />
 
       <div
         className={`transition-all duration-300 ${
           scrolled
-            ? "border-b border-brand-500 bg-brand-100/95 backdrop-blur-xl"
+            ? "border-b border-white/10 bg-[#08080a]/80 backdrop-blur-xl"
             : "border-b border-transparent bg-transparent"
         }`}
       >
@@ -96,7 +92,7 @@ export default function Nav({
           <Link
             href="/"
             aria-label="BluePrint home"
-            className="focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+            className="rounded-md focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:outline-none"
           >
             <BrandMark />
           </Link>
@@ -110,7 +106,7 @@ export default function Nav({
                 {link.label}
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-1.5 h-px origin-left scale-x-0 bg-indigo-600 transition-transform duration-300 group-hover:scale-x-100"
+                  className="absolute inset-x-0 bottom-1.5 h-px origin-left scale-x-0 bg-indigo-400 transition-transform duration-300 group-hover:scale-x-100"
                 />
               </a>
             ))}
@@ -120,25 +116,30 @@ export default function Nav({
             {isPending ? (
               <span
                 aria-hidden="true"
-                className="h-9 w-24 animate-pulse bg-brand-500/60"
+                className="h-9 w-28 animate-pulse rounded-lg bg-white/10"
               />
             ) : isSignedIn ? (
-              <Link href="/home" className={primaryCta}>
-                Open dashboard
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="inline-flex h-9 items-center px-3 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-300 hover:text-brand-900 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
-                >
-                  Log in
-                </Link>
-                <Link href="/signup" className={primaryCta}>
-                  Start free
+              <Button asChild className="h-9 px-4 text-xs">
+                <Link href="/home">
+                  Open dashboard
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
+              </Button>
+            ) : (
+              <>
+                <Button
+                  asChild
+                  variant="ghost"
+                  className="h-9 px-3 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  <Link href="/login">Log in</Link>
+                </Button>
+                <Button asChild className="h-9 px-4 text-xs">
+                  <Link href="/signup">
+                    Start free
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </Button>
               </>
             )}
           </div>
@@ -149,7 +150,7 @@ export default function Nav({
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="landing-mobile-menu"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center border border-brand-500 bg-brand-100 text-brand-800 transition-colors hover:bg-brand-300 focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none md:hidden"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-foreground transition-colors hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:outline-none md:hidden"
           >
             {open ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -168,7 +169,7 @@ export default function Nav({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-0 top-full border-b border-brand-500 bg-brand-100/95 backdrop-blur-xl md:hidden"
+            className="absolute inset-x-0 top-full border-b border-white/10 bg-[#08080a]/95 backdrop-blur-xl md:hidden"
           >
             <nav
               aria-label="Mobile landing"
@@ -182,45 +183,43 @@ export default function Nav({
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.04 * index, duration: 0.22 }}
-                  className="flex items-center justify-between px-3 py-3 text-sm font-medium text-brand-800 transition-colors hover:bg-brand-300 hover:text-brand-900"
+                  className="flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-white/[0.05] hover:text-foreground"
                 >
                   {link.label}
                   <ArrowRight
-                    className="h-3.5 w-3.5 text-brand-700"
+                    className="h-3.5 w-3.5 text-zinc-500"
                     aria-hidden="true"
                   />
                 </m.a>
               ))}
 
-              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-brand-500 pt-3">
+              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
                 {isPending ? (
-                  <span className="col-span-2 h-10 animate-pulse bg-brand-500/60" />
+                  <span className="col-span-2 h-10 animate-pulse rounded-lg bg-white/10" />
                 ) : isSignedIn ? (
-                  <Link
-                    href="/home"
-                    onClick={() => setOpen(false)}
-                    className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 bg-brand-900 text-xs font-semibold text-brand-100"
-                  >
-                    Open dashboard
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                ) : (
-                  <>
-                    <Link
-                      href="/login"
-                      onClick={() => setOpen(false)}
-                      className="inline-flex h-10 items-center justify-center border border-brand-900 text-xs font-semibold text-brand-800"
-                    >
-                      Log in
-                    </Link>
-                    <Link
-                      href="/signup"
-                      onClick={() => setOpen(false)}
-                      className="inline-flex h-10 items-center justify-center gap-1.5 bg-brand-900 text-xs font-semibold text-brand-100"
-                    >
-                      Start free
+                  <Button asChild className="col-span-2 h-10 text-xs">
+                    <Link href="/home" onClick={() => setOpen(false)}>
+                      Open dashboard
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
+                  </Button>
+                ) : (
+                  <>
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="h-10 border-white/10 bg-transparent text-xs text-foreground"
+                    >
+                      <Link href="/login" onClick={() => setOpen(false)}>
+                        Log in
+                      </Link>
+                    </Button>
+                    <Button asChild className="h-10 text-xs">
+                      <Link href="/signup" onClick={() => setOpen(false)}>
+                        Start free
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    </Button>
                   </>
                 )}
               </div>

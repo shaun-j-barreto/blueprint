@@ -107,7 +107,7 @@ const TaskColumn = ({
             <div className="mb-2 flex items-center justify-between gap-2 px-1 pt-0.5">
                 <div className="flex min-w-0 items-center gap-2">
                     <span
-                        className={`h-2 w-2 shrink-0 ${meta?.dot ?? "bg-brand-600"}`}
+                        className={`h-2 w-2 shrink-0 rounded-full ${meta?.dot ?? "bg-brand-600"}`}
                     />
                     <h3 className="text-brand-900 truncate text-sm font-semibold">
                         {status}

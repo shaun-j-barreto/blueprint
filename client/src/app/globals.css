@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 *,
 *::before,
@@ -20,11 +22,12 @@ body,
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens — angular "brutalist luxury" system.
+ * Design tokens.
  *
- * Warm bone paper, near-black ink, one indigo accent. Every corner is square,
- * so hairline borders and typographic rhythm carry the layout instead of
- * radius and soft shadows. The palette is inverted (not tinted) in dark mode.
+ * The dashboard keeps its warm "paper" palette so the existing light/dark
+ * toggle still reads like BluePrint. Pre-auth surfaces get their own midnight
+ * token scope (`.surface-dark`) further down. Radius is a real scale again;
+ * only tags, icon tiles, avatars, status dots and count badges round.
  */
 @theme {
   --color-brand-100: #f7f4ed;
@@ -37,26 +40,30 @@ body,
   --color-brand-800: #2b2822;
   --color-brand-900: #0f0e0b;
 
-  /* The whole product is square. Zeroing the tokens keeps future utilities
-     inert even before the global reset below is considered. */
-  --radius-xs: 0rem;
-  --radius-sm: 0rem;
-  --radius-md: 0rem;
-  --radius-lg: 0rem;
-  --radius-xl: 0rem;
-  --radius-2xl: 0rem;
-  --radius-3xl: 0rem;
-  --radius-4xl: 0rem;
-  --radius: 0rem;
+  --radius: 0.625rem;
+  --radius-xs: calc(var(--radius) * 0.4);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* Solid offset used by the few elevated elements (primary action, modal,
-     menu). It disappears against a dark page — borders carry elevation there. */
-  --bp-shadow-hard: #0f0e0b;
-  --bp-shadow-hard-sm: 3px 3px 0 0 var(--bp-shadow-hard);
-  --bp-shadow-hard-md: 5px 5px 0 0 var(--bp-shadow-hard);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Restrained depth. Structural surfaces stay flat; elevated surfaces get a
+     hairline plus one soft shadow instead of the old hard offset. */
+  --bp-shadow-soft-sm: 0 1px 2px rgba(15, 14, 11, 0.08);
+  --bp-shadow-soft:
+    0 1px 2px rgba(15, 14, 11, 0.06),
+    0 18px 38px -26px rgba(15, 14, 11, 0.35);
+  --bp-shadow-soft-lg:
+    0 1px 2px rgba(15, 14, 11, 0.08),
+    0 28px 70px -38px rgba(15, 14, 11, 0.45);
 }
 
-/* 3. Handle the swap safely using CSS cascading rules */
 @layer theme {
   .dark {
     --color-brand-900: #f3efe6;
@@ -68,51 +75,63 @@ body,
     --color-brand-300: #1a1814;
     --color-brand-200: #12110e;
     --color-brand-100: #0c0b09;
-    --bp-shadow-hard: #000000;
+
+    --bp-shadow-soft-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --bp-shadow-soft:
+      0 1px 2px rgba(0, 0, 0, 0.45),
+      0 18px 38px -26px rgba(0, 0, 0, 0.8);
+    --bp-shadow-soft-lg:
+      0 1px 2px rgba(0, 0, 0, 0.55),
+      0 28px 70px -38px rgba(0, 0, 0, 0.9);
   }
 }
 
-/*
- * Zero radius, everywhere. This is the single guarantee that covers Tailwind
- * utilities, MUI, SVAR Gantt, Recharts, portals, native dialogs and future
- * additions. Component styles should not rely on rounding back.
- */
 @layer base {
-  *,
-  *::before,
-  *::after {
-    border-radius: 0 !important;
-  }
-
-  *::-webkit-scrollbar-thumb {
-    border-radius: 0 !important;
+  html {
+    @apply font-sans;
   }
 
   ::selection {
     background: var(--color-brand-900);
     color: var(--color-brand-100);
   }
+
+  /* The dashboard is square by design. Third-party widgets are squared here
+     because the former global `border-radius: 0 !important` reset is gone. */
+  dialog,
+  .task-data-grid,
+  .task-data-grid .MuiDataGrid-root,
+  .task-timeline .wx-theme,
+  .task-timeline .wx-gantt,
+  .task-timeline .wx-area,
+  .task-timeline .wx-chart,
+  .recharts-wrapper,
+  .recharts-surface {
+    border-radius: 0;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border-radius: 0;
+  }
 }
 
-/* Shared component primitives. Utilities can still override these because the
-   utilities layer is emitted after the components layer. */
+/* Shared dashboard primitives. Structural controls stay square; metadata
+   chips get a subtle radius and hairline border. */
 @layer components {
   .bp-btn {
-    @apply focus-visible:ring-brand-900 focus-visible:ring-offset-brand-100 inline-flex h-11 cursor-pointer items-center justify-center gap-2 border px-5 text-sm font-semibold tracking-[-0.01em] transition-all duration-150 select-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+    @apply focus-visible:ring-brand-900 focus-visible:ring-offset-brand-100 inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-none border px-5 text-sm font-semibold tracking-[-0.01em] transition-colors duration-150 select-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .bp-btn-primary {
     @apply border-brand-900 bg-brand-900 text-brand-100;
-    box-shadow: var(--bp-shadow-hard-sm);
+    box-shadow: var(--bp-shadow-soft-sm);
   }
 
   .bp-btn-primary:hover:not(:disabled) {
-    transform: translate(1px, 1px);
-    box-shadow: 2px 2px 0 0 var(--bp-shadow-hard);
+    @apply bg-brand-800;
   }
 
   .bp-btn-primary:active:not(:disabled) {
-    transform: translate(3px, 3px);
     box-shadow: none;
   }
 
@@ -125,19 +144,29 @@ body,
   }
 
   .bp-input {
-    @apply border-brand-500 bg-brand-100 text-brand-900 placeholder:text-brand-700/70 focus:border-brand-900 focus:ring-brand-900/15 h-11 w-full border px-3 text-sm transition-colors focus:ring-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+    @apply border-brand-500 bg-brand-100 text-brand-900 placeholder:text-brand-700/70 focus:border-brand-900 focus:ring-brand-900/15 h-11 w-full rounded-none border px-3 text-sm transition-colors focus:ring-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .bp-panel {
-    @apply border-brand-500 bg-brand-100 border;
+    @apply border-brand-500 bg-brand-100 rounded-none border;
   }
 
   .bp-tag {
-    @apply border-brand-500 text-brand-700 inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase;
+    @apply border-brand-500 text-brand-700 inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase;
   }
 
   .bp-eyebrow {
     @apply text-brand-700 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase;
+  }
+
+  /* Square icon button used in dashboard toolbars. */
+  .bp-icon-button {
+    @apply border-brand-500 text-brand-700 hover:bg-brand-200 hover:text-brand-900 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-none border transition-colors;
+  }
+
+  /* Small rounded metadata badge for counts. */
+  .bp-count {
+    @apply border-brand-500 bg-brand-100 text-brand-700 inline-flex min-w-5 items-center justify-center rounded-full border px-1.5 font-mono text-[10px] font-semibold tabular-nums;
   }
 }
 
@@ -307,21 +336,43 @@ body,
   }
 }
 
-/* Marketing and auth are intentionally light surfaces. The dashboard's
-   dark-mode class lives on <html>, so re-pin the palette at the root of those
-   screens instead of letting it invert them. */
-.brand-light {
-  color-scheme: light;
-  --color-brand-100: #f7f4ed;
-  --color-brand-200: #f0ece4;
-  --color-brand-300: #e8e3d8;
-  --color-brand-400: #ddd7ca;
-  --color-brand-500: #c9c2b3;
-  --color-brand-600: #8c8578;
-  --color-brand-700: #5c564c;
-  --color-brand-800: #2b2822;
-  --color-brand-900: #0f0e0b;
-  --bp-shadow-hard: #0f0e0b;
+/* Pre-auth surfaces are dark-only. The tokens are scoped so the dashboard's
+   `.dark` toggle can never invert marketing, auth or onboarding. */
+.surface-dark {
+  color-scheme: dark;
+  --background: #08080a;
+  --foreground: #fafafa;
+  --card: #0e0e11;
+  --card-foreground: #fafafa;
+  --popover: #121216;
+  --popover-foreground: #fafafa;
+  --primary: #6366f1;
+  --primary-foreground: #ffffff;
+  --secondary: #15151a;
+  --secondary-foreground: #fafafa;
+  --muted: #15151a;
+  --muted-foreground: #a1a1aa;
+  --accent: #1b1b22;
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: rgba(129, 140, 248, 0.5);
+  --chart-1: #818cf8;
+  --chart-2: #a5b4fc;
+  --chart-3: #6366f1;
+  --chart-4: #c7d2fe;
+  --chart-5: #4f46e5;
+  --bp-shadow-soft-sm: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --bp-shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.6), 0 22px 50px -30px rgba(0, 0, 0, 0.9);
+  --bp-shadow-soft-lg: 0 1px 2px rgba(0, 0, 0, 0.7), 0 36px 90px -44px rgba(0, 0, 0, 1);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.surface-dark ::selection {
+  background: #6366f1;
+  color: #ffffff;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -482,4 +533,123 @@ dialog::backdrop {
   .shine::after {
     display: none;
   }
+}
+/*
+ ---break---
+ */
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+/*
+ ---break---
+ */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+/*
+ ---break---
+ */
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }

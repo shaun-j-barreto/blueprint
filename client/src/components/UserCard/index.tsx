@@ -13,7 +13,7 @@ const UserCard = ({ user }: Props) => {
     return (
         <div className="border-brand-500 bg-brand-200 hover:border-brand-900 flex items-center gap-4 border p-5 transition-colors">
             {/* Avatar Section */}
-            <div className="border-brand-600 bg-brand-200 relative flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden border">
+            <div className="relative flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border border-brand-600 bg-brand-200">
                 {user.profilePictureUrl ? (
                     <Image
                         src={`/${user.profilePictureUrl}`}

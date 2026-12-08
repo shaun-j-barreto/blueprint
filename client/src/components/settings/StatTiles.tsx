@@ -26,14 +26,14 @@ export default function StatTiles({ stats }: { stats: Stat[] }) {
       {stats.map(({ label, value, hint, icon: Icon, tone }) => (
         <div
           key={label}
-          className="border-brand-500/80 bg-brand-100 hover:border-brand-600 border p-3 transition-colors"
+          className="rounded-lg border border-brand-500/80 bg-brand-100 p-3 transition-colors hover:border-brand-600"
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-brand-700 font-mono text-[9px] font-semibold tracking-[0.12em] uppercase">
               {label}
             </p>
             <span
-              className={`flex h-6 w-6 items-center justify-center border ${TONES[tone]}`}
+              className={`flex h-6 w-6 items-center justify-center rounded-md border ${TONES[tone]}`}
             >
               <Icon className="h-3 w-3" aria-hidden="true" />
             </span>

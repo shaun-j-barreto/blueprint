@@ -148,9 +148,9 @@ const OnboardingPage = () => {
     (!me && session?.user)
   ) {
     return (
-      <div className="bg-brand-200 flex min-h-screen items-center justify-center px-4">
+      <div className="surface-dark bg-background flex min-h-screen items-center justify-center px-4">
         <div className={authCardStyles}>
-          <div className="text-brand-700 flex items-center gap-2 text-xs">
+          <div className="text-zinc-400 flex items-center gap-2 text-xs">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             Loading your workspace…
           </div>
@@ -163,13 +163,13 @@ const OnboardingPage = () => {
   const firstName = previewName.split(/\s+/)[0] || previewName;
 
   return (
-    <div className="bg-brand-200 relative min-h-screen">
+    <div className="surface-dark bg-background relative min-h-screen">
       <div
         aria-hidden="true"
-        className="blueprint-grid blueprint-fade absolute inset-0 opacity-50"
+        className="blueprint-grid-dark blueprint-fade absolute inset-0 opacity-50"
       />
 
-      <header className="border-brand-500/70 bg-brand-100/80 relative border-b backdrop-blur">
+      <header className="border-white/[0.07] bg-[#0e0e11]/80 relative border-b backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link
             href="/"
@@ -180,11 +180,11 @@ const OnboardingPage = () => {
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="border-brand-500 bg-brand-200 text-brand-700 hidden items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase sm:flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-zinc-400 uppercase sm:flex">
               <Clock3 className="h-3 w-3" aria-hidden="true" />
               About 30 seconds
             </span>
-            <span className="border border-indigo-600/50 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-indigo-700 uppercase">
+            <span className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-indigo-300 uppercase">
               Final step
             </span>
           </div>
@@ -192,11 +192,11 @@ const OnboardingPage = () => {
       </header>
 
       <main className="relative mx-auto grid w-full max-w-5xl gap-5 px-4 py-8 sm:px-6 lg:grid-cols-[270px_1fr] lg:items-start">
-        <aside className="border-brand-500 bg-brand-100 order-2 border p-5 lg:order-1">
-          <p className="text-brand-700 font-mono text-[9px] font-semibold tracking-[0.18em] uppercase">
+        <aside className="order-2 rounded-xl border border-white/10 bg-[#0e0e11] p-5 lg:order-1">
+          <p className="text-zinc-400 font-mono text-[9px] font-semibold tracking-[0.18em] uppercase">
             Your setup
           </p>
-          <h2 className="text-brand-900 mt-1.5 text-sm font-semibold">
+          <h2 className="text-white mt-1.5 text-sm font-semibold">
             What&rsquo;s ahead
           </h2>
 
@@ -204,10 +204,10 @@ const OnboardingPage = () => {
             {STEPS.map((step, index) => (
               <li key={step.title} className="flex gap-3">
                 <span
-                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center border font-mono text-[10px] font-semibold ${
+                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border font-mono text-[10px] font-semibold ${
                     index === 0
-                      ? "border-indigo-600/50 bg-indigo-600/[0.06] text-indigo-700"
-                      : "border-brand-500 bg-brand-200 text-brand-700"
+                      ? "border-indigo-400/30 bg-indigo-500/10 text-indigo-300"
+                      : "border-white/10 bg-white/[0.04] text-zinc-400"
                   }`}
                 >
                   {index === 0 ? (
@@ -219,12 +219,12 @@ const OnboardingPage = () => {
                 <div>
                   <p
                     className={`text-[11px] font-semibold ${
-                      index === 0 ? "text-brand-900" : "text-brand-700"
+                      index === 0 ? "text-white" : "text-zinc-400"
                     }`}
                   >
                     {step.title}
                   </p>
-                  <p className="text-brand-700 mt-0.5 text-[10px] leading-relaxed">
+                  <p className="text-zinc-400 mt-0.5 text-[10px] leading-relaxed">
                     {step.detail}
                   </p>
                 </div>
@@ -232,10 +232,10 @@ const OnboardingPage = () => {
             ))}
           </ol>
 
-          <div className="border-brand-500 bg-brand-200/60 mt-6 border p-3">
-            <p className="text-brand-800 flex items-center gap-1.5 text-[10px] font-semibold">
+          <div className="mt-6 rounded-lg border border-white/10 bg-white/[0.03] p-3">
+            <p className="text-zinc-200 flex items-center gap-1.5 text-[10px] font-semibold">
               <BadgeCheck
-                className="h-3.5 w-3.5 text-indigo-500"
+                className="h-3.5 w-3.5 text-indigo-400"
                 aria-hidden="true"
               />
               What happens next
@@ -244,11 +244,11 @@ const OnboardingPage = () => {
               {NEXT_UP.map((item) => (
                 <li
                   key={item}
-                  className="text-brand-700 flex items-start gap-1.5 text-[10px] leading-relaxed"
+                  className="flex items-start gap-1.5 text-[10px] leading-relaxed text-zinc-400"
                 >
                   <span
                     aria-hidden="true"
-                    className="mt-1.5 h-1 w-1 shrink-0 bg-indigo-500"
+                    className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-indigo-500"
                   />
                   {item}
                 </li>
@@ -257,33 +257,33 @@ const OnboardingPage = () => {
           </div>
         </aside>
 
-        <section className="border-brand-500 bg-brand-100 order-1 border p-6 shadow-[6px_6px_0_0_var(--bp-shadow-hard)] sm:p-7 lg:order-2">
-          <p className="text-brand-700 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
+        <section className="order-1 rounded-xl border border-white/10 bg-[#0e0e11] p-6 shadow-[0_40px_120px_-60px_rgba(0,0,0,1)] sm:p-7 lg:order-2">
+          <p className="text-zinc-400 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
             One last step
           </p>
-          <h1 className="text-brand-900 mt-1.5 text-2xl font-semibold tracking-tight">
+          <h1 className="text-white mt-1.5 text-2xl font-semibold tracking-tight">
             Welcome, {firstName}
           </h1>
-          <p className="text-brand-700 mt-1.5 max-w-md text-xs leading-relaxed">
+          <p className="text-zinc-400 mt-1.5 max-w-md text-xs leading-relaxed">
             Confirm how your name appears to the team, then jump into your
             workspace.
           </p>
 
-          <div className="border-brand-500 bg-brand-200/60 mt-5 flex items-center gap-4 border p-4">
-            <span className="relative flex h-16 w-16 shrink-0 items-center justify-center bg-indigo-600 text-lg font-bold text-white">
+          <div className="mt-5 flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+            <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-indigo-500 text-lg font-bold text-white">
               {initialsFor(previewName)}
-              <span className="border-brand-100 bg-brand-100 absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center border-2 text-indigo-600">
+              <span className="absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#0e0e11] bg-[#0e0e11] text-indigo-400">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
               </span>
             </span>
             <div className="min-w-0">
-              <p className="text-brand-700 font-mono text-[9px] font-semibold tracking-[0.14em] uppercase">
+              <p className="text-zinc-400 font-mono text-[9px] font-semibold tracking-[0.14em] uppercase">
                 Profile preview
               </p>
-              <p className="text-brand-900 mt-0.5 truncate text-sm font-semibold">
+              <p className="text-white mt-0.5 truncate text-sm font-semibold">
                 {previewName || "Your name"}
               </p>
-              <p className="text-brand-700 mt-0.5 text-[11px]">
+              <p className="text-zinc-400 mt-0.5 text-[11px]">
                 This is how teammates will see you.
               </p>
             </div>
@@ -298,13 +298,13 @@ const OnboardingPage = () => {
                 >
                   Display name
                 </label>
-                <span className="text-brand-700 text-[10px] tabular-nums">
+                <span className="text-zinc-400 text-[10px] tabular-nums">
                   {name.length}/40
                 </span>
               </div>
               <div className="relative">
                 <User
-                  className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+                  className="text-zinc-600 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
                   aria-hidden="true"
                 />
                 <input
@@ -321,7 +321,7 @@ const OnboardingPage = () => {
                   disabled={isSaving}
                 />
               </div>
-              <p className="text-brand-700 mt-1 text-[11px]">
+              <p className="text-zinc-400 mt-1 text-[11px]">
                 {DISPLAY_NAME_NOTE}
               </p>
             </div>
@@ -336,7 +336,7 @@ const OnboardingPage = () => {
               </label>
               <div className="relative">
                 <Camera
-                  className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+                  className="text-zinc-600 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
                   aria-hidden="true"
                 />
                 <input
@@ -351,10 +351,10 @@ const OnboardingPage = () => {
             </div>
 
             {projects.length > 0 && (
-              <div className="border-brand-500 bg-brand-200/60 border p-3">
-                <p className="text-brand-800 flex items-center gap-1.5 text-[11px] font-semibold">
+              <div className="border-white/10 bg-white/[0.03] border p-3">
+                <p className="text-zinc-200 flex items-center gap-1.5 text-[11px] font-semibold">
                   <ListChecks
-                    className="h-3.5 w-3.5 text-indigo-500"
+                    className="h-3.5 w-3.5 text-indigo-400"
                     aria-hidden="true"
                   />
                   You have access to{" "}
@@ -367,11 +367,11 @@ const OnboardingPage = () => {
                     <li key={project.id}>
                       <Link
                         href={`/projects/${project.id}`}
-                        className="text-brand-800 hover:border-brand-500 hover:bg-brand-100 hover:text-brand-900 flex items-center justify-between gap-2 border border-transparent px-2 py-1.5 text-[11px] font-medium transition-colors"
+                        className="flex items-center justify-between gap-2 rounded-md border border-transparent px-2 py-1.5 text-[11px] font-medium text-zinc-300 transition-colors hover:border-white/10 hover:bg-white/[0.04] hover:text-white"
                       >
                         <span className="truncate">{project.name}</span>
                         <ArrowRight
-                          className="text-brand-700 h-3.5 w-3.5 shrink-0"
+                          className="text-zinc-400 h-3.5 w-3.5 shrink-0"
                           aria-hidden="true"
                         />
                       </Link>
@@ -379,7 +379,7 @@ const OnboardingPage = () => {
                   ))}
                 </ul>
                 {projects.length > 5 && (
-                  <p className="text-brand-700 mt-1 px-2 text-[10px]">
+                  <p className="text-zinc-400 mt-1 px-2 text-[10px]">
                     +{projects.length - 5} more in your dashboard
                   </p>
                 )}
@@ -396,7 +396,7 @@ const OnboardingPage = () => {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="bp-btn bp-btn-primary h-11 flex-1"
+                className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-indigo-500 text-sm font-semibold text-white shadow-[0_18px_50px_-20px_rgba(99,102,241,0.9)] transition-colors hover:bg-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-400/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSaving ? (
                   <Loader2
@@ -412,7 +412,7 @@ const OnboardingPage = () => {
                 type="button"
                 onClick={() => void finish(null)}
                 disabled={isSaving}
-                className="bp-btn bp-btn-secondary h-11 px-4 text-xs"
+                className="inline-flex h-11 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-4 text-xs font-semibold text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Skip for now
               </button>

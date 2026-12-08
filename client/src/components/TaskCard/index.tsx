@@ -64,7 +64,7 @@ const TaskCard = ({
                         : "h-full gap-3 p-4"
                 } ${
                     isDragging
-                        ? "border-brand-900 scale-[1.01] shadow-[5px_5px_0_0_var(--bp-shadow-hard)]"
+                        ? "border-brand-900 scale-[1.01] shadow-[0_20px_50px_-24px_rgba(15,14,11,0.45)]"
                         : "border-brand-500 hover:border-brand-900 focus-within:border-brand-900"
                 }`}
             >
@@ -99,7 +99,7 @@ const TaskCard = ({
                                     onClick={() => setIsEditOpen(true)}
                                     title="Edit task"
                                     aria-label={`Edit task ${task.title}`}
-                                    className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-7 w-7 cursor-pointer items-center justify-center transition-colors"
+                                    className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors"
                                 >
                                     <Pencil className="h-3.5 w-3.5" />
                                 </button>
@@ -111,7 +111,7 @@ const TaskCard = ({
                                     disabled={isDeleting}
                                     title="Delete task"
                                     aria-label={`Delete task ${task.title}`}
-                                    className="text-brand-800 flex h-7 w-7 cursor-pointer items-center justify-center transition-colors hover:bg-red-100 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                                    className="text-brand-800 flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-red-100 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                                 >
                                     <Trash2 className="h-3.5 w-3.5" />
                                 </button>

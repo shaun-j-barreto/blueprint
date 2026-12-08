@@ -17,7 +17,7 @@ export default function MarketingPage() {
 
   return (
     <MotionProvider>
-      <div className="brand-light bg-brand-100 text-brand-800 relative min-h-screen overflow-x-clip">
+      <div className="surface-dark bg-background text-foreground relative min-h-screen overflow-x-clip">
         <Nav isSignedIn={isSignedIn} isPending={isPending} />
         <main>
           <Hero isSignedIn={isSignedIn} />

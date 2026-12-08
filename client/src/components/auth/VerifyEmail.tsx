@@ -120,18 +120,18 @@ const VerifyEmail = () => {
   if (isVerified) {
     return (
       <div className={authCardStyles}>
-        <span className="flex h-11 w-11 items-center justify-center border border-emerald-600/50 bg-emerald-600/[0.08] text-emerald-700">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/10 text-indigo-300">
           <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
         </span>
-        <h1 className="text-brand-900 mt-4 text-2xl font-semibold tracking-tight">
+        <h1 className="text-white mt-4 text-2xl font-semibold tracking-tight">
           Email confirmed
         </h1>
-        <p className="text-brand-700 mt-2 text-xs leading-relaxed">
+        <p className="text-zinc-400 mt-2 text-xs leading-relaxed">
           Your address is confirmed and you are signed in. Continue to your
           workspace to get started.
         </p>
 
-        <Link href={nextPath} className="bp-btn bp-btn-primary mt-6 w-full">
+        <Link href={nextPath} className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-500 text-sm font-semibold text-white transition-colors hover:bg-indigo-400">
           Continue to BluePrint
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
@@ -141,18 +141,18 @@ const VerifyEmail = () => {
 
   return (
     <div className={authCardStyles}>
-      <span className="border-brand-500 bg-brand-200 text-brand-700 flex h-11 w-11 items-center justify-center border">
+      <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-400">
         {errorCode ? (
-          <ShieldAlert className="h-5 w-5 text-amber-600" aria-hidden="true" />
+          <ShieldAlert className="h-5 w-5 text-red-400" aria-hidden="true" />
         ) : (
-          <MailCheck className="h-5 w-5 text-indigo-500" aria-hidden="true" />
+          <MailCheck className="h-5 w-5 text-indigo-400" aria-hidden="true" />
         )}
       </span>
 
-      <h1 className="text-brand-900 mt-4 text-2xl font-semibold tracking-tight">
+      <h1 className="text-white mt-4 text-2xl font-semibold tracking-tight">
         {errorCode ? "Confirmation link problem" : "Confirm your email"}
       </h1>
-      <p className="text-brand-700 mt-2 text-xs leading-relaxed">
+      <p className="text-zinc-400 mt-2 text-xs leading-relaxed">
         {errorCode
           ? "This link could not be used, but you can request a fresh one."
           : "One quick step before your workspace opens: confirm that this email address belongs to you."}
@@ -166,22 +166,22 @@ const VerifyEmail = () => {
       )}
 
       {!errorCode && (
-        <div className="border-brand-500 bg-brand-200/60 mt-4 border p-3.5">
-          <p className="text-brand-800 flex items-center gap-1.5 text-xs font-semibold">
+        <div className="mt-4 rounded-lg border border-white/10 bg-white/[0.03] p-3.5">
+          <p className="text-zinc-200 flex items-center gap-1.5 text-xs font-semibold">
             <MailCheck
-              className="h-3.5 w-3.5 text-indigo-500"
+              className="h-3.5 w-3.5 text-indigo-400"
               aria-hidden="true"
             />
             {sent ? "Check your inbox" : "Open the link we sent"}
           </p>
-          <p className="text-brand-700 mt-1 text-[11px] leading-relaxed">
+          <p className="text-zinc-400 mt-1 text-[11px] leading-relaxed">
             {sent ? (
               <>
                 We sent a confirmation link
                 {email ? (
                   <>
                     {" "}
-                    to <strong className="text-brand-900">{email}</strong>
+                    to <strong className="text-white">{email}</strong>
                   </>
                 ) : null}
                 . It expires in one hour.
@@ -200,7 +200,7 @@ const VerifyEmail = () => {
           </label>
           <div className="relative">
             <Mail
-              className="text-brand-700/70 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+              className="text-zinc-600 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -227,7 +227,7 @@ const VerifyEmail = () => {
         {notice && (
           <p
             role="status"
-            className="border border-emerald-600/40 bg-emerald-600/[0.06] px-3 py-2.5 text-xs font-medium text-emerald-700"
+            className="border border-indigo-400/30 bg-indigo-500/10 px-3 py-2.5 text-xs font-medium text-indigo-300"
           >
             {notice}
           </p>
@@ -236,7 +236,7 @@ const VerifyEmail = () => {
         <button
           type="submit"
           disabled={isSending}
-          className="bp-btn bp-btn-secondary w-full"
+          className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-indigo-500 text-sm font-semibold text-white shadow-[0_18px_50px_-20px_rgba(99,102,241,0.9)] transition-colors hover:bg-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-400/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSending ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -251,11 +251,11 @@ const VerifyEmail = () => {
         </button>
       </form>
 
-      <p className="text-brand-700 mt-5 text-center text-xs">
+      <p className="text-zinc-400 mt-5 text-center text-xs">
         Already confirmed?{" "}
         <Link
           href={loginHref(nextPath)}
-          className="text-brand-900 font-semibold underline-offset-2 hover:underline"
+          className="text-white font-semibold underline-offset-2 hover:underline"
         >
           Sign in
         </Link>

@@ -54,7 +54,7 @@ export const UserAvatar = ({
     return (
         <span
             title={title ?? name}
-            className={`bg-brand-400 text-brand-800 relative flex shrink-0 items-center justify-center overflow-hidden border font-semibold uppercase ${box} ${
+            className={`bg-brand-400 text-brand-800 relative flex shrink-0 items-center justify-center overflow-hidden rounded-md border font-semibold uppercase ${box} ${
                 name ? "border-brand-500" : "border-brand-600 border-dashed"
             } ${className}`}
         >
@@ -96,13 +96,13 @@ const TaskChip = ({
 
     return (
         <span
-            className={`inline-flex max-w-full items-center gap-1.5 border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] uppercase ${
+            className={`inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] uppercase ${
                 weight === "medium" ? "font-medium" : ""
             } ${
                 meta?.chip ?? "border-brand-500 bg-brand-300 text-brand-700"
             } ${className}`}
         >
-            {meta && <span className={`h-1.5 w-1.5 shrink-0 ${meta.dot}`} />}
+            {meta && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot}`} />}
             <span className="truncate">{text}</span>
         </span>
     );
@@ -161,7 +161,7 @@ export const TagChips = ({ tags, max = 3, className = "" }: TagChipsProps) => {
                 <span
                     key={tag}
                     title={`#${tag}`}
-                    className="bg-brand-400/70 text-brand-800 border-brand-500 inline-flex max-w-[140px] items-center border px-1.5 py-0.5 text-[11px] font-medium dark:bg-white/5"
+                    className="inline-flex max-w-[140px] items-center rounded-md border border-brand-500 bg-brand-400/70 px-1.5 py-0.5 text-[11px] font-medium text-brand-800 dark:bg-white/5"
                 >
                     <span className="truncate">#{tag}</span>
                 </span>
@@ -169,7 +169,7 @@ export const TagChips = ({ tags, max = 3, className = "" }: TagChipsProps) => {
             {hidden > 0 && (
                 <span
                     title={items.join(", ")}
-                    className="text-brand-800 text-[11px] font-medium"
+                    className="rounded-full border border-brand-500 px-1.5 text-[11px] font-medium text-brand-700"
                 >
                     +{hidden}
                 </span>
