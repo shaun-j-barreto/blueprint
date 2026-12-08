@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "tokenrouter": {
+      "name": "TokenRouter",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://api.tokenrouter.com/v1"
+      },
+      "models": {
+        "deepseek-flash-free": {
+          "modelID": "deepseek/deepseek-v4.1-flash-1017-free",
+          "name": "DeepSeek V4.1 Flash (Free)",
+          "limit": {
+            "context": 1048576,
+            "output": 393216
+          }
+        }
+      }
+    }
+  }
+}

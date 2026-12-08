@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 *,
 *::before,
@@ -19,50 +21,635 @@ body,
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* 2. Setup your semantic tokens */
+/*
+ * Design tokens.
+ *
+ * The dashboard keeps its warm "paper" palette so the existing light/dark
+ * toggle still reads like BluePrint. Pre-auth surfaces get their own midnight
+ * token scope (`.surface-dark`) further down. Radius is a real scale again;
+ * only tags, icon tiles, avatars, status dots and count badges round.
+ */
 @theme {
-  --color-brand-100: #ffffff;
-  --color-brand-200: #f8fafc;
-  --color-brand-300: #f4f7fa;
-  --color-brand-400: #f1f5f9;
-  --color-brand-500: #e2e8f0;
-  --color-brand-600: #cbd5e1;
-  --color-brand-700: #64748b;
-  --color-brand-800: #334155;
-  --color-brand-900: #070a13;
+  --color-brand-100: #f7f4ed;
+  --color-brand-200: #f0ece4;
+  --color-brand-300: #e8e3d8;
+  --color-brand-400: #ddd7ca;
+  --color-brand-500: #c9c2b3;
+  --color-brand-600: #8c8578;
+  --color-brand-700: #5c564c;
+  --color-brand-800: #2b2822;
+  --color-brand-900: #0f0e0b;
 
+  --radius: 0.625rem;
+  --radius-xs: calc(var(--radius) * 0.4);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Restrained depth. Structural surfaces stay flat; elevated surfaces get a
+     hairline plus one soft shadow instead of the old hard offset. */
+  --bp-shadow-soft-sm: 0 1px 2px rgba(15, 14, 11, 0.08);
+  --bp-shadow-soft:
+    0 1px 2px rgba(15, 14, 11, 0.06),
+    0 18px 38px -26px rgba(15, 14, 11, 0.35);
+  --bp-shadow-soft-lg:
+    0 1px 2px rgba(15, 14, 11, 0.08),
+    0 28px 70px -38px rgba(15, 14, 11, 0.45);
 }
 
-/* 3. Handle the swap safely using CSS cascading rules */
 @layer theme {
   .dark {
-    --color-brand-900: #e2e8f0;
-    --color-brand-800: #94a3b8;
-    --color-brand-700: #475569;
-    --color-brand-600: #334155;
-    --color-brand-500: #1e293b;
-    --color-brand-400: #111827;
-    --color-brand-300: #0b0f19;
-    --color-brand-200: #070a10;
-    --color-brand-100: #030406;
+    --color-brand-900: #f3efe6;
+    --color-brand-800: #d6cfc2;
+    --color-brand-700: #a79f90;
+    --color-brand-600: #5a5447;
+    --color-brand-500: #3b372e;
+    --color-brand-400: #232019;
+    --color-brand-300: #1a1814;
+    --color-brand-200: #12110e;
+    --color-brand-100: #0c0b09;
 
+    --bp-shadow-soft-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --bp-shadow-soft:
+      0 1px 2px rgba(0, 0, 0, 0.45),
+      0 18px 38px -26px rgba(0, 0, 0, 0.8);
+    --bp-shadow-soft-lg:
+      0 1px 2px rgba(0, 0, 0, 0.55),
+      0 28px 70px -38px rgba(0, 0, 0, 0.9);
   }
 }
 
-html body .wx-willow-dark-theme {
-  /* Main Background */
-  --wx-background: #000000 !important;
+@layer base {
+  html {
+    @apply font-sans;
+  }
 
-  /* Borders */
-  --wx-gantt-border: 1px solid #1f2937 !important;
-  --wx-timescale-border: 1px solid #1f2937 !important;
+  ::selection {
+    background: var(--color-brand-900);
+    color: var(--color-brand-100);
+  }
 
-  /* Interactive Elements */
-  --wx-gantt-select-color: #111827 !important;
-  --wx-tooltip-background: #0a0a0a !important;
+  /* The dashboard is square by design. Third-party widgets are squared here
+     because the former global `border-radius: 0 !important` reset is gone. */
+  dialog,
+  .task-data-grid,
+  .task-data-grid .MuiDataGrid-root,
+  .task-timeline .wx-theme,
+  .task-timeline .wx-gantt,
+  .task-timeline .wx-area,
+  .task-timeline .wx-chart,
+  .recharts-wrapper,
+  .recharts-surface {
+    border-radius: 0;
+  }
 
-  /* Text */
-  --wx-color-font: #f3f4f6 !important;
-  --wx-grid-header-font-color: #9ca3af !important;
-  --wx-timescale-font-color: #9ca3af !important;
+  *::-webkit-scrollbar-thumb {
+    border-radius: 0;
+  }
+}
+
+/* Shared dashboard primitives. Structural controls stay square; metadata
+   chips get a subtle radius and hairline border. */
+@layer components {
+  .bp-btn {
+    @apply focus-visible:ring-brand-900 focus-visible:ring-offset-brand-100 inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-none border px-5 text-sm font-semibold tracking-[-0.01em] transition-colors duration-150 select-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .bp-btn-primary {
+    @apply border-brand-900 bg-brand-900 text-brand-100;
+    box-shadow: var(--bp-shadow-soft-sm);
+  }
+
+  .bp-btn-primary:hover:not(:disabled) {
+    @apply bg-brand-800;
+  }
+
+  .bp-btn-primary:active:not(:disabled) {
+    box-shadow: none;
+  }
+
+  .bp-btn-secondary {
+    @apply border-brand-900 bg-brand-100 text-brand-900 hover:bg-brand-900 hover:text-brand-100;
+  }
+
+  .bp-btn-ghost {
+    @apply text-brand-800 hover:border-brand-500 hover:bg-brand-200 hover:text-brand-900 border-transparent bg-transparent;
+  }
+
+  .bp-input {
+    @apply border-brand-500 bg-brand-100 text-brand-900 placeholder:text-brand-700/70 focus:border-brand-900 focus:ring-brand-900/15 h-11 w-full rounded-none border px-3 text-sm transition-colors focus:ring-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .bp-panel {
+    @apply border-brand-500 bg-brand-100 rounded-none border;
+  }
+
+  .bp-tag {
+    @apply border-brand-500 text-brand-700 inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase;
+  }
+
+  .bp-eyebrow {
+    @apply text-brand-700 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase;
+  }
+
+  /* Square icon button used in dashboard toolbars. */
+  .bp-icon-button {
+    @apply border-brand-500 text-brand-700 hover:bg-brand-200 hover:text-brand-900 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-none border transition-colors;
+  }
+
+  /* Small rounded metadata badge for counts. */
+  .bp-count {
+    @apply border-brand-500 bg-brand-100 text-brand-700 inline-flex min-w-5 items-center justify-center rounded-full border px-1.5 font-mono text-[10px] font-semibold tabular-nums;
+  }
+}
+
+/*
+ * Scoped SVAR Gantt theme.
+ *
+ * The chart inherits the app's brand tokens, and the global overrides that
+ * previously forced pure black on every Gantt are intentionally gone.
+ */
+.task-timeline .wx-theme {
+  height: 100%;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+}
+
+.task-timeline .wx-theme.wx-willow-theme,
+.task-timeline .wx-theme.wx-willow-dark-theme {
+  --wx-background: var(--color-brand-100);
+  --wx-background-alt: var(--color-brand-200);
+  --wx-background-hover: var(--color-brand-300);
+  --wx-color-font: var(--color-brand-900);
+  --wx-color-font-alt: var(--color-brand-700);
+  --wx-color-font-disabled: var(--color-brand-700);
+  --wx-color-secondary-font: var(--wx-color-primary);
+  --wx-color-secondary-font-hover: var(--wx-color-primary);
+  --wx-color-secondary-border: var(--wx-color-primary);
+  --wx-gantt-border-color: var(--color-brand-500);
+  --wx-gantt-border: 1px solid var(--color-brand-500);
+  --wx-timescale-border: 1px solid var(--color-brand-500);
+  --wx-timescale-font-color: var(--color-brand-700);
+  --wx-grid-header-font-color: var(--color-brand-700);
+  --wx-grid-body-font-color: var(--color-brand-900);
+  --wx-grid-header-text-transform: none;
+  --wx-gantt-select-color: var(--color-brand-300);
+  --wx-gantt-icon-color: var(--color-brand-700);
+  --wx-icon-color: var(--color-brand-700);
+  --wx-gantt-holiday-background: var(--color-brand-400);
+  --wx-gantt-holiday-color: var(--color-brand-700);
+  --wx-gantt-link-marker-background: var(--color-brand-100);
+  --wx-gantt-link-marker-color: var(--color-brand-700);
+  --wx-tooltip-background: var(--color-brand-100);
+  --wx-tooltip-font-color: var(--color-brand-900);
+  --wx-tooltip-border: 1px solid var(--color-brand-500);
+}
+
+.task-timeline .wx-theme.wx-willow-theme {
+  --wx-color-primary: #4f46e5;
+  --wx-color-primary-selected: #e0e7ff;
+  --wx-color-primary-font: #ffffff;
+  --wx-gantt-task-color: #4f46e5;
+  --wx-gantt-task-fill-color: #4338ca;
+  --wx-gantt-task-border-color: #312e81;
+  --wx-gantt-task-font-color: #ffffff;
+  --wx-gantt-summary-color: #0f0e0b;
+  --wx-gantt-summary-fill-color: #2b2822;
+  --wx-gantt-summary-border-color: #0f0e0b;
+  --wx-gantt-summary-font-color: #f7f4ed;
+  --wx-gantt-milestone-color: #6366f1;
+  --wx-gantt-link-color: var(--color-brand-600);
+  --wx-gantt-link-color-hovered: var(--color-brand-700);
+}
+
+.task-timeline .wx-theme.wx-willow-dark-theme {
+  --wx-color-primary: #818cf8;
+  --wx-color-primary-selected: rgba(129, 140, 248, 0.18);
+  --wx-color-primary-font: #0c0b09;
+  --wx-gantt-task-color: #818cf8;
+  --wx-gantt-task-fill-color: #6366f1;
+  --wx-gantt-task-border-color: #4f46e5;
+  --wx-gantt-task-font-color: #0c0b09;
+  --wx-gantt-summary-color: #d6cfc2;
+  --wx-gantt-summary-fill-color: #a79f90;
+  --wx-gantt-summary-border-color: #d6cfc2;
+  --wx-gantt-summary-font-color: #0c0b09;
+  --wx-gantt-milestone-color: #a5b4fc;
+  --wx-gantt-link-color: var(--color-brand-600);
+  --wx-gantt-link-color-hovered: var(--color-brand-500);
+  --wx-tooltip-background: var(--color-brand-200);
+}
+
+/* Directory drawers use short, reduced-motion-aware entrance animations. */
+@keyframes directory-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes directory-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Sidebar navigation uses a thin, theme-aware scrollbar. */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-brand-600) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-brand-600);
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand-700);
+}
+
+/* Native scrollbars inside the chart must follow the brand palette too. */
+.task-timeline .wx-gantt,
+.task-timeline .wx-area,
+.task-timeline .wx-chart {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-brand-600) var(--color-brand-200);
+}
+
+.task-timeline .wx-gantt::-webkit-scrollbar,
+.task-timeline .wx-area::-webkit-scrollbar,
+.task-timeline .wx-chart::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.task-timeline .wx-gantt::-webkit-scrollbar-track,
+.task-timeline .wx-area::-webkit-scrollbar-track,
+.task-timeline .wx-chart::-webkit-scrollbar-track {
+  background: var(--color-brand-200);
+}
+
+.task-timeline .wx-gantt::-webkit-scrollbar-thumb,
+.task-timeline .wx-area::-webkit-scrollbar-thumb,
+.task-timeline .wx-chart::-webkit-scrollbar-thumb {
+  background: var(--color-brand-500);
+}
+
+/*
+ * Table row actions stay reachable on touch/keyboard devices and only hide
+ * behind a hover/focus reveal when a real pointer is available.
+ */
+@media (min-width: 640px) and (hover: hover) {
+  .task-data-grid .MuiDataGrid-row .task-row-actions {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+  }
+
+  .task-data-grid .MuiDataGrid-row:hover .task-row-actions,
+  .task-data-grid .MuiDataGrid-row:focus-within .task-row-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Pre-auth surfaces are dark-only. The tokens are scoped so the dashboard's
+   `.dark` toggle can never invert marketing, auth or onboarding. */
+.surface-dark {
+  color-scheme: dark;
+  --background: #08080a;
+  --foreground: #fafafa;
+  --card: #0e0e11;
+  --card-foreground: #fafafa;
+  --popover: #121216;
+  --popover-foreground: #fafafa;
+  --primary: #6366f1;
+  --primary-foreground: #ffffff;
+  --secondary: #15151a;
+  --secondary-foreground: #fafafa;
+  --muted: #15151a;
+  --muted-foreground: #a1a1aa;
+  --accent: #1b1b22;
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: rgba(129, 140, 248, 0.5);
+  --chart-1: #818cf8;
+  --chart-2: #a5b4fc;
+  --chart-3: #6366f1;
+  --chart-4: #c7d2fe;
+  --chart-5: #4f46e5;
+  --bp-shadow-soft-sm: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --bp-shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.6), 0 22px 50px -30px rgba(0, 0, 0, 0.9);
+  --bp-shadow-soft-lg: 0 1px 2px rgba(0, 0, 0, 0.7), 0 36px 90px -44px rgba(0, 0, 0, 1);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.surface-dark ::selection {
+  background: #6366f1;
+  color: #ffffff;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Marketing                                                                */
+/* -------------------------------------------------------------------------- */
+
+/* Drafting-paper backdrop used behind the hero and the auth brand panel. */
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(79, 70, 229, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(79, 70, 229, 0.075) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.blueprint-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(129, 140, 248, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(129, 140, 248, 0.12) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.blueprint-fade {
+  -webkit-mask-image: radial-gradient(
+    ellipse 85% 75% at 50% 35%,
+    #000 30%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 85% 75% at 50% 35%,
+    #000 30%,
+    transparent 100%
+  );
+}
+
+/* Tile spotlight that follows the cursor (see FeatureBento). */
+.spotlight-card {
+  background-image: radial-gradient(
+    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(99, 102, 241, 0.11),
+    transparent 72%
+  );
+}
+
+/* The same cursor spotlight, tuned for glass cards on the dark sections. */
+.spotlight-card-dark {
+  background-image: radial-gradient(
+    280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(129, 140, 248, 0.13),
+    transparent 72%
+  );
+}
+
+/* Faint drafting grid used inside light "sheet" cards on dark backgrounds. */
+.blueprint-paper {
+  background-image:
+    linear-gradient(to right, rgba(79, 70, 229, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(79, 70, 229, 0.055) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Sweeping highlight for primary calls to action. */
+.shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transform: translateX(-130%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.38),
+    transparent
+  );
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shine:hover::after,
+.shine:focus-visible::after {
+  transform: translateX(130%) skewX(-18deg);
+}
+
+@keyframes marquee-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-x {
+  animation: marquee-x 38s linear infinite;
+}
+
+.marquee-pause:hover .animate-marquee-x {
+  animation-play-state: paused;
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.animate-float-y {
+  animation: float-y 7s ease-in-out infinite;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast-in {
+  animation: toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Native <dialog> is used for confirmation prompts in settings. */
+dialog::backdrop {
+  background: rgba(7, 10, 19, 0.5);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee-x,
+  .animate-float-y {
+    animation: none !important;
+  }
+
+  .shine::after {
+    display: none;
+  }
+}
+/*
+ ---break---
+ */
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+/*
+ ---break---
+ */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+/*
+ ---break---
+ */
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }

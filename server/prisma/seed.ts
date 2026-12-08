@@ -44,7 +44,73 @@ async function deleteAllData(orderedFileNames: string[]) {
   }
 }
 
+// Seed rows are inserted with explicit ids, which does not advance the
+// PostgreSQL sequences behind the serial columns. Resetting them prevents the
+// next INSERT (e.g. an uploaded attachment) from reusing an existing id.
+const SERIAL_TABLES = [
+  { table: "Team", idColumn: "id" },
+  { table: "Project", idColumn: "id" },
+  { table: "ProjectTeam", idColumn: "id" },
+  { table: "User", idColumn: "userId" },
+  { table: "Task", idColumn: "id" },
+  { table: "Attachment", idColumn: "id" },
+  { table: "Comment", idColumn: "id" },
+  { table: "TaskAssignment", idColumn: "id" },
+] as const;
+
+async function resetSequences() {
+  for (const { table, idColumn } of SERIAL_TABLES) {
+    await prisma.$queryRawUnsafe(
+      `SELECT setval(pg_get_serial_sequence('"${table}"', '${idColumn}'), COALESCE((SELECT MAX("${idColumn}") FROM "${table}"), 0) + 1, false)`,
+    );
+    console.log(`Reset id sequence for ${table}`);
+  }
+}
+
+type SeedUser = {
+  userId: number;
+  username: string;
+  [key: string]: unknown;
+};
+
+/**
+ * seedData/user.json predates authentication. Prisma now exposes the primary
+ * key as `id` and requires an email, so the legacy shape is mapped on the way
+ * in and the JSON stays untouched.
+ */
+function toSeedUser(raw: SeedUser) {
+  const { userId, ...rest } = raw;
+
+  return {
+    ...rest,
+    id: userId,
+    email: `${raw.username.toLowerCase()}@seed.blueprint.local`,
+  };
+}
+
 async function main() {
+  if (process.env.NODE_ENV === "production") {
+    console.error(
+      "Refusing to seed with NODE_ENV=production. This script deletes users, sessions, projects, and tasks.",
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  if (!process.argv.includes("--yes")) {
+    console.error(
+      [
+        "This script wipes every user, session, invitation, project, and task,",
+        "then reloads the legacy JSON fixtures.",
+        "",
+        "Re-run with --yes only against a scratch database:",
+        "  npm run seed -- --yes",
+      ].join("\n"),
+    );
+    process.exitCode = 1;
+    return;
+  }
+
   // Resolves the path relative to the runtime location
   const dataDirectory = path.join(process.cwd(), "prisma", "seedData");
 
@@ -77,13 +143,18 @@ async function main() {
 
     try {
       for (const data of jsonData) {
-        await model.create({ data });
+        await model.create({
+          data: modelKey === "user" ? toSeedUser(data) : data,
+        });
       }
       console.log(`Seeded ${modelKey} with ${jsonData.length} records.`);
     } catch (error) {
       console.error(`Error seeding data for ${modelKey}:`, error);
     }
   }
+
+  console.log("Resetting id sequences...");
+  await resetSequences();
 }
 
 main()

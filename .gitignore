@@ -1,3 +1,5 @@
+.env
+!.env.example
 client/node_modules
 server/node_modules
 client/dist/
@@ -9,3 +11,4 @@ client/.DS_Store
 server/.DS_Store
 client/.next/
 server/src/generated/
+*.tsbuildinfo

@@ -1,0 +1,140 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "auth-feature", "non-aws", "deployment"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Server (typecheck, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: blueprint_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/blueprint_test?schema=public
+      BETTER_AUTH_SECRET: ci-only-secret-that-is-long-enough-for-better-auth
+      BETTER_AUTH_URL: http://localhost:3000
+      CLIENT_ORIGIN: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Typecheck (app and tests)
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Apply migrations to the test database
+        run: npm run test:db:setup
+
+      - name: Integration tests
+        run: npm test
+
+  client:
+    name: Client (lint, typecheck, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
+
+  compose:
+    name: Production Compose smoke test
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_USER: blueprint
+      POSTGRES_PASSWORD: ci-postgres-password
+      POSTGRES_DB: blueprint
+      BETTER_AUTH_SECRET: ci-only-secret-that-is-long-enough-for-better-auth
+      PUBLIC_APP_URL: http://localhost:3000
+      APP_DOMAIN: localhost
+      SMTP_HOST: ""
+      MAIL_FROM: "BluePrint <no-reply@blueprint.local>"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build production images
+        run: docker compose -f docker-compose.prod.yml build
+
+      - name: Start database, migrations, API, and client
+        # Caddy is intentionally omitted: it needs a real domain and certificates.
+        # Dependencies pull in `db` and the one-shot `migrate` service.
+        run: docker compose -f docker-compose.prod.yml up -d server client
+
+      - name: Wait for the API through the Next.js rewrite
+        run: |
+          for attempt in $(seq 1 60); do
+            if docker compose -f docker-compose.prod.yml exec -T client \
+              wget -qO- http://127.0.0.1:3000/backend/health; then
+              echo "API is healthy through Next.js"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API did not become healthy in time" >&2
+          exit 1
+
+      - name: Check the landing page renders
+        run: |
+          docker compose -f docker-compose.prod.yml exec -T client \
+            wget -qO- http://127.0.0.1:3000/ | grep -qi "BluePrint"
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.prod.yml logs --no-color
+
+      - name: Tear down
+        if: always()
+        run: docker compose -f docker-compose.prod.yml down -v
