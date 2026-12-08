@@ -70,6 +70,15 @@ app.use(
 );
 
 // Routes
+
+// Liveness probe for the hosting platform and uptime monitors. It deliberately
+// avoids the database so keepalive pings keep the API warm without waking Neon
+// (which would burn compute hours and defeat scale-to-zero). `/health` stays the
+// readiness check that proves the database is reachable.
+app.get("/live", (_req: Request, res: Response): void => {
+  res.json({ status: "ok" });
+});
+
 app.get("/health", async (_req: Request, res: Response): Promise<void> => {
   try {
     await prisma.$queryRaw`SELECT 1`;

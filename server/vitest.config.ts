@@ -41,7 +41,10 @@ export default defineConfig({
     env: {
       DATABASE_URL: databaseUrl,
       NODE_ENV: "test",
-      // Keep email previews out of the test log and exercise the no-SMTP path.
+      // Force the log-only transport: tests must never reach Brevo or SMTP, even
+      // when server/.env holds real credentials.
+      MAIL_TRANSPORT: "console",
+      BREVO_API_KEY: "",
       SMTP_HOST: "",
     },
   },

@@ -109,12 +109,14 @@ export const createAuth = (database: AuthDatabase) =>
       database: { generateId: "serial" },
       // The API is reached through the Next.js rewrite, which sets
       // x-forwarded-for. Without a resolvable client IP every caller shares a
-      // single rate-limit bucket. Caddy and Next sit on the private Compose
-      // network, so their Docker bridge addresses are trusted and stripped
-      // from the right side of the chain; the first public address is the
-      // real client.
+      // single rate-limit bucket. Edge platforms (Vercel, Render) also expose
+      // x-real-ip with the actual client, so it is preferred when present and
+      // x-forwarded-for remains the fallback. Caddy and Next sit on the private
+      // Compose network, so their Docker bridge addresses are trusted and
+      // stripped from the right side of the chain; the first public address is
+      // the real client.
       ipAddress: {
-        ipAddressHeaders: ["x-forwarded-for"],
+        ipAddressHeaders: ["x-real-ip", "x-forwarded-for"],
         trustedProxies: ["172.16.0.0/12"],
       },
     },
