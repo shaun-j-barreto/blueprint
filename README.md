@@ -1,19 +1,49 @@
 # BluePrint
 
-BluePrint is a small-team project workspace: projects, tasks in board/list/table/
-timeline views, attachments, comments, and a role-aware members area with email
+A small-team project workspace: projects, tasks in board/list/table/timeline
+views, attachments, comments, and a role-aware members area with email
 invitations. Public sign-up requires email confirmation; invited teammates are
 verified by their invitation link.
+
+**Live demo:** <https://blueprint-beryl-theta.vercel.app>
+
+> This is a resume/demo deployment, not a multi-tenant product. Public sign-ups
+> join the same workspace. Keep the data illustrative and clean up accounts
+> periodically.
 
 ## Stack
 
 - **Client** — Next.js 16 (App Router), React 19, Redux Toolkit + RTK Query,
   MUI X data grid, Tailwind CSS 4, Better Auth client.
-- **Server** — Express 5, Prisma 7 (PostgreSQL), Better Auth, Zod, Nodemailer.
+- **Server** — Express 5, Prisma 7 (PostgreSQL), Better Auth, Zod, Nodemailer
+  SMTP or the Brevo HTTP API.
+- **Database** — PostgreSQL 17 (Neon Free in production).
 - **Tests** — Vitest + Supertest integration suites against a real PostgreSQL
   database.
-- **Delivery** — GitHub Actions, Docker Compose (app, PostgreSQL, Mailpit), and a
-  production Compose stack behind Caddy.
+- **Delivery** — Vercel Hobby (client), Render Free (API), Neon Free (database),
+  Brevo Free (mail), GitHub Actions, and Docker Compose for local work and
+  optional self-hosting.
+
+## Architecture
+
+```text
+Browser
+  │  same-origin requests only
+  ▼
+Vercel  (Next.js App Router, edge + serverless)
+  │  /api/auth/*  and  /backend/*  rewritten to the API
+  ▼
+Render  (Express API, Free instance, Singapore)
+  │
+  ▼
+Neon    (PostgreSQL, AWS ap-southeast-1 / Singapore)
+
+Mail: Brevo HTTP API over port 443
+```
+
+The browser never talks to Express directly, so the session cookie stays
+first-party on the Vercel domain. `client/next.config.ts` performs the rewrite
+using `API_INTERNAL_URL`.
 
 ## Roles
 
@@ -27,9 +57,9 @@ verified by their invitation link.
 Project roles are separate: `MANAGER`, `CONTRIBUTOR`, `VIEWER`. A project always
 keeps at least one manager, and the workspace always keeps at least one owner.
 
-Invitations are delivered by email when SMTP is configured. Without SMTP the
-server prints the invitation link to its log, and the settings screen always
-offers a copyable link.
+Invitations are delivered by email when a mail transport is configured. Without
+one the server prints the invitation link to its log, and the settings screen
+always offers a copyable link.
 
 ## Local development
 
@@ -80,9 +110,9 @@ the browser in, and returns to `/verify-email?verified=1`. The same page can
 resend a link and explains expired or invalid ones.
 
 Invitation links already prove control of the invited address, so those accounts
-are created verified and skip the extra round-trip. Without SMTP configured, the
-confirmation link is printed to the server log, which is enough for local
-testing.
+are created verified and skip the extra round-trip. Without a mail transport
+configured, the confirmation link is printed to the server log, which is enough
+for local testing.
 
 ## Tests
 
@@ -102,7 +132,16 @@ member deactivation/reactivation, invitation lifecycle (create, duplicate,
 preview, wrong recipient, accept, resend, revoke, expiry), project scoping,
 project member management, last-manager protection, and assignee restrictions.
 
-## Docker Compose
+The client checks are separate:
+
+```bash
+cd client
+npx tsc --noEmit
+npm run lint
+npm run build
+```
+
+## Docker Compose (local)
 
 ```bash
 cp .env.example .env     # set BETTER_AUTH_SECRET
@@ -123,143 +162,152 @@ docker compose run --rm migrate npm run seed -- --yes
 `prisma/seed.ts` refuses to run when `NODE_ENV=production`, and requires the
 `--yes` flag because it deletes all users, sessions, projects, and tasks first.
 
-## Free production deployment
+`docker-compose.prod.yml` and `deploy/Caddyfile` remain in the repository for a
+single-VM self-hosted setup (Caddy terminates TLS, Next.js proxies to Express,
+PostgreSQL runs in a private container). That stack is **not** the current
+deployment; the sections below describe what is live.
 
-The reference deployment is one Oracle Cloud Always Free ARM VM running
-`docker-compose.prod.yml`: Caddy terminates TLS, Next.js proxies to Express, and
-PostgreSQL runs in a private container on a named volume. Nothing in this stack
-requires a paid service.
+## Deployment — Vercel + Render + Neon + Brevo
 
-> This is a resume/demo deployment, not a multi-tenant product. Public sign-ups
-> join the same workspace. Keep the data illustrative and clean up accounts
-> periodically.
+Everything here fits free tiers and needs no card. Create the services in the
+order below: Vercel first, because Render and the auth configuration need the
+final client origin.
 
-### 1. Provision the host
+### 1. Vercel (client)
 
-1. Create an Oracle Cloud account (a card is required for identity verification,
-   but Always Free resources are not charged).
-2. Create an **Ampere A1.Flex** instance with **Ubuntu 24.04** and a public IPv4
-   address. 2 OCPU / 12 GB stays inside the Always Free allowance.
-3. Add ingress rules for TCP `80`, TCP `443`, and UDP `443`.
-4. If ARM capacity is unavailable, retry another availability domain or use the
-   GCP Always Free `e2-micro` fallback (add 2 GB of swap before building images).
+1. **New Project** → import the repository → set **Root Directory** to `client`.
+2. Framework preset: **Next.js**. Node 24.
+3. Environment variables:
 
-### 2. Point a free subdomain at it
+   | Variable | Value |
+   | --- | --- |
+   | `API_INTERNAL_URL` | `<Render service URL>` |
+   | `NEXT_PUBLIC_API_BASE_URL` | `/backend` |
+   | `NEXT_PUBLIC_SITE_URL` | `https://<vercel-domain>` |
 
-Create a subdomain at [DuckDNS](https://www.duckdns.org) and set its IP to the
-VM's public address. DuckDNS resolves to `https://<name>.duckdns.org`; Caddy
-obtains and renews the certificate automatically.
+   `API_INTERNAL_URL` can be added later, but it is read at **build time** —
+   changing it requires a redeploy.
+4. Deploy and note the production domain.
 
-### 3. Create the mail sender
+### 2. Neon (database)
 
-Brevo's free plan includes 300 transactional emails per day and SMTP relay on
-port 587:
+1. Create a project in **AWS ap-southeast-1 (Singapore)** — the same region as
+   Render, see [Region alignment](#region-alignment).
+2. Copy both connection strings from the project dashboard:
+   - **Pooled** (`...-pooler...`) — used at runtime by the API.
+   - **Direct** — used once for migrations.
+3. Apply the schema with the direct URL, inline:
 
-1. Create a Brevo account and verify the sender address you will use.
-2. Copy the SMTP login and SMTP key from **SMTP & API → SMTP**.
-3. Set `MAIL_FROM` to that verified sender.
+   ```bash
+   cd server
+   DATABASE_URL="<direct URL>" npx prisma migrate deploy
+   ```
 
-### 4. Install Docker
+4. Do **not** seed Neon with local demo data. The hosted database starts empty;
+   the first owner is created by signing up and then promoting the account:
 
-```bash
-curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker "$USER"
-newgrp docker
-```
+   ```sql
+   UPDATE "User" SET role = 'OWNER' WHERE email = 'you@example.com';
+   ```
 
-### 5. Configure the stack
+### 3. Render (API)
 
-```bash
-git clone https://github.com/shaun-j-barreto/blueprint.git
-cd blueprint
-cp .env.example .env
-chmod 600 .env
-```
+1. **New → Web Service**, same repository and branch.
+2. **Root Directory** `server`, **Language** Docker, **Instance Type** Free,
+   **Region** Singapore. Render builds `server/Dockerfile`.
+3. Environment variables:
 
-Fill in `.env`:
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | Neon **pooled** URL |
+   | `BETTER_AUTH_SECRET` | long random string |
+   | `BETTER_AUTH_URL` | `https://<vercel-domain>` |
+   | `CLIENT_ORIGIN` | `https://<vercel-domain>` |
+   | `NODE_ENV` | `production` |
+   | `NODE_VERSION` | `24` |
+   | `TRUST_PROXY` | `2` |
+   | `MAIL_TRANSPORT` | `brevo` |
+   | `BREVO_API_KEY` | `xkeysib-...` |
+   | `MAIL_FROM` | `BluePrint <verified-sender@example.com>` |
 
-```dotenv
-POSTGRES_PASSWORD=<long random string>
-BETTER_AUTH_SECRET=<long random string>
-PUBLIC_APP_URL=https://blueprint-yourname.duckdns.org
-APP_DOMAIN=blueprint-yourname.duckdns.org
-SMTP_HOST=smtp-relay.brevo.com
-SMTP_PORT=587
-SMTP_USER=<Brevo SMTP login>
-SMTP_PASSWORD=<Brevo SMTP key>
-SMTP_SECURE=false
-MAIL_FROM="BluePrint <verified-sender@example.com>"
-```
+   Render injects `PORT`; do not set it. Enter values **bare** — Render stores
+   them literally and does not strip quotes the way `dotenv` does. Never put the
+   direct Neon URL in Render; it is only for `prisma migrate deploy`.
+4. Deploy and note the `https://<service>.onrender.com` URL. Put that value into
+   Vercel's `API_INTERNAL_URL` and redeploy the client.
 
-`APP_DOMAIN` is a bare hostname (no scheme); `PUBLIC_APP_URL` is the full HTTPS
-origin. Generate secrets with `openssl rand -base64 32` or
-`npx @better-auth/cli secret`.
-
-Only Caddy publishes ports. PostgreSQL and Express stay on the private Compose
-network, and the API trusts two proxy hops (`TRUST_PROXY=2`) so rate limiting
-sees the real client IP.
-
-### 6. Launch
+### 4. Verify
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d --build
+curl https://<service>.onrender.com/live      # {"status":"ok"}
+curl https://<service>.onrender.com/health    # {"status":"ok","db":"up"}
+curl https://<vercel-domain>/backend/health   # same, through the rewrite
 ```
 
-The one-shot `migrate` service applies Prisma migrations before the API starts.
-Caddy redirects HTTP to HTTPS and provisions the certificate on first request.
-Confirm the stack:
+Then check the real flows: sign in, create a project and task, upload an
+attachment, and send an invitation.
+
+### 5. Keepalive
+
+Render Free sleeps after 15 minutes idle, which makes the next visit wait
+30–60 seconds. Add a free [UptimeRobot](https://uptimerobot.com) HTTP monitor:
+
+| Setting | Value |
+| --- | --- |
+| URL | `https://<service>.onrender.com/live` |
+| Interval | 5 minutes (free-plan minimum) |
+| Method | GET |
+| Expected status | 200 |
+
+`/live` deliberately avoids the database, so Render stays warm without waking
+Neon. Neon Free always autosuspends after about five minutes; the first query
+afterwards costs roughly one second, which is accepted. Pointing a second
+monitor at `/health` would keep Neon awake, but that burns its monthly
+compute-hours, so it is not recommended.
+
+### 6. Updating
+
+Push to the tracked branch; Vercel and Render build automatically. For a schema
+change, apply the migration to Neon with the direct URL before the new API
+starts serving traffic:
 
 ```bash
-curl https://blueprint-yourname.duckdns.org/backend/health
+cd server
+DATABASE_URL="<direct URL>" npx prisma migrate deploy
 ```
 
-### 7. Create the owner
+### Region alignment
 
-```bash
-docker compose -f docker-compose.prod.yml run --rm migrate npm run auth:bootstrap
-```
+Keep Render and Neon in the same region. An early deployment ran Render in US
+West (Oregon) while Neon was in Singapore, adding a cross-Pacific round trip to
+every request — including the two queries `requireAuth` makes per call. The
+Vercel rewrite runs at the edge, so the request path is Vercel edge → Render →
+Neon; only the Render/Neon leg is under our control.
 
-The command prompts for email, username, and password, then prints the sign-in
-URL. Finish the first-run onboarding at `/onboarding`. Everyone who signs up
-publicly afterwards joins as a `MEMBER`.
+## Previous deployment: AWS (retired)
 
-### 8. Backups
+BluePrint was first deployed on AWS: Next.js and Express on an EC2 instance
+(PM2), PostgreSQL on RDS, and images in an S3 bucket (`bp-s3-images`,
+`us-east-1`). That stack was retired when the AWS free trial ended and has been
+replaced by Vercel + Render + Neon.
 
-Run a nightly logical backup from the database container:
+S3 is no longer used. Attachments are stored in Postgres via the
+`Attachment`/`AttachmentFile` models, so no AWS credentials or buckets are
+required. No AWS runbook is maintained.
 
-```bash
-mkdir -p ~/backups
-```
+## Troubleshooting
 
-```cron
-0 3 * * * cd /home/ubuntu/blueprint && docker compose -f docker-compose.prod.yml exec -T db pg_dump -U blueprint -d blueprint | gzip > /home/ubuntu/backups/blueprint-$(date +\%F).sql.gz
-```
-
-Prune old files with a second cron entry, and optionally copy them to the OCI
-Object Storage free tier. Restore with:
-
-```bash
-gunzip -c ~/backups/blueprint-2026-11-19.sql.gz | \
-  docker compose -f docker-compose.prod.yml exec -T db psql -U blueprint -d blueprint
-```
-
-### 9. Monitoring and idle reclamation
-
-Point a free monitor (UptimeRobot or Better Stack) at
-`https://blueprint-yourname.duckdns.org/backend/health` every five minutes.
-That both alerts on downtime and keeps the Oracle free instance from being
-reclaimed for idleness. Error tracking (for example Sentry's free tier) is not
-wired in yet.
-
-### 10. Updating
-
-```bash
-cd ~/blueprint
-git pull
-docker compose -f docker-compose.prod.yml up -d --build
-```
-
-Back up first. Migrations run automatically before the new API container starts.
+| Symptom | Cause and fix |
+| --- | --- |
+| First visit after a break takes 30–60 s | Render Free spun down. Add the `/live` keepalive above. |
+| First dashboard action after ~5 minutes idle is ~1 s slower | Neon autosuspended. Expected; no action needed. |
+| Warm requests feel slow across the board | Render and Neon are in different regions. Put both in Singapore. |
+| Brevo `401 Key not found` | Key is missing the `xkeysib-` prefix, is quoted, or is an SMTP key (`xsmtpsib-`). |
+| Brevo `400 valid sender email required` | `MAIL_FROM` is malformed. It must parse as `BluePrint <sender@example.com>` and the sender must be verified in Brevo. |
+| Env value behaves as if it includes quotes | Render stores values literally. Re-enter without surrounding quotes. |
+| API URL change has no effect | `API_INTERNAL_URL` is read at build time. Redeploy the Vercel project. |
+| `npm ci` fails on Render/Vercel with a lockfile error | Regenerate lockfiles with the same npm major the platform uses (npm 11.x with Node 24). |
+| `prisma migrate deploy` fails against Neon | Use the **direct** URL, not the pooled one. |
 
 ## CI
 
@@ -275,8 +323,13 @@ Back up first. Migrations run automatically before the new API container starts.
 
 ## Project layout
 
-```
-client/          Next.js app, components, RTK Query API, permissions helpers
-server/          Express app, controllers, Prisma schema/migrations, tests
-docker-compose.yml
+```text
+client/                  Next.js app, components, RTK Query API, permissions helpers
+  next.config.ts         /api/auth/* and /backend/* rewrites
+server/                  Express app, controllers, Prisma schema/migrations, tests
+  Dockerfile             image Render builds
+deploy/Caddyfile         TLS reverse proxy for the optional single-VM stack
+docker-compose.yml       local stack: db, mailpit, migrate, api, client
+docker-compose.prod.yml  optional self-hosted stack behind Caddy
+.github/workflows/ci.yml CI jobs
 ```
