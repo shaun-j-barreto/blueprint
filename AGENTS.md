@@ -279,18 +279,42 @@ dark theme, independent of the dashboard theme toggle.
 ## Deployment (all free tier, no card)
 
 - **Client:** Vercel Hobby, project root `client`.
-- **API:** Render Free web service, root `server`.
-  - Build: `npm ci && npx prisma generate && npm run build`
-  - Start: `npm start`
-  - Health check: `/health`
-- **DB:** Neon Free. Apply migrations once with the direct URL.
+- **API:** Render Free web service, root `server`, **Singapore** region.
+  - Node 24; Render builds `server/Dockerfile` (`npm ci` inside the image).
+  - Readiness: `/health` checks the DB. Keepalive: `/live` avoids the DB.
+- **DB:** Neon Free in **AWS ap-southeast-1 (Singapore)**, the same region as
+  the API. Apply migrations once with the direct URL.
 - **Mail:** Brevo HTTP API (verified sender).
-- **Keepalive:** optional UptimeRobot ping to `/live` every 10–14 minutes.
+- **Keepalive:** UptimeRobot HTTP monitor on `/live` every 5 minutes (the
+  free-plan minimum). `/live` does not touch the DB, so Render stays warm while
+  Neon is allowed to autosuspend; Neon's first query after 5 minutes idle costs
+  about one second and is accepted. Do not point the keepalive at `/health`
+  unless keeping Neon awake is worth the compute hours.
+
+### Region alignment
+
+Keep Render and Neon in the same region. The first deployment ran Render in US
+West (Oregon) while Neon was in Singapore, adding a cross-Pacific round trip to
+every request — including the two queries `requireAuth` makes per request. The
+Vercel rewrite runs at the edge, so the path is Vercel edge → Render → Neon;
+only the Render/Neon leg is under our control.
+
+### Render env values
+
+Render stores values literally and does not strip quotes the way `dotenv` does.
+Enter every value bare, with no surrounding quotes. In particular:
+
+- `BREVO_API_KEY` must start with `xkeysib-` (the v3 key, not the `xsmtpsib-`
+  SMTP key).
+- `MAIL_FROM` must parse as `BluePrint <verified-sender>`; a missing `>` makes
+  the whole string the sender address, and Brevo answers
+  `400 valid sender email required`.
 
 Vercel environment:
 
 ```text
 API_INTERNAL_URL=https://<render-service>.onrender.com
+NEXT_PUBLIC_API_BASE_URL=/backend
 NEXT_PUBLIC_SITE_URL=https://<vercel-domain>
 ```
 
@@ -301,13 +325,16 @@ DATABASE_URL=<Neon pooled URL>
 BETTER_AUTH_SECRET=<secret>
 BETTER_AUTH_URL=https://<vercel-domain>
 CLIENT_ORIGIN=https://<vercel-domain>
+NODE_ENV=production
+NODE_VERSION=24
+TRUST_PROXY=2
 MAIL_TRANSPORT=brevo
 BREVO_API_KEY=<xkeysib-...>
-MAIL_FROM="BluePrint <verified-sender>"
-PORT=8000
+MAIL_FROM=BluePrint <verified-sender@example.com>
 ```
 
-Do not deploy until the user confirms local Neon + Brevo end-to-end validation.
+Render injects `PORT`, so do not set it manually. Never put the direct Neon URL
+in Render; it is only for `prisma migrate deploy`.
 
 ## Git workflow
 
