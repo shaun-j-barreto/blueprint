@@ -46,7 +46,29 @@ export const publicUserSelect = {
 export const directoryUserSelect = {
   ...publicUserSelect,
   email: true,
+  jobTitle: true,
+  bio: true,
   teamId: true,
+} as const;
+
+/** The signed-in user's own profile page, including read-only account info. */
+export const selfProfileSelect = {
+  id: true,
+  username: true,
+  email: true,
+  role: true,
+  profilePictureUrl: true,
+  jobTitle: true,
+  bio: true,
+  createdAt: true,
+  onboardedAt: true,
+  deactivatedAt: true,
+  team: {
+    select: {
+      id: true,
+      teamName: true,
+    },
+  },
 } as const;
 
 /** Full member record for the Owner/Admin-only members screen. */

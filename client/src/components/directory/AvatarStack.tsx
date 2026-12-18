@@ -1,4 +1,4 @@
-import { UserAvatar, type AvatarSize } from "@/components/TaskChips";
+import { UserAvatar, type AvatarSize } from "@/components/UserAvatar";
 import type { User } from "@/state/api";
 
 type AvatarStackProps = {

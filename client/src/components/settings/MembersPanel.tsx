@@ -2,6 +2,7 @@
 
 import ConfirmDialog from "@/components/settings/ConfirmDialog";
 import Toast, { useToast } from "@/components/settings/Toast";
+import { UserAvatar } from "@/components/UserAvatar";
 import { ROLE_LABELS, usePermissions } from "@/lib/permissions";
 import { getApiErrorMessage } from "@/lib/utils";
 import {
@@ -23,15 +24,6 @@ import {
 import { useMemo, useState } from "react";
 
 const ROLE_ORDER: WorkspaceRole[] = ["OWNER", "ADMIN", "MEMBER", "VIEWER"];
-
-const initialsFor = (value: string): string =>
-  value
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase() || "?";
 
 const FILTER_CLASS =
   "border-brand-500 bg-brand-100 text-brand-900 h-9 w-full border px-2.5 text-xs font-medium transition-colors focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
@@ -268,9 +260,7 @@ const MembersPanel = () => {
                   className="hover:bg-brand-200/40 grid gap-3 p-3 transition-colors sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto] sm:items-center"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="bg-brand-900 text-brand-100 flex h-9 w-9 shrink-0 items-center justify-center text-[11px] font-bold">
-                      {initialsFor(member.username)}
-                    </span>
+                    <UserAvatar user={member} size="lg" decorative />
                     <div className="min-w-0">
                       <p className="text-brand-900 flex flex-wrap items-center gap-1.5 text-sm font-semibold">
                         <span className="truncate">{member.username}</span>
@@ -286,7 +276,7 @@ const MembersPanel = () => {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 pl-12 sm:pl-0">
+                  <div className="flex flex-wrap items-center gap-1.5 pl-11 sm:pl-0">
                     <span className="text-brand-700 text-[11px]">
                       {projectCount} project{projectCount === 1 ? "" : "s"}
                     </span>
@@ -301,7 +291,7 @@ const MembersPanel = () => {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pl-12 sm:pl-0">
+                  <div className="flex items-center justify-end gap-2 pl-11 sm:pl-0">
                     {isBusy && (
                       <Loader2
                         className="text-brand-700 h-3.5 w-3.5 animate-spin"

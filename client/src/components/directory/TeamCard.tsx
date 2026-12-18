@@ -1,4 +1,4 @@
-import { UserAvatar } from "@/components/TaskChips";
+import { UserAvatar } from "@/components/UserAvatar";
 import { displayName, initialsFor, type TeamEntry } from "@/lib/directory";
 import { ChevronRight } from "lucide-react";
 import { ProjectChip } from "./Badges";

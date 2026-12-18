@@ -38,7 +38,9 @@ export interface User {
   id?: number;
   username: string;
   email?: string;
-  profilePictureUrl?: string;
+  profilePictureUrl?: string | null;
+  jobTitle?: string | null;
+  bio?: string | null;
   congitoId?: string;
   teamId?: number;
 }
@@ -71,6 +73,26 @@ export interface WorkspaceMember extends CurrentUser {
   teamId?: number | null;
   createdAt?: string;
   _count?: { projectMembers: number };
+}
+
+/** The signed-in user's own profile, including read-only account details. */
+export interface Profile {
+  id: number;
+  username: string;
+  email: string;
+  role: WorkspaceRole;
+  profilePictureUrl: string | null;
+  jobTitle: string | null;
+  bio: string | null;
+  team: { id: number; teamName: string } | null;
+  createdAt: string;
+  onboardedAt: string | null;
+  deactivatedAt: string | null;
+}
+
+export interface UpdateProfilePayload {
+  jobTitle?: string | null;
+  bio?: string | null;
 }
 
 export interface ProjectMember {
@@ -247,7 +269,16 @@ const baseQueryWithAuth: BaseQueryFn<
 export const api = createApi({
   baseQuery: baseQueryWithAuth,
   reducerPath: "api",
-  tagTypes: ["Projects", "Tasks", "Users", "Teams", "Me", "Members", "Invitations"],
+  tagTypes: [
+    "Projects",
+    "Tasks",
+    "Users",
+    "Teams",
+    "Me",
+    "Profile",
+    "Members",
+    "Invitations",
+  ],
   endpoints: (build) => ({
     getProjects: build.query<Project[], void>({
       query: () => "projects",
@@ -404,23 +435,50 @@ export const api = createApi({
       query: () => "auth/me",
       providesTags: ["Me"],
     }),
-    updateMe: build.mutation<
-      WorkspaceMember,
-      { username?: string; profilePictureUrl?: string | null }
-    >({
-      query: (body) => ({ url: "users/me", method: "PATCH", body }),
-      invalidatesTags: ["Me", "Users", "Members"],
+    getProfile: build.query<Profile, void>({
+      query: () => "users/me",
+      providesTags: ["Profile"],
     }),
-    completeOnboarding: build.mutation<
-      WorkspaceMember,
-      { username?: string; profilePictureUrl?: string | null }
-    >({
+    updateProfile: build.mutation<Profile, UpdateProfilePayload>({
+      query: (body) => ({ url: "users/me", method: "PATCH", body }),
+      invalidatesTags: ["Profile", "Users"],
+    }),
+    uploadAvatar: build.mutation<Profile, Blob>({
+      query: (file) => {
+        const body = new FormData();
+        body.append("avatar", file, "avatar.webp");
+
+        return { url: "users/me/avatar", method: "POST", body };
+      },
+      // Tasks, comments, members and project pickers embed user photos, so a
+      // new or removed avatar has to refresh all of those cached payloads.
+      invalidatesTags: [
+        "Profile",
+        "Users",
+        "Members",
+        "Teams",
+        "Tasks",
+        "Projects",
+      ],
+    }),
+    removeAvatar: build.mutation<Profile, void>({
+      query: () => ({ url: "users/me/avatar", method: "DELETE" }),
+      invalidatesTags: [
+        "Profile",
+        "Users",
+        "Members",
+        "Teams",
+        "Tasks",
+        "Projects",
+      ],
+    }),
+    completeOnboarding: build.mutation<Profile, { username?: string }>({
       query: (body) => ({
         url: "users/me/onboarding",
         method: "POST",
         body,
       }),
-      invalidatesTags: ["Me", "Users", "Members"],
+      invalidatesTags: ["Me", "Profile", "Users", "Members"],
     }),
     getMembers: build.query<WorkspaceMember[], void>({
       query: () => "workspace/members",
@@ -556,7 +614,10 @@ export const {
   useGetTeamsQuery,
   useGetTasksByUserQuery,
   useGetMeQuery,
-  useUpdateMeMutation,
+  useGetProfileQuery,
+  useUpdateProfileMutation,
+  useUploadAvatarMutation,
+  useRemoveAvatarMutation,
   useCompleteOnboardingMutation,
   useGetMembersQuery,
   useUpdateMemberRoleMutation,

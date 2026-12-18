@@ -108,16 +108,32 @@ export const usernameSchema = z
     "Username can only use letters, numbers, spaces, dots, dashes, and underscores",
   );
 
-const profilePictureSchema = z
-  .union([z.string().trim().max(2048), z.literal(""), z.null()])
-  .optional();
+const profileTextSchema = (max: number, message: string) =>
+  z
+    .union([z.string().trim().max(max, message), z.null()])
+    .optional();
 
-export const profileUpdateSchema = z.object({
-  username: usernameSchema.optional(),
-  profilePictureUrl: profilePictureSchema,
-});
+/**
+ * Only self-editable profile fields belong here. Strict so attempts to send
+ * username, role, email or a photo URL fail instead of being silently dropped.
+ */
+export const profileUpdateSchema = z
+  .object({
+    jobTitle: profileTextSchema(
+      80,
+      "Job title must be 80 characters or fewer",
+    ),
+    bio: profileTextSchema(300, "Bio must be 300 characters or fewer"),
+  })
+  .strict();
 
-export const onboardingSchema = profileUpdateSchema;
+// Onboarding keeps its existing one-time username step. Photos are added from
+// the profile page, never as an arbitrary URL during first-run setup.
+export const onboardingSchema = z
+  .object({
+    username: usernameSchema.optional(),
+  })
+  .strict();
 
 const invitationEmailSchema = z
   .string()
@@ -151,6 +167,7 @@ export type TaskCreateInput = z.infer<typeof taskCreateSchema>;
 export type TaskUpdateInput = z.infer<typeof taskUpdateSchema>;
 export type TaskStatusInput = z.infer<typeof taskStatusSchema>;
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
+export type OnboardingInput = z.infer<typeof onboardingSchema>;
 export type InvitationCreateInput = z.infer<typeof invitationCreateSchema>;
 export type MemberRoleInput = z.infer<typeof memberRoleSchema>;
 export type ProjectMemberUpsertInput = z.infer<

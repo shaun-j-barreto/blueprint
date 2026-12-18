@@ -3,10 +3,12 @@
 import { useAppDispatch, useAppSelector } from "@/app/redux";
 import { useSession } from "@/lib/auth-client";
 import { ROLE_LABELS, usePermissions } from "@/lib/permissions";
+import { UserAvatar } from "@/components/UserAvatar";
 import { priorityMeta, projectPhase, projectPhaseMeta } from "@/lib/taskStyles";
 import {
   Priority,
   useGetAllTasksQuery,
+  useGetProfileQuery,
   useGetProjectsQuery,
 } from "@/state/api";
 import { setIsSidebarCollapsed } from "@/state";
@@ -125,15 +127,6 @@ const SidebarLink = ({
   );
 };
 
-const initialsFor = (value: string) =>
-  value
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase() || "U";
-
 const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
   const [showProjects, setShowProjects] = useState(true);
   const [showPriority, setShowPriority] = useState(true);
@@ -141,6 +134,14 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
 
   const { data: session } = useSession();
   const currentUser = session?.user;
+  const { data: profile } = useGetProfileQuery(undefined, {
+    skip: !currentUser,
+  });
+  const accountName = profile?.username ?? currentUser?.name ?? "Your account";
+  const accountAvatar = {
+    username: accountName,
+    profilePictureUrl: profile?.profilePictureUrl ?? null,
+  };
   const { role, isAdmin } = usePermissions();
   const sessionUserId = Number(currentUser?.id);
   const currentUserId =
@@ -393,17 +394,15 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
       {/* Workspace footer */}
       <div className="border-brand-500 shrink-0 border-t p-3">
         <Link
-          href="/user"
+          href="/profile"
           onClick={onMobileClose}
           className="border-brand-500 bg-brand-100 hover:bg-brand-200 flex items-center gap-2.5 border px-2.5 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
-            {initialsFor(currentUser?.name ?? "")}
-          </span>
+          <UserAvatar user={accountAvatar} size="md" decorative />
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1.5">
               <span className="text-brand-900 block truncate text-xs font-semibold">
-                {currentUser?.name ?? "Your account"}
+                {accountName}
               </span>
               {role && (
                 <span className="border-brand-500 bg-brand-200 text-brand-700 shrink-0 border px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.06em] uppercase">
@@ -412,7 +411,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
               )}
             </span>
             <span className="text-brand-700 mt-0.5 block truncate text-[10px] font-medium">
-              {currentUser?.email ?? "Signed in"}
+              {profile?.email ?? currentUser?.email ?? "Signed in"}
             </span>
           </span>
           <ChevronRight

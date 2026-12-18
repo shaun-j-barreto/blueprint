@@ -92,12 +92,14 @@ describe("auth guards and onboarding", () => {
     const second = await request(app)
       .post("/users/me/onboarding")
       .set("Cookie", member.cookie)
-      .send({ profilePictureUrl: "https://example.test/avatar.png" })
+      .send({})
       .expect(200);
 
-    expect(second.body.profilePictureUrl).toBe(
-      "https://example.test/avatar.png",
-    );
+    expect(second.body).toMatchObject({
+      id: member.id,
+      username,
+      profilePictureUrl: null,
+    });
     expect(second.body.onboardedAt).toBe(first.body.onboardedAt);
   });
 
@@ -120,34 +122,16 @@ describe("auth guards and onboarding", () => {
     expect(duplicate.body.message).toMatch(/already taken/i);
   });
 
-  it("updates display fields through the profile endpoint", async () => {
-    const member = await signUpUser();
-    const username = `profile_${member.id}`;
-
-    const updated = await request(app)
-      .patch("/users/me")
-      .set("Cookie", member.cookie)
-      .send({ username, profilePictureUrl: "" })
-      .expect(200);
-
-    expect(updated.body).toMatchObject({
-      id: member.id,
-      username,
-      profilePictureUrl: null,
-    });
-  });
-
-  it("cannot claim another user's username", async () => {
-    const owner = await signUpUser();
+  it("does not accept photo URLs through onboarding", async () => {
     const member = await signUpUser();
 
     const res = await request(app)
-      .patch("/users/me")
+      .post("/users/me/onboarding")
       .set("Cookie", member.cookie)
-      .send({ username: owner.username })
-      .expect(409);
+      .send({ profilePictureUrl: "https://example.test/avatar.png" })
+      .expect(400);
 
-    expect(res.body.message).toMatch(/already taken/i);
+    expect(res.body.message).toBe("Invalid request");
   });
 
   it("signs in with the password created during signup", async () => {

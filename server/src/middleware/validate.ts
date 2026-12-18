@@ -3,8 +3,8 @@ import type { ZodType } from "zod";
 
 /**
  * Validates and normalises a JSON or multipart body, then hands the parsed
- * value to the controller. Unknown keys are stripped by Zod's object schema,
- * which is how client-supplied identity fields stop reaching Prisma.
+ * value to the controller. Unknown keys are stripped by default; schemas that
+ * call `.strict()` instead reject them with a 400.
  */
 export const validateBody =
   (schema: ZodType) =>

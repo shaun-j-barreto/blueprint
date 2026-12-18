@@ -18,7 +18,6 @@ import {
 import {
   ArrowRight,
   BadgeCheck,
-  Camera,
   CheckCircle2,
   Clock3,
   ListChecks,
@@ -30,12 +29,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
-const DISPLAY_NAME_NOTE = "You can change your display name later.";
+const DISPLAY_NAME_NOTE =
+  "Your username is unique and can't be changed after setup.";
 
 const STEPS = [
   {
     title: "Your profile",
-    detail: "Name and photo, so the team knows who you are.",
+    detail: "Confirm your username; add a photo later from your profile.",
   },
   {
     title: "Workspace",
@@ -114,14 +114,10 @@ const OnboardingPage = () => {
     const username = form
       ? String(new FormData(form).get("username") ?? "").trim()
       : undefined;
-    const profilePictureUrl = form
-      ? String(new FormData(form).get("profilePictureUrl") ?? "").trim()
-      : undefined;
 
     try {
       await completeOnboarding({
         ...(username ? { username } : {}),
-        ...(profilePictureUrl ? { profilePictureUrl } : {}),
       }).unwrap();
 
       router.replace("/home");
@@ -296,7 +292,7 @@ const OnboardingPage = () => {
                   htmlFor="onboarding-username"
                   className={authLabelStyles}
                 >
-                  Display name
+                  Username
                 </label>
                 <span className="text-zinc-400 text-[10px] tabular-nums">
                   {name.length}/40
@@ -324,30 +320,6 @@ const OnboardingPage = () => {
               <p className="text-zinc-400 mt-1 text-[11px]">
                 {DISPLAY_NAME_NOTE}
               </p>
-            </div>
-
-            <div>
-              <label
-                htmlFor="onboarding-profile-picture"
-                className={authLabelStyles}
-              >
-                Profile image URL{" "}
-                <span className="font-normal">(optional)</span>
-              </label>
-              <div className="relative">
-                <Camera
-                  className="text-zinc-600 pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
-                  aria-hidden="true"
-                />
-                <input
-                  id="onboarding-profile-picture"
-                  name="profilePictureUrl"
-                  type="text"
-                  placeholder="/i1.jpg or https://…"
-                  className={`${authInputStyles} pl-10`}
-                  disabled={isSaving}
-                />
-              </div>
             </div>
 
             {projects.length > 0 && (

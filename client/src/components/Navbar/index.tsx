@@ -4,6 +4,8 @@ import { useAppDispatch, useAppSelector } from "@/app/redux";
 import { authClient, useSession } from "@/lib/auth-client";
 import { ROLE_LABELS, usePermissions } from "@/lib/permissions";
 import { setIsDarkMode, setIsSidebarCollapsed } from "@/state";
+import { UserAvatar } from "@/components/UserAvatar";
+import { useGetProfileQuery } from "@/state/api";
 import {
   ChevronDown,
   LogOut,
@@ -23,20 +25,17 @@ type NavbarProps = {
   onOpenMobileSidebar: () => void;
 };
 
-const initialsFor = (value: string) =>
-  value
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase() || "U";
-
 const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user;
+  const { data: profile } = useGetProfileQuery();
+  const displayName = profile?.username ?? user?.name ?? "Account";
+  const accountAvatar = {
+    username: displayName,
+    profilePictureUrl: profile?.profilePictureUrl ?? null,
+  };
   const { role, isAdmin } = usePermissions();
   const [searchTerm, setSearchTerm] = useState("");
   const [isAccountOpen, setIsAccountOpen] = useState(false);
@@ -159,11 +158,9 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
             aria-label="Account menu"
             className="text-brand-800 hover:bg-brand-400 hover:text-brand-900 flex h-9 cursor-pointer items-center gap-2 rounded-md border border-transparent px-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none min-[420px]:pr-2"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
-              {initialsFor(user?.name ?? "")}
-            </span>
+            <UserAvatar user={accountAvatar} size="lg" decorative />
             <span className="hidden max-w-[110px] truncate text-xs font-semibold min-[420px]:block">
-              {user?.name ?? "Account"}
+              {displayName}
             </span>
             <ChevronDown
               className={`hidden h-3.5 w-3.5 shrink-0 transition-transform min-[420px]:block ${
@@ -179,27 +176,30 @@ const Navbar = ({ isMobileSidebarOpen, onOpenMobileSidebar }: NavbarProps) => {
               aria-label="Account"
               className="border-brand-500 bg-brand-100 absolute top-full right-0 z-50 mt-1.5 w-60 overflow-hidden rounded-lg border shadow-[0_24px_60px_-24px_rgba(15,14,11,0.45)]"
             >
-              <div className="border-brand-500 border-b px-3 py-2.5">
-                <p className="text-brand-900 flex items-center gap-1.5 truncate text-xs font-semibold">
-                  <span className="truncate">{user?.name ?? "Signed in"}</span>
-                  {role && (
-                    <span className="shrink-0 rounded-full border border-brand-500 bg-brand-200 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.06em] text-brand-700 uppercase">
-                      {ROLE_LABELS[role]}
-                    </span>
-                  )}
-                </p>
-                <p className="text-brand-700 mt-0.5 truncate text-[11px]">
-                  {user?.email ?? ""}
-                </p>
+              <div className="border-brand-500 flex items-start gap-2.5 border-b px-3 py-2.5">
+                <UserAvatar user={accountAvatar} size="lg" decorative />
+                <div className="min-w-0 flex-1">
+                  <p className="text-brand-900 flex items-center gap-1.5 truncate text-xs font-semibold">
+                    <span className="truncate">{displayName}</span>
+                    {role && (
+                      <span className="shrink-0 rounded-full border border-brand-500 bg-brand-200 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.06em] text-brand-700 uppercase">
+                        {ROLE_LABELS[role]}
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-brand-700 mt-0.5 truncate text-[11px]">
+                    {profile?.email ?? user?.email ?? ""}
+                  </p>
+                </div>
               </div>
               <Link
-                href="/user"
+                href="/profile"
                 role="menuitem"
                 onClick={() => setIsAccountOpen(false)}
                 className="text-brand-800 hover:bg-brand-300 flex w-full items-center gap-2 px-3 py-2.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none focus-visible:ring-inset"
               >
                 <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
-                View profile
+                Your profile
               </Link>
               {isAdmin && (
                 <Link

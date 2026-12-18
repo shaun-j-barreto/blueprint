@@ -6,8 +6,8 @@ import {
     PriorityChip,
     StatusChip,
     TaskChip,
-    UserAvatar,
 } from "@/components/TaskChips";
+import { UserAvatar } from "@/components/UserAvatar";
 import {
     formatTaskDateValue,
     priorityMeta,

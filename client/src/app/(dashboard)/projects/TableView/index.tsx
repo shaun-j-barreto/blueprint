@@ -3,8 +3,8 @@ import {
     StatusChip,
     PriorityChip,
     TagChips,
-    UserAvatar,
 } from "@/components/TaskChips";
+import { UserAvatar } from "@/components/UserAvatar";
 import ModalEditTask from "@/components/ModalEditTask";
 import { useProjectPermissions } from "@/lib/permissions";
 import { priorityRank, statusRank, taskDateInfo } from "@/lib/taskStyles";

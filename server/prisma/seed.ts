@@ -79,13 +79,18 @@ type SeedUser = {
  * in and the JSON stays untouched.
  */
 function toSeedUser(raw: SeedUser) {
-  const { userId, ...rest } = raw;
-
-  return {
-    ...rest,
-    id: userId,
+  const user: Record<string, unknown> = {
+    ...raw,
+    id: raw.userId,
     email: `${raw.username.toLowerCase()}@seed.blueprint.local`,
   };
+
+  // Seed data still carries legacy photo filenames. Avatars now come from
+  // uploads, so seeded users start with their initials instead.
+  delete user.userId;
+  delete user.profilePictureUrl;
+
+  return user;
 }
 
 async function main() {

@@ -1,6 +1,7 @@
 "use client";
 
-import { PriorityChip, StatusChip, UserAvatar } from "@/components/TaskChips";
+import { PriorityChip, StatusChip } from "@/components/TaskChips";
+import { UserAvatar } from "@/components/UserAvatar";
 import {
   buildPeopleDirectory,
   displayName,
@@ -180,6 +181,12 @@ export const PersonDrawer = ({
       layer={layer}
       subtitle={
         <span className="flex flex-wrap items-center gap-1.5">
+          {user.jobTitle && (
+            <>
+              <span className="text-brand-800 font-medium">{user.jobTitle}</span>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
           <span>@{user.username}</span>
           {entry.team && (
             <>
@@ -204,6 +211,17 @@ export const PersonDrawer = ({
           </p>
         </div>
       </div>
+
+      {user.bio && (
+        <section className="mt-4" aria-labelledby="person-about">
+          <h3 id="person-about" className={MUTED_LABEL_CLASS}>
+            About
+          </h3>
+          <p className="text-brand-800 mt-1.5 text-[12px] leading-relaxed break-words whitespace-pre-line">
+            {user.bio}
+          </p>
+        </section>
+      )}
 
       <div className="mt-4 grid grid-cols-2 gap-2">
         <DrawerStat

@@ -17,8 +17,8 @@ import {
     PriorityChip,
     StatusChip,
     TagChips,
-    UserAvatar,
 } from "@/components/TaskChips";
+import { UserAvatar } from "@/components/UserAvatar";
 import { taskDateInfo } from "@/lib/taskStyles";
 
 type TaskCardProps = {
