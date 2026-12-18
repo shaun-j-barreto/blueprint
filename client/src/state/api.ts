@@ -13,10 +13,34 @@ export interface Project {
   endDate?: string;
 }
 
+export interface SearchTask extends Task {
+  project: { id: number; name: string };
+}
+
+export interface SearchPerson {
+  id: number;
+  username: string;
+  profilePictureUrl: string | null;
+  email: string;
+  jobTitle: string | null;
+  bio: string | null;
+  team: { id: number; teamName: string } | null;
+}
+
 export interface SearchResults {
-  tasks?: Task[];
-  projects?: Project[];
-  users?: User[];
+  tasks: SearchTask[];
+  projects: Project[];
+  users: SearchPerson[];
+  totals: {
+    tasks: number;
+    projects: number;
+    users: number;
+  };
+}
+
+export interface SearchArgs {
+  query: string;
+  limit?: number;
 }
 
 export enum Priority {
@@ -172,6 +196,7 @@ export interface Task {
   authorUserId?: number;
   assignedUserId?: number;
 
+  project?: { id: number; name: string };
   author?: User;
   assignee?: User;
   comments?: Comment[];
@@ -407,6 +432,12 @@ export const api = createApi({
         { type: "Tasks", id: taskId },
       ],
     }),
+    getTask: build.query<Task, number>({
+      query: (taskId) => `tasks/${taskId}`,
+      providesTags: (result, error, taskId) => [
+        { type: "Tasks" as const, id: taskId },
+      ],
+    }),
     getTasksByUser: build.query<Task[], number>({
       query: (userId) => `tasks/user/${userId}`,
       // Keep a stable user-level tag for empty task lists as well, so the
@@ -416,12 +447,15 @@ export const api = createApi({
         ...(result?.map(({ id }) => ({ type: "Tasks" as const, id })) ?? []),
       ],
     }),
-    search: build.query<SearchResults, string>({
-      query: (query) => `search?query=${query}`,
-      providesTags: (result) =>
-        result?.tasks
-          ? result.tasks.map(({ id }) => ({ type: "Tasks" as const, id }))
-          : [],
+    search: build.query<SearchResults, SearchArgs>({
+      query: ({ query, limit }) => {
+        const params = new URLSearchParams({ query });
+        if (limit !== undefined) params.set("limit", String(limit));
+        return `search?${params.toString()}`;
+      },
+      // Suggestions and full results should never serve a stale cached query
+      // after a task, project or person has changed elsewhere in the app.
+      keepUnusedDataFor: 0,
     }),
     getUsers: build.query<User[], void>({
       query: () => "users",
@@ -613,6 +647,7 @@ export const {
   useGetUsersQuery,
   useGetTeamsQuery,
   useGetTasksByUserQuery,
+  useGetTaskQuery,
   useGetMeQuery,
   useGetProfileQuery,
   useUpdateProfileMutation,

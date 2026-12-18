@@ -7,20 +7,93 @@ import {
 import { currentUser } from "../middleware/auth.js";
 import { searchQuerySchema } from "../validation/schemas.js";
 
+const DEFAULT_LIMIT = 20;
+
+/**
+ * Case-insensitive text matching shared by filtering (Prisma) and ranking (JS).
+ * Matches must include the query string; ranking then promotes exact, prefix
+ * and word-prefix hits above matches buried in a description or bio.
+ */
+const scoreText = (
+  value: string | null | undefined,
+  query: string,
+  tier: "primary" | "secondary",
+): number => {
+  if (!value) return 0;
+
+  const text = value.trim().toLocaleLowerCase();
+  if (!text) return 0;
+
+  if (text === query) return tier === "primary" ? 100 : 60;
+  if (text.startsWith(query)) return tier === "primary" ? 90 : 55;
+  if (text.split(/\s+/).some((part) => part.startsWith(query))) {
+    return tier === "primary" ? 80 : 50;
+  }
+  if (text.includes(query)) return tier === "primary" ? 70 : 40;
+
+  return 0;
+};
+
+const scoreFields = (
+  primary: Array<string | null | undefined>,
+  secondary: Array<string | null | undefined>,
+  query: string,
+): number => {
+  let best = 0;
+
+  for (const value of primary) {
+    best = Math.max(best, scoreText(value, query, "primary"));
+  }
+
+  if (best > 0) return best;
+
+  for (const value of secondary) {
+    best = Math.max(best, scoreText(value, query, "secondary"));
+  }
+
+  return best;
+};
+
+const rankMatches = <T extends { id: number }>(
+  items: T[],
+  labelFor: (item: T) => string,
+  scoreFor: (item: T) => number,
+): T[] =>
+  items
+    .map((item) => ({
+      item,
+      label: labelFor(item),
+      score: scoreFor(item),
+    }))
+    .filter((entry) => entry.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.label.localeCompare(b.label, undefined, { sensitivity: "base" }) ||
+        a.item.id - b.item.id,
+    )
+    .map((entry) => entry.item);
+
 /**
  * Workspace search. Task and project hits are limited to projects the caller
- * can read; people search stays workspace-wide for active users only.
+ * can read; people search stays workspace-wide for active users only. Results
+ * are ranked per type and capped by the optional `limit` query parameter.
  */
 export const search = async (req: Request, res: Response): Promise<void> => {
   const user = currentUser(res);
   const parsed = searchQuerySchema.safeParse(req.query);
 
   if (!parsed.success) {
-    res.status(400).json({ message: "A search query is required" });
+    res.status(400).json({
+      message:
+        parsed.error.issues[0]?.message ?? "Invalid search query",
+    });
     return;
   }
 
-  const query = parsed.data.query;
+  const rawQuery = parsed.data.query;
+  const normalizedQuery = rawQuery.toLocaleLowerCase();
+  const limit = parsed.data.limit ?? DEFAULT_LIMIT;
 
   try {
     const accessibleIds = await accessibleProjectIds(user);
@@ -30,53 +103,131 @@ export const search = async (req: Request, res: Response): Promise<void> => {
     const projectScope =
       accessibleIds === null ? {} : { id: { in: accessibleIds } };
 
-    const [tasks, projects, users] = await Promise.all([
+    const contains = (value: string) => ({
+      contains: value,
+      mode: "insensitive" as const,
+    });
+
+    const [taskMatches, projectMatches, userMatches] = await Promise.all([
       prisma.task.findMany({
         where: {
           AND: [
+            taskScope,
             {
               OR: [
-                { title: { contains: query, mode: "insensitive" } },
-                {
-                  description: { contains: query, mode: "insensitive" },
-                },
+                { title: contains(rawQuery) },
+                { description: contains(rawQuery) },
+                { tags: contains(rawQuery) },
+                { project: { is: { name: contains(rawQuery) } } },
+                { author: { is: { username: contains(rawQuery) } } },
+                { assignee: { is: { username: contains(rawQuery) } } },
               ],
             },
-            taskScope,
           ],
         },
-        include: { attachments: true },
+        include: {
+          project: { select: { id: true, name: true } },
+          author: { select: publicUserSelect },
+          assignee: { select: publicUserSelect },
+        },
       }),
       prisma.project.findMany({
         where: {
           AND: [
+            projectScope,
             {
               OR: [
-                { name: { contains: query, mode: "insensitive" } },
-                {
-                  description: { contains: query, mode: "insensitive" },
-                },
+                { name: contains(rawQuery) },
+                { description: contains(rawQuery) },
               ],
             },
-            projectScope,
           ],
         },
       }),
       prisma.user.findMany({
         where: {
           deactivatedAt: null,
-          OR: [{ username: { contains: query, mode: "insensitive" } }],
+          OR: [
+            { username: contains(rawQuery) },
+            { email: contains(rawQuery) },
+            { jobTitle: contains(rawQuery) },
+            { bio: contains(rawQuery) },
+            { team: { is: { teamName: contains(rawQuery) } } },
+          ],
         },
-        select: { ...publicUserSelect, teamId: true },
-        orderBy: { username: "asc" },
-        take: 50,
+        select: {
+          id: true,
+          username: true,
+          profilePictureUrl: true,
+          email: true,
+          jobTitle: true,
+          bio: true,
+          team: {
+            select: {
+              id: true,
+              teamName: true,
+            },
+          },
+        },
       }),
     ]);
 
-    res.json({ tasks, projects, users });
-  } catch (error: any) {
-    res
-      .status(500)
-      .json({ message: `Error performing search: ${error.message}` });
+    const rankedTasks = rankMatches(
+      taskMatches,
+      (task) => task.title,
+      (task) =>
+        scoreFields(
+          [task.title],
+          [
+            task.description,
+            task.tags,
+            task.project.name,
+            task.author?.username,
+            task.assignee?.username,
+          ],
+          normalizedQuery,
+        ),
+    );
+
+    const rankedProjects = rankMatches(
+      projectMatches,
+      (project) => project.name,
+      (project) =>
+        scoreFields(
+          [project.name],
+          [project.description],
+          normalizedQuery,
+        ),
+    );
+
+    const rankedUsers = rankMatches(
+      userMatches,
+      (person) => person.username,
+      (person) =>
+        scoreFields(
+          [person.username],
+          [
+            person.email,
+            person.jobTitle,
+            person.bio,
+            person.team?.teamName,
+          ],
+          normalizedQuery,
+        ),
+    );
+
+    res.json({
+      tasks: rankedTasks.slice(0, limit),
+      projects: rankedProjects.slice(0, limit),
+      users: rankedUsers.slice(0, limit),
+      totals: {
+        tasks: rankedTasks.length,
+        projects: rankedProjects.length,
+        users: rankedUsers.length,
+      },
+    });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    res.status(500).json({ message: `Error performing search: ${message}` });
   }
 };

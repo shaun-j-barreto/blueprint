@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   createTask,
   deleteTask,
+  getTask,
   getTasks,
   getUserTasks,
   updateTask,
@@ -77,5 +78,14 @@ router.delete(
 
 // Owners and admins may read anyone's tasks; everyone else only their own.
 router.get("/user/:userId", requireAuth, getUserTasks);
+
+// Deep-link read for a single task. Project membership is resolved from the
+// task id, so non-members get the same 404 as a missing task.
+router.get(
+  "/:taskId",
+  requireAuth,
+  requireProjectRole("MANAGER", "CONTRIBUTOR", "VIEWER"),
+  getTask,
+);
 
 export default router;

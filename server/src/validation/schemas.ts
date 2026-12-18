@@ -67,7 +67,17 @@ export const taskStatusSchema = z.object({
 });
 
 export const searchQuerySchema = z.object({
-  query: z.string().min(1, "Search query is required").max(200),
+  query: z
+    .string({ error: "Search must be at least 2 characters" })
+    .trim()
+    .min(2, "Search must be at least 2 characters")
+    .max(100, "Search must be 100 characters or fewer"),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1, "Limit must be between 1 and 50")
+    .max(50, "Limit must be between 1 and 50")
+    .optional(),
 });
 
 export const projectIdQuerySchema = z.object({

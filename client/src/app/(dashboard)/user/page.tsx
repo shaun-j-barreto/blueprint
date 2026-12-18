@@ -27,10 +27,10 @@ import {
   useGetProjectsQuery,
   useGetTeamsQuery,
   useGetUsersQuery,
-  type User,
 } from "@/state/api";
 import { ShieldCheck, UserRoundX, Users, UsersRound } from "lucide-react";
-import { useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 
 type PersonFilter = "all" | "leaders" | "unassigned" | "open";
 type PersonSort = "name" | "open" | "completion";
@@ -41,11 +41,33 @@ const SORT_OPTIONS: SortOption<PersonSort>[] = [
   { value: "completion", label: "Completion" },
 ];
 
-const PeoplePage = () => {
+const PeopleLoading = () => (
+  <div className="px-4 pb-8 xl:px-6">
+    <PageHeader
+      eyebrow="Directory"
+      title="People"
+      subtitle="Everyone working across your projects."
+    />
+    <StatSkeletons />
+    <CardSkeletons variant="person" count={6} />
+  </div>
+);
+
+const parsePersonId = (value: string | null): number | null => {
+  if (!value || !/^\d+$/.test(value)) return null;
+
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+};
+
+const PeoplePageContent = () => {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<PersonFilter>("all");
   const [sort, setSort] = useState<PersonSort>("name");
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const selectedPersonId = parsePersonId(searchParams.get("person"));
 
   const {
     data: users = [],
@@ -79,6 +101,36 @@ const PeoplePage = () => {
     () => buildPeopleDirectory(users, teams, tasks),
     [users, teams, tasks],
   );
+
+  const selectedUser = useMemo(
+    () =>
+      selectedPersonId === null
+        ? null
+        : (users.find((user) => user.id === selectedPersonId) ?? null),
+    [users, selectedPersonId],
+  );
+
+  const updatePersonParam = (
+    userId: number | null,
+    mode: "push" | "replace",
+  ) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (userId === null) {
+      params.delete("person");
+    } else {
+      params.set("person", String(userId));
+    }
+
+    const queryString = params.toString();
+    const url = queryString ? `${pathname}?${queryString}` : pathname;
+
+    if (mode === "push") {
+      router.push(url, { scroll: false });
+    } else {
+      router.replace(url, { scroll: false });
+    }
+  };
 
   const summary = useMemo(() => {
     const leaders = people.filter((person) => person.role !== "Member").length;
@@ -153,17 +205,7 @@ const PeoplePage = () => {
   };
 
   if (isLoading) {
-    return (
-      <div className="px-4 pb-8 xl:px-6">
-        <PageHeader
-          eyebrow="Directory"
-          title="People"
-          subtitle="Everyone working across your projects."
-        />
-        <StatSkeletons />
-        <CardSkeletons variant="person" count={6} />
-      </div>
-    );
+    return <PeopleLoading />;
   }
 
   if (isError) {
@@ -267,7 +309,11 @@ const PeoplePage = () => {
               <PersonCard
                 key={person.user.id ?? `${person.user.username}-${index}`}
                 person={person}
-                onSelect={(selected) => setSelectedUser(selected.user)}
+                onSelect={(selected) => {
+                  if (typeof selected.user.id === "number") {
+                    updatePersonParam(selected.user.id, "push");
+                  }
+                }}
               />
             ))}
           </div>
@@ -303,10 +349,16 @@ const PeoplePage = () => {
         teams={teams}
         tasks={tasks}
         projects={projects}
-        onClose={() => setSelectedUser(null)}
+        onClose={() => updatePersonParam(null, "replace")}
       />
     </div>
   );
 };
+
+const PeoplePage = () => (
+  <Suspense fallback={<PeopleLoading />}>
+    <PeoplePageContent />
+  </Suspense>
+);
 
 export default PeoplePage;

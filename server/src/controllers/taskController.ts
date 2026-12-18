@@ -45,6 +45,38 @@ const taskIdFrom = (req: Request): number | null => {
   return Number.isInteger(id) && id > 0 ? id : null;
 };
 
+export const getTask = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const taskId = taskIdFrom(req);
+
+  if (taskId === null) {
+    res.status(400).json({ message: "Invalid task id" });
+    return;
+  }
+
+  try {
+    const task = await prisma.task.findUnique({
+      where: { id: taskId },
+      include: {
+        ...taskInclude,
+        project: { select: { id: true, name: true } },
+      },
+    });
+
+    if (!task) {
+      res.status(404).json({ message: "Task not found" });
+      return;
+    }
+
+    res.json(task);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    res.status(500).json({ message: `Error retrieving task: ${message}` });
+  }
+};
+
 export const getTasks = async (req: Request, res: Response): Promise<void> => {
   const user = currentUser(res);
   const parsedQuery = projectIdQuerySchema.safeParse(req.query);
