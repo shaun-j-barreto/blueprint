@@ -85,10 +85,13 @@ function toSeedUser(raw: SeedUser) {
     email: `${raw.username.toLowerCase()}@seed.blueprint.local`,
   };
 
-  // Seed data still carries legacy photo filenames. Avatars now come from
-  // uploads, so seeded users start with their initials instead.
+  // Seed data still carries legacy photo filenames and a single teamId.
+  // Avatars now come from uploads and team membership lives in TeamMember, so
+  // both legacy fields are stripped here and memberships are inserted after
+  // the team and user tables are populated.
   delete user.userId;
   delete user.profilePictureUrl;
+  delete user.teamId;
 
   return user;
 }
@@ -133,7 +136,13 @@ async function main() {
   console.log("Starting database wipe...");
   await deleteAllData(orderedFileNames);
 
+  // Legacy JSON fixtures expect teams/projects/users to start at id 1. Reset
+  // sequences before seeding so repeated runs still satisfy those references.
+  await resetSequences();
+
   console.log("Starting data seeding...");
+  const seededTeamMemberships: Array<{ userId: number; teamId: number }> = [];
+
   for (const fileName of orderedFileNames) {
     const filePath = path.join(dataDirectory, fileName);
 
@@ -148,14 +157,39 @@ async function main() {
 
     try {
       for (const data of jsonData) {
-        await model.create({
+        const created = await model.create({
           data: modelKey === "user" ? toSeedUser(data) : data,
         });
+
+        // user.json stores a legacy single teamId and has no userId. Capture
+        // the generated user id so the TeamMember rows use the real value.
+        if (
+          modelKey === "user" &&
+          typeof data.teamId === "number" &&
+          typeof created?.id === "number"
+        ) {
+          seededTeamMemberships.push({
+            userId: created.id,
+            teamId: data.teamId,
+          });
+        }
       }
       console.log(`Seeded ${modelKey} with ${jsonData.length} records.`);
     } catch (error) {
       console.error(`Error seeding data for ${modelKey}:`, error);
     }
+  }
+
+  // user.json predates multi-team membership. Use the legacy teamId values
+  // captured above to create the TeamMember join rows.
+  if (seededTeamMemberships.length > 0) {
+    await prisma.teamMember.createMany({
+      data: seededTeamMemberships,
+      skipDuplicates: true,
+    });
+    console.log(
+      `Seeded TeamMember with ${seededTeamMemberships.length} records.`,
+    );
   }
 
   console.log("Resetting id sequences...");

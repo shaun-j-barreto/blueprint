@@ -216,7 +216,7 @@ export default function QuickSearchPanel({
               const meta = [
                 isSelf ? "You" : null,
                 person.jobTitle,
-                person.team?.teamName,
+                person.teams.map((team) => team.teamName).join(", "),
                 person.email,
               ]
                 .filter(Boolean)

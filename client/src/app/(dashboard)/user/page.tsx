@@ -134,7 +134,7 @@ const PeoplePageContent = () => {
 
   const summary = useMemo(() => {
     const leaders = people.filter((person) => person.role !== "Member").length;
-    const unassigned = people.filter((person) => !person.team).length;
+    const unassigned = people.filter((person) => person.teams.length === 0).length;
     const withOpenWork = people.filter(
       (person) => person.stats.open > 0,
     ).length;
@@ -155,13 +155,13 @@ const PeoplePageContent = () => {
 
   const visiblePeople = useMemo(() => {
     const filtered = people.filter((person) => {
-      const { user, team, role, stats } = person;
+      const { user, teams, role, stats } = person;
 
       if (
         !matchesSearch(query, [
           displayName(user.username),
           user.username,
-          team?.teamName,
+          ...teams.map((entry) => entry.teamName),
           role,
         ])
       ) {
@@ -169,7 +169,7 @@ const PeoplePageContent = () => {
       }
 
       if (filter === "leaders") return role !== "Member";
-      if (filter === "unassigned") return !team;
+      if (filter === "unassigned") return teams.length === 0;
       if (filter === "open") return stats.open > 0;
 
       return true;

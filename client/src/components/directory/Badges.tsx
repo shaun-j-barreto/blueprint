@@ -2,6 +2,7 @@ import { FolderOpen } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { DirectoryRole } from "@/lib/directory";
+import type { TeamSummary } from "@/state/api";
 
 const ROLE_CLASSES: Record<DirectoryRole, string> = {
   "Product owner":
@@ -36,6 +37,36 @@ export const TeamBadge = ({
     <span className="truncate">{name ?? "No team"}</span>
   </span>
 );
+
+/** Multiple team badges for a person, collapsing extras into a +N chip. */
+export const TeamBadges = ({
+  teams,
+  max = 2,
+}: {
+  teams: TeamSummary[];
+  max?: number;
+}) => {
+  if (teams.length === 0) return <TeamBadge />;
+
+  const visible = teams.slice(0, max);
+  const hidden = teams.slice(max);
+
+  return (
+    <>
+      {visible.map((team) => (
+        <TeamBadge key={team.id} name={team.teamName} />
+      ))}
+      {hidden.length > 0 && (
+        <span
+          title={hidden.map((team) => team.teamName).join(", ")}
+          className="border-brand-500 text-brand-700 inline-flex items-center rounded-md border border-dashed px-2 py-0.5 text-[10px] font-semibold"
+        >
+          +{hidden.length}
+        </span>
+      )}
+    </>
+  );
+};
 
 type CountPillProps = {
   children: ReactNode;

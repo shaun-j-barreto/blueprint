@@ -152,7 +152,13 @@ export const search = async (req: Request, res: Response): Promise<void> => {
             { email: contains(rawQuery) },
             { jobTitle: contains(rawQuery) },
             { bio: contains(rawQuery) },
-            { team: { is: { teamName: contains(rawQuery) } } },
+            {
+              teamMemberships: {
+                some: {
+                  team: { teamName: contains(rawQuery) },
+                },
+              },
+            },
           ],
         },
         select: {
@@ -162,10 +168,14 @@ export const search = async (req: Request, res: Response): Promise<void> => {
           email: true,
           jobTitle: true,
           bio: true,
-          team: {
+          teamMemberships: {
             select: {
-              id: true,
-              teamName: true,
+              team: {
+                select: {
+                  id: true,
+                  teamName: true,
+                },
+              },
             },
           },
         },
@@ -200,8 +210,15 @@ export const search = async (req: Request, res: Response): Promise<void> => {
         ),
     );
 
+    const userRows = userMatches.map(({ teamMemberships, ...person }) => ({
+      ...person,
+      teams: teamMemberships
+        .map((membership) => membership.team)
+        .sort((a, b) => a.teamName.localeCompare(b.teamName)),
+    }));
+
     const rankedUsers = rankMatches(
-      userMatches,
+      userRows,
       (person) => person.username,
       (person) =>
         scoreFields(
@@ -210,7 +227,7 @@ export const search = async (req: Request, res: Response): Promise<void> => {
             person.email,
             person.jobTitle,
             person.bio,
-            person.team?.teamName,
+            ...person.teams.map((team) => team.teamName),
           ],
           normalizedQuery,
         ),

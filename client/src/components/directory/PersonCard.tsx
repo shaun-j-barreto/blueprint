@@ -1,7 +1,7 @@
 import { UserAvatar } from "@/components/UserAvatar";
 import { displayName, type PersonEntry } from "@/lib/directory";
 import { ChevronRight } from "lucide-react";
-import { RoleBadge, TeamBadge } from "./Badges";
+import { RoleBadge, TeamBadges } from "./Badges";
 import { CARD_CLASS, FOCUS_RING_CLASS, MUTED_LABEL_CLASS } from "./styles";
 
 const CardStat = ({
@@ -31,7 +31,7 @@ type PersonCardProps = {
 };
 
 export const PersonCard = ({ person, onSelect }: PersonCardProps) => {
-  const { user, team, role, stats } = person;
+  const { user, teams, role, stats } = person;
   const name = displayName(user.username);
   const completionLabel =
     stats.assigned > 0 ? `${stats.completionRate}%` : "No assigned work";
@@ -65,7 +65,7 @@ export const PersonCard = ({ person, onSelect }: PersonCardProps) => {
 
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <RoleBadge role={role} />
-            <TeamBadge name={team?.teamName} />
+            <TeamBadges teams={teams} />
           </div>
         </div>
       </div>

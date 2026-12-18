@@ -39,7 +39,6 @@ model User {
   role              WorkspaceRole @default(MEMBER)
   onboardedAt       DateTime?
   deactivatedAt     DateTime?
-  teamId            Int?
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
@@ -52,7 +51,7 @@ model User {
   accounts        Account[]
   projectMembers  ProjectMember[]
   invitationsSent Invitation[]     @relation("InvitedBy")
-  team            Team?            @relation(fields: [teamId], references: [id])
+  teamMemberships TeamMember[]
   avatar          UserAvatar?
 }
 
@@ -69,10 +68,23 @@ model UserAvatar {
 model Team {
   id                   Int           @id @default(autoincrement())
   teamName             String
+  description          String?
   productOwnerUserId   Int?
   projectManagerUserId Int?
   projectTeams         ProjectTeam[]
-  user                 User[]
+  members              TeamMember[]
+}
+
+model TeamMember {
+  teamId    Int
+  userId    Int
+  createdAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@index([userId])
 }
 
 model Project {
@@ -96,6 +108,8 @@ model ProjectTeam {
   projectId Int
   team      Team    @relation(fields: [teamId], references: [id])
   project   Project @relation(fields: [projectId], references: [id])
+
+  @@unique([teamId, projectId])
 }
 
 model ProjectMember {

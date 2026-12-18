@@ -48,7 +48,16 @@ export const directoryUserSelect = {
   email: true,
   jobTitle: true,
   bio: true,
-  teamId: true,
+  teamMemberships: {
+    select: {
+      team: {
+        select: {
+          id: true,
+          teamName: true,
+        },
+      },
+    },
+  },
 } as const;
 
 /** The signed-in user's own profile page, including read-only account info. */
@@ -63,10 +72,14 @@ export const selfProfileSelect = {
   createdAt: true,
   onboardedAt: true,
   deactivatedAt: true,
-  team: {
+  teamMemberships: {
     select: {
-      id: true,
-      teamName: true,
+      team: {
+        select: {
+          id: true,
+          teamName: true,
+        },
+      },
     },
   },
 } as const;
@@ -78,7 +91,6 @@ export const memberUserSelect = {
   email: true,
   role: true,
   profilePictureUrl: true,
-  teamId: true,
   onboardedAt: true,
   deactivatedAt: true,
   createdAt: true,

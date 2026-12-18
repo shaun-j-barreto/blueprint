@@ -3,6 +3,7 @@ import {
   type Project,
   type Task,
   type Team,
+  type TeamSummary,
   type User,
 } from "@/state/api";
 import { priorityRank, taskDateInfo } from "@/lib/taskStyles";
@@ -21,7 +22,7 @@ export type PersonStats = {
 
 export type PersonEntry = {
   user: User;
-  team?: Team;
+  teams: TeamSummary[];
   role: DirectoryRole;
   stats: PersonStats;
 };
@@ -188,36 +189,36 @@ export const roleForUser = (
   return "Member";
 };
 
-export const teamForUser = (user: User, teams: Team[]): Team | undefined => {
-  if (typeof user.teamId === "number") {
-    const byId = teams.find((team) => team.id === user.teamId);
-    if (byId) return byId;
+/** Team badges for a person. Prefer the API's summary list; fall back to the
+ * enriched team payload for member objects passed out of a team drawer. */
+export const teamsForUser = (user: User, teams: Team[]): TeamSummary[] => {
+  if (Array.isArray(user.teams)) {
+    return [...user.teams].sort((a, b) =>
+      a.teamName.localeCompare(b.teamName),
+    );
   }
 
-  return teams.find((team) =>
-    team.users?.some((member) => member.id === user.id),
-  );
+  return teams
+    .filter((team) =>
+      team.users?.some((member) => member.id === user.id),
+    )
+    .map((team) => ({ id: team.id, teamName: team.teamName }))
+    .sort((a, b) => a.teamName.localeCompare(b.teamName));
 };
 
-/** Member ids come from the enriched team payload, with a `teamId` fallback. */
-export const teamMemberIds = (team: Team, users: User[]): Set<number> => {
+/** Member ids come from the enriched team payload. */
+export const teamMemberIds = (team: Team): Set<number> => {
   const ids = new Set<number>();
 
   team.users?.forEach((member) => {
     if (typeof member.id === "number") ids.add(member.id);
   });
 
-  users.forEach((user) => {
-    if (user.teamId === team.id && typeof user.id === "number") {
-      ids.add(user.id);
-    }
-  });
-
   return ids;
 };
 
 export const teamMembers = (team: Team, users: User[]): User[] => {
-  const ids = teamMemberIds(team, users);
+  const ids = teamMemberIds(team);
 
   return users.filter(
     (user) => typeof user.id === "number" && ids.has(user.id),
@@ -238,7 +239,7 @@ export const buildPeopleDirectory = (
 
     return {
       user,
-      team: teamForUser(user, teams),
+      teams: teamsForUser(user, teams),
       role: roleForUser(user.id, teams),
       stats,
     };
@@ -247,17 +248,20 @@ export const buildPeopleDirectory = (
 
 export const teamStats = (
   team: Team,
-  users: User[],
+  _users: User[],
   tasks: Task[],
 ): TeamStats => {
-  const memberIds = teamMemberIds(team, users);
+  const memberIds = teamMemberIds(team);
   const stats = emptyTeamStats();
 
   stats.memberCount = memberIds.size;
 
-  const projectIds = new Set<number>(
-    (team.projects ?? []).map((project) => project.id),
+  // Team project chips represent explicit team–project links. Workload stats
+  // below still include every task assigned to a member, regardless of project.
+  stats.projectIds = Array.from(
+    new Set((team.projects ?? []).map((project) => project.id)),
   );
+  stats.projectCount = stats.projectIds.length;
 
   tasks.forEach((task) => {
     const assignedId = task.assignedUserId;
@@ -267,7 +271,6 @@ export const teamStats = (
 
     stats.assigned += 1;
     stats.statusCounts[statusKey] = (stats.statusCounts[statusKey] ?? 0) + 1;
-    projectIds.add(task.projectId);
 
     if (task.status === Status.Completed) {
       stats.completed += 1;
@@ -280,8 +283,6 @@ export const teamStats = (
     }
   });
 
-  stats.projectIds = Array.from(projectIds);
-  stats.projectCount = stats.projectIds.length;
   stats.completionRate = percent(stats.completed, stats.assigned);
 
   return stats;

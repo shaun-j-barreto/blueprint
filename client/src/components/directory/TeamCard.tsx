@@ -97,6 +97,12 @@ export const TeamCard = ({ entry, onSelect }: TeamCardProps) => {
           </div>
         </div>
 
+        {team.description && (
+          <p className="text-brand-700 mt-2 line-clamp-2 text-[11px] leading-relaxed">
+            {team.description}
+          </p>
+        )}
+
         <div className="mt-3 grid grid-cols-2 gap-2">
           <LeaderMini label="Product owner" user={productOwner} />
           <LeaderMini label="Project manager" user={projectManager} />

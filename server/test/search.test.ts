@@ -186,9 +186,8 @@ describe("workspace search and task deep links", () => {
     });
 
     const teamMember = await signUpUser({ username: "Tara Team" });
-    await prisma.user.update({
-      where: { id: teamMember.id },
-      data: { teamId: team.id },
+    await prisma.teamMember.create({
+      data: { teamId: team.id, userId: teamMember.id },
     });
 
     const ghost = await signUpUser({ username: "lumen_ghost" });
@@ -231,7 +230,7 @@ describe("workspace search and task deep links", () => {
       username: "lumen",
       jobTitle: null,
       bio: null,
-      team: null,
+      teams: [],
     });
     expect(first.email).toMatch(/@example\.test$/);
     expect(first).not.toHaveProperty("role");
@@ -246,7 +245,7 @@ describe("workspace search and task deep links", () => {
     const teamPerson = res.body.users.find(
       (person: { username: string }) => person.username === "Tara Team",
     );
-    expect(teamPerson.team).toEqual({ id: team.id, teamName: "Lumen Guild" });
+    expect(teamPerson.teams).toEqual([{ id: team.id, teamName: "Lumen Guild" }]);
 
     const limited = await searchFor(owner, "lumen", 3).expect(200);
 

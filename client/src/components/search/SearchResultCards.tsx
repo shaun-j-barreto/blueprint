@@ -221,12 +221,12 @@ export const PersonSearchCard = ({
           )}
 
           <div className="text-brand-700 mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-medium">
-            {person.team && (
+            {person.teams.length > 0 && (
               <span className="inline-flex min-w-0 items-center gap-1">
                 <Users className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span className="truncate">
                   <HighlightedText
-                    text={person.team.teamName}
+                    text={person.teams.map((team) => team.teamName).join(", ")}
                     query={query}
                   />
                 </span>

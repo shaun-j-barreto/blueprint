@@ -159,6 +159,17 @@ export const deactivateMember = async (
 
     await prisma.$transaction([
       prisma.session.deleteMany({ where: { userId } }),
+      // Multi-team membership: deactivation removes every team membership and
+      // clears any team this person leads. Reactivation never restores them.
+      prisma.teamMember.deleteMany({ where: { userId } }),
+      prisma.team.updateMany({
+        where: { productOwnerUserId: userId },
+        data: { productOwnerUserId: null },
+      }),
+      prisma.team.updateMany({
+        where: { projectManagerUserId: userId },
+        data: { projectManagerUserId: null },
+      }),
       prisma.user.update({
         where: { id: userId },
         data: { deactivatedAt: new Date() },

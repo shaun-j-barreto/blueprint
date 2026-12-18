@@ -74,9 +74,20 @@ const ProfileAccountCard = ({ profile }: { profile: Profile }) => (
         {ROLE_LABELS[profile.role]}
       </DetailRow>
 
-      <DetailRow label="Team" icon={<Users className="h-3.5 w-3.5" />}>
-        {profile.team?.teamName ?? (
-          <span className="text-brand-700 font-normal">No team</span>
+      <DetailRow label="Teams" icon={<Users className="h-3.5 w-3.5" />}>
+        {profile.teams.length > 0 ? (
+          <span className="flex flex-wrap gap-1.5">
+            {profile.teams.map((team) => (
+              <span
+                key={team.id}
+                className="border-brand-500/70 bg-brand-200 text-brand-700 inline-flex max-w-full items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold"
+              >
+                <span className="truncate">{team.teamName}</span>
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span className="text-brand-700 font-normal">No teams</span>
         )}
       </DetailRow>
 
@@ -95,7 +106,7 @@ const ProfileAccountCard = ({ profile }: { profile: Profile }) => (
       />
       <p className="text-brand-700 text-[11px] leading-relaxed">
         Your photo, job title and bio are visible to everyone in this
-        workspace. Role and team are managed by an owner or admin, and email
+        workspace. Role and teams are managed by an owner or admin, and email
         changes aren&apos;t available here.
       </p>
     </div>

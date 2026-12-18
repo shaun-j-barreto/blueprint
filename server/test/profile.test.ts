@@ -59,7 +59,7 @@ describe("user profile", () => {
       profilePictureUrl: null,
       jobTitle: null,
       bio: null,
-      team: null,
+      teams: [],
     });
     expect(typeof res.body.createdAt).toBe("string");
     expect(res.body).not.toHaveProperty("password");

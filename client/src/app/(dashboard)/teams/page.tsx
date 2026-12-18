@@ -18,19 +18,28 @@ import {
   type FilterOption,
   type SortOption,
 } from "@/components/directory";
+import ConfirmDialog from "@/components/settings/ConfirmDialog";
+import Toast, { useToast } from "@/components/settings/Toast";
+import TeamEditorModal from "@/components/teams/TeamEditorModal";
 import {
   buildTeamDirectory,
   displayName,
   matchesSearch,
 } from "@/lib/directory";
+import { usePermissions } from "@/lib/permissions";
+import { taskDateInfo } from "@/lib/taskStyles";
+import { getApiErrorMessage } from "@/lib/utils";
 import {
+  Status,
+  useDeleteTeamMutation,
   useGetAllTasksQuery,
   useGetProjectsQuery,
   useGetTeamsQuery,
   useGetUsersQuery,
+  type Team,
   type User,
 } from "@/state/api";
-import { FolderKanban, Layers3, Users, UsersRound } from "lucide-react";
+import { FolderKanban, Layers3, Plus, Users, UsersRound } from "lucide-react";
 import { useMemo, useState } from "react";
 
 type TeamFilter = "all" | "open" | "no-projects";
@@ -48,6 +57,11 @@ const TeamsPage = () => {
   const [sort, setSort] = useState<TeamSort>("name");
   const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [editor, setEditor] = useState<{ team: Team | null } | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Team | null>(null);
+  const { isAdmin } = usePermissions();
+  const [deleteTeam, { isLoading: isDeletingTeam }] = useDeleteTeamMutation();
+  const { toast, show, dismiss } = useToast();
 
   const {
     data: teams = [],
@@ -85,8 +99,6 @@ const TeamsPage = () => {
   const summary = useMemo(() => {
     const memberIds = new Set<number>();
     const projectIds = new Set<number>();
-    let open = 0;
-    let overdue = 0;
 
     teamEntries.forEach((entry) => {
       entry.members.forEach((member) => {
@@ -98,10 +110,17 @@ const TeamsPage = () => {
       entry.stats.projectIds.forEach((projectId) => {
         projectIds.add(projectId);
       });
-
-      open += entry.stats.open;
-      overdue += entry.stats.overdue;
     });
+
+    // A person can belong to several teams, so summing per-team open counts
+    // would count their tasks repeatedly. Workspace totals use unique tasks.
+    const openTasks = tasks.filter(
+      (task) =>
+        task.status !== Status.Completed &&
+        typeof task.assignedUserId === "number" &&
+        memberIds.has(task.assignedUserId),
+    );
+    const overdue = openTasks.filter((task) => taskDateInfo(task).overdue).length;
 
     const unassigned = users.filter(
       (user) => typeof user.id === "number" && !memberIds.has(user.id),
@@ -110,7 +129,7 @@ const TeamsPage = () => {
     return {
       members: memberIds.size,
       projects: projectIds.size,
-      open,
+      open: openTasks.length,
       overdue,
       unassigned,
       withOpen: teamEntries.filter((entry) => entry.stats.open > 0).length,
@@ -118,7 +137,7 @@ const TeamsPage = () => {
         (entry) => entry.stats.projectCount === 0,
       ).length,
     };
-  }, [teamEntries, users]);
+  }, [teamEntries, users, tasks]);
 
   const filterOptions: FilterOption<TeamFilter>[] = [
     { value: "all", label: "All", count: teamEntries.length },
@@ -174,6 +193,34 @@ const TeamsPage = () => {
     [teamEntries, selectedTeamId],
   );
 
+  const handleTeamSaved = (team: Team, mode: "create" | "edit") => {
+    setEditor(null);
+    setSelectedTeamId(team.id);
+    show(
+      "success",
+      mode === "create"
+        ? `${team.teamName} was created.`
+        : `${team.teamName} was updated.`,
+    );
+  };
+
+  const handleDeleteTeam = async () => {
+    if (!pendingDelete) return;
+
+    try {
+      await deleteTeam(pendingDelete.id).unwrap();
+      show("success", `${pendingDelete.teamName} was deleted.`);
+      if (selectedTeamId === pendingDelete.id) setSelectedTeamId(null);
+      setPendingDelete(null);
+    } catch (deleteError: unknown) {
+      show(
+        "error",
+        getApiErrorMessage(deleteError, "Could not delete that team."),
+      );
+      setPendingDelete(null);
+    }
+  };
+
   const isLoading =
     isTeamsLoading || isUsersLoading || isTasksLoading || isProjectsLoading;
   const isError =
@@ -224,10 +271,23 @@ const TeamsPage = () => {
         title="Teams"
         subtitle="Groups that own projects and delivery."
         right={
-          <CountPill>
-            {teamEntries.length} {teamEntries.length === 1 ? "team" : "teams"} ·{" "}
-            {summary.members} {summary.members === 1 ? "person" : "people"}
-          </CountPill>
+          <>
+            <CountPill>
+              {teamEntries.length}{" "}
+              {teamEntries.length === 1 ? "team" : "teams"} · {summary.members}{" "}
+              {summary.members === 1 ? "person" : "people"}
+            </CountPill>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setEditor({ team: null })}
+                className="bg-brand-900 text-brand-100 hover:bg-brand-800 inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-2 focus-visible:outline-none"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                New team
+              </button>
+            )}
+          </>
         }
       />
 
@@ -308,8 +368,24 @@ const TeamsPage = () => {
         ) : teamEntries.length === 0 ? (
           <EmptyState
             title="No teams yet"
-            hint="Teams will appear here once they are created in your workspace."
+            hint={
+              isAdmin
+                ? "Create a team to group people, leaders and projects."
+                : "Teams will appear here once an owner or admin creates them."
+            }
             icon={<Users className="h-4 w-4" aria-hidden="true" />}
+            action={
+              isAdmin ? (
+                <button
+                  type="button"
+                  onClick={() => setEditor({ team: null })}
+                  className="bg-brand-900 text-brand-100 hover:bg-brand-800 inline-flex cursor-pointer items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-2 focus-visible:outline-none"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Create your first team
+                </button>
+              ) : undefined
+            }
           />
         ) : (
           <EmptyState
@@ -337,6 +413,8 @@ const TeamsPage = () => {
         tasks={tasks}
         onClose={() => setSelectedTeamId(null)}
         onSelectPerson={setSelectedUser}
+        onEdit={isAdmin ? (team) => setEditor({ team }) : undefined}
+        onDelete={isAdmin ? (team) => setPendingDelete(team) : undefined}
       />
 
       <PersonDrawer
@@ -347,6 +425,43 @@ const TeamsPage = () => {
         onClose={() => setSelectedUser(null)}
         layer={60}
       />
+
+      <TeamEditorModal
+        open={editor !== null}
+        team={editor?.team ?? null}
+        users={users}
+        projects={projects}
+        onClose={() => setEditor(null)}
+        onSaved={handleTeamSaved}
+      />
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={
+          pendingDelete
+            ? `Delete ${pendingDelete.teamName}?`
+            : "Delete team?"
+        }
+        description={
+          pendingDelete
+            ? `${pendingDelete.users?.length ?? 0} ${
+                (pendingDelete.users?.length ?? 0) === 1 ? "member" : "members"
+              } will lose their membership in this team, but keep their other teams. ${
+                pendingDelete.projects?.length ?? 0
+              } project ${
+                (pendingDelete.projects?.length ?? 0) === 1 ? "link" : "links"
+              } will be removed. Projects, tasks, and project access are not deleted.`
+            : ""
+        }
+        confirmLabel="Delete team"
+        isLoading={isDeletingTeam}
+        onConfirm={() => void handleDeleteTeam()}
+        onClose={() => {
+          if (!isDeletingTeam) setPendingDelete(null);
+        }}
+      />
+
+      <Toast toast={toast} onDismiss={dismiss} />
     </div>
   );
 };

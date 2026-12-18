@@ -24,7 +24,7 @@ export interface SearchPerson {
   email: string;
   jobTitle: string | null;
   bio: string | null;
-  team: { id: number; teamName: string } | null;
+  teams: TeamSummary[];
 }
 
 export interface SearchResults {
@@ -58,6 +58,20 @@ export enum Status {
   Completed = "Completed",
 }
 
+export interface TeamSummary {
+  id: number;
+  teamName: string;
+}
+
+export interface TeamMemberUser {
+  id: number;
+  username: string;
+  profilePictureUrl?: string | null;
+  jobTitle?: string | null;
+  bio?: string | null;
+  teams?: TeamSummary[];
+}
+
 export interface User {
   id?: number;
   username: string;
@@ -65,19 +79,30 @@ export interface User {
   profilePictureUrl?: string | null;
   jobTitle?: string | null;
   bio?: string | null;
+  teams?: TeamSummary[];
   congitoId?: string;
-  teamId?: number;
 }
+
 export interface Team {
   id: number;
   teamName: string;
+  description?: string | null;
   productOwnerUserId?: number | null;
   projectManagerUserId?: number | null;
   productOwnerUsername?: string;
   projectManagerUsername?: string;
   /** Enriched by GET /teams so directory cards can show people and projects. */
-  users?: Pick<User, "id" | "username" | "profilePictureUrl" | "teamId">[];
+  users?: TeamMemberUser[];
   projects?: Pick<Project, "id" | "name">[];
+}
+
+export interface TeamPayload {
+  name: string;
+  description?: string | null;
+  productOwnerUserId?: number | null;
+  projectManagerUserId?: number | null;
+  memberIds?: number[];
+  projectIds?: number[];
 }
 
 export type WorkspaceRole = "OWNER" | "ADMIN" | "MEMBER" | "VIEWER";
@@ -94,7 +119,6 @@ export interface CurrentUser {
 
 export interface WorkspaceMember extends CurrentUser {
   profilePictureUrl?: string | null;
-  teamId?: number | null;
   createdAt?: string;
   _count?: { projectMembers: number };
 }
@@ -108,7 +132,7 @@ export interface Profile {
   profilePictureUrl: string | null;
   jobTitle: string | null;
   bio: string | null;
-  team: { id: number; teamName: string } | null;
+  teams: TeamSummary[];
   createdAt: string;
   onboardedAt: string | null;
   deactivatedAt: string | null;
@@ -465,6 +489,22 @@ export const api = createApi({
       query: () => "teams",
       providesTags: ["Teams"],
     }),
+    createTeam: build.mutation<Team, TeamPayload>({
+      query: (body) => ({ url: "teams", method: "POST", body }),
+      invalidatesTags: ["Teams", "Users", "Profile"],
+    }),
+    updateTeam: build.mutation<Team, { teamId: number; body: TeamPayload }>({
+      query: ({ teamId, body }) => ({
+        url: `teams/${teamId}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Teams", "Users", "Profile"],
+    }),
+    deleteTeam: build.mutation<{ message: string; id: number }, number>({
+      query: (teamId) => ({ url: `teams/${teamId}`, method: "DELETE" }),
+      invalidatesTags: ["Teams", "Users", "Profile"],
+    }),
     getMe: build.query<{ user: CurrentUser }, void>({
       query: () => "auth/me",
       providesTags: ["Me"],
@@ -646,6 +686,9 @@ export const {
   useSearchQuery,
   useGetUsersQuery,
   useGetTeamsQuery,
+  useCreateTeamMutation,
+  useUpdateTeamMutation,
+  useDeleteTeamMutation,
   useGetTasksByUserQuery,
   useGetTaskQuery,
   useGetMeQuery,

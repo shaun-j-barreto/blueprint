@@ -1,5 +1,5 @@
 export { AvatarStack } from "./AvatarStack";
-export { CountPill, ProjectChip, RoleBadge, TeamBadge } from "./Badges";
+export { CountPill, ProjectChip, RoleBadge, TeamBadge, TeamBadges } from "./Badges";
 export { CardSkeletons, StatSkeletons } from "./CardSkeletons";
 export { Drawer } from "./Drawer";
 export { EmptyState } from "./EmptyState";

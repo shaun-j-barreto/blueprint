@@ -15,6 +15,21 @@ import type {
   ProfileUpdateInput,
 } from "../validation/schemas.js";
 
+type TeamSummary = { id: number; teamName: string };
+type WithTeamMemberships = { teamMemberships: Array<{ team: TeamSummary }> };
+
+/** Flatten the membership join rows into the API's `teams` summary list. */
+const flattenTeams = <T extends WithTeamMemberships>(row: T) => {
+  const { teamMemberships, ...rest } = row;
+
+  return {
+    ...rest,
+    teams: teamMemberships
+      .map((membership) => membership.team)
+      .sort((a, b) => a.teamName.localeCompare(b.teamName)),
+  };
+};
+
 /**
  * Workspace directory, readable by every signed-in teammate. The email is
  * included because person cards render it; role and audit columns stay out.
@@ -29,18 +44,21 @@ export const getUsers = async (
       select: directoryUserSelect,
       orderBy: { username: "asc" },
     });
-    res.json(users);
+    res.json(users.map(flattenTeams));
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ message: `Error retrieving users: ${message}` });
   }
 };
 
-const loadSelfProfile = (userId: number) =>
-  prisma.user.findUnique({
+const loadSelfProfile = async (userId: number) => {
+  const profile = await prisma.user.findUnique({
     where: { id: userId },
     select: selfProfileSelect,
   });
+
+  return profile ? flattenTeams(profile) : null;
+};
 
 /** Own profile, including read-only account details. */
 export const getMyProfile = async (
@@ -93,7 +111,7 @@ export const updateMe = async (req: Request, res: Response): Promise<void> => {
       select: selfProfileSelect,
     });
 
-    res.json(updated);
+    res.json(flattenTeams(updated));
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ message: `Error updating your profile: ${message}` });
@@ -261,7 +279,7 @@ export const completeOnboarding = async (
       select: selfProfileSelect,
     });
 
-    res.json(updated);
+    res.json(flattenTeams(updated));
   } catch (error: unknown) {
     if (
       typeof error === "object" &&

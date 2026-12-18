@@ -2,7 +2,7 @@
 
 import { UserAvatar } from "@/components/UserAvatar";
 import { displayName, initialsFor, type TeamEntry } from "@/lib/directory";
-import { Status, type Task, type User } from "@/state/api";
+import { Status, type Task, type Team, type User } from "@/state/api";
 import { statusMeta } from "@/lib/taskStyles";
 import {
   ChevronRight,
@@ -100,6 +100,9 @@ type TeamDrawerProps = {
   tasks: Task[];
   onClose: () => void;
   onSelectPerson: (user: User) => void;
+  /** Provided only to workspace owners/admins. */
+  onEdit?: (team: Team) => void;
+  onDelete?: (team: Team) => void;
   layer?: number;
 };
 
@@ -108,6 +111,8 @@ export const TeamDrawer = ({
   tasks,
   onClose,
   onSelectPerson,
+  onEdit,
+  onDelete,
   layer = 50,
 }: TeamDrawerProps) => {
   const openByUser = useMemo(() => {
@@ -151,6 +156,42 @@ export const TeamDrawer = ({
       } · ${stats.projectCount} ${
         stats.projectCount === 1 ? "project" : "projects"
       }`}
+      footer={
+        onEdit || onDelete ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {onDelete ? (
+              <button
+                type="button"
+                onClick={() => onDelete(team)}
+                className="inline-flex h-9 cursor-pointer items-center justify-center border border-red-600/40 px-3 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none dark:border-red-400/40 dark:text-red-300 dark:hover:bg-red-500/10"
+              >
+                Delete team
+              </button>
+            ) : (
+              <span />
+            )}
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="border-brand-500 bg-brand-100 text-brand-800 hover:bg-brand-300 inline-flex h-9 cursor-pointer items-center justify-center border px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:outline-none"
+              >
+                Close
+              </button>
+              {onEdit && (
+                <button
+                  type="button"
+                  onClick={() => onEdit(team)}
+                  className="bg-brand-900 text-brand-100 hover:bg-brand-800 inline-flex h-9 cursor-pointer items-center justify-center px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-2 focus-visible:outline-none"
+                >
+                  Edit team
+                </button>
+              )}
+            </div>
+          </div>
+        ) : undefined
+      }
     >
       <div className="flex items-center gap-3">
         <span
@@ -186,6 +227,12 @@ export const TeamDrawer = ({
           {stats.completionRate}%
         </span>
       </div>
+
+      {team.description && (
+        <p className="text-brand-700 mt-3 text-xs leading-relaxed break-words whitespace-pre-line">
+          {team.description}
+        </p>
+      )}
 
       <div className="mt-4 grid grid-cols-2 gap-2">
         <SummaryStat

@@ -145,7 +145,58 @@ export const onboardingSchema = z
   })
   .strict();
 
-const invitationEmailSchema = z
+const teamNameSchema = z
+  .string()
+  .trim()
+  .min(2, "Team name must be between 2 and 50 characters")
+  .max(50, "Team name must be between 2 and 50 characters");
+
+const teamIdListSchema = z
+  .array(z.coerce.number().int().positive("Invalid id in selection"))
+  .max(200, "Too many selected items");
+
+const teamDescriptionSchema = z
+  .union([
+    z
+      .string()
+      .trim()
+      .max(240, "Description must be 240 characters or fewer"),
+    z.null(),
+  ])
+  .optional();
+
+const teamLeaderIdSchema = z
+  .union([z.null(), z.coerce.number().int().positive()])
+  .optional();
+
+export const teamCreateSchema = z
+  .object({
+    name: teamNameSchema,
+    description: teamDescriptionSchema,
+    productOwnerUserId: teamLeaderIdSchema,
+    projectManagerUserId: teamLeaderIdSchema,
+    memberIds: teamIdListSchema.default([]),
+    projectIds: teamIdListSchema.default([]),
+  })
+  .strict();
+
+// PATCH semantics: omitted fields stay unchanged; explicit null clears a
+// leader/description and an empty array clears that selection.
+export const teamUpdateSchema = z
+  .object({
+    name: teamNameSchema.optional(),
+    description: teamDescriptionSchema,
+    productOwnerUserId: teamLeaderIdSchema,
+    projectManagerUserId: teamLeaderIdSchema,
+    memberIds: teamIdListSchema.optional(),
+    projectIds: teamIdListSchema.optional(),
+  })
+  .strict()
+  .refine((value) => Object.values(value).some((entry) => entry !== undefined), {
+    message: "No valid fields provided to update",
+  });
+
+export const invitationEmailSchema = z
   .string()
   .trim()
   .toLowerCase()
@@ -178,6 +229,8 @@ export type TaskUpdateInput = z.infer<typeof taskUpdateSchema>;
 export type TaskStatusInput = z.infer<typeof taskStatusSchema>;
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
+export type TeamCreateInput = z.infer<typeof teamCreateSchema>;
+export type TeamUpdateInput = z.infer<typeof teamUpdateSchema>;
 export type InvitationCreateInput = z.infer<typeof invitationCreateSchema>;
 export type MemberRoleInput = z.infer<typeof memberRoleSchema>;
 export type ProjectMemberUpsertInput = z.infer<

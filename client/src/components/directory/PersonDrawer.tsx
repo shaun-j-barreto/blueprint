@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
-import { ProjectChip, RoleBadge, TeamBadge } from "./Badges";
+import { ProjectChip, RoleBadge, TeamBadges } from "./Badges";
 import { Drawer } from "./Drawer";
 import { EmptyState } from "./EmptyState";
 import { MUTED_LABEL_CLASS } from "./styles";
@@ -188,12 +188,6 @@ export const PersonDrawer = ({
             </>
           )}
           <span>@{user.username}</span>
-          {entry.team && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{entry.team.teamName}</span>
-            </>
-          )}
         </span>
       }
     >
@@ -202,7 +196,7 @@ export const PersonDrawer = ({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <RoleBadge role={entry.role} />
-            <TeamBadge name={entry.team?.teamName} />
+            <TeamBadges teams={entry.teams} />
           </div>
           <p className="text-brand-700 mt-1.5 text-[11px] font-medium">
             {stats.assigned > 0
